@@ -9,6 +9,8 @@ let theme = readPreference('safinah-theme', 'dark') === 'light' ? 'light' : 'dar
 let filter = 'all';
 const languageNames = { en: 'English', ar: 'العربية', tr: 'Türkçe', ru: 'Русский' };
 const app = document.querySelector('#app');
+const waveAudio = new Audio(new URL('../assets/wave-deep.wav', import.meta.url));
+waveAudio.preload = 'auto';
 const navItems = [['home', '#/'], ['programmes', '#/programmes'], ['voyage', '#/voyage'], ['about', '#/about'], ['key', '#/key']];
 function route() {
   const path = location.hash.slice(1) || '/';
@@ -41,6 +43,12 @@ function updateResults() {
   document.querySelector('#search-status').textContent = `${matches.length} / ${courses.length}`;
 }
 app.addEventListener('click', event => { const option = event.target.closest('[data-language]'); if (option) { lang = languages.includes(option.dataset.language) ? option.dataset.language : 'en'; savePreference('safinah-language', lang); render(); } });
+document.addEventListener('click', event => {
+  const interactive = event.target.closest('a, button, summary');
+  if (!interactive || interactive.hasAttribute('disabled')) return;
+  waveAudio.currentTime = 0;
+  waveAudio.play().catch(() => {});
+});
 app.addEventListener('input', event => { if (event.target.id === 'course-search') updateResults(); });
 app.addEventListener('click', event => {
   if (event.target.closest('#menu-toggle')) { const button = document.querySelector('#menu-toggle'), menu = document.querySelector('#mobile-menu'); const open = button.getAttribute('aria-expanded') === 'true'; button.setAttribute('aria-expanded', String(!open)); menu.hidden = open; }

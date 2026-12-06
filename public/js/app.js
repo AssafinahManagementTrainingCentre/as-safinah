@@ -1,0 +1,56 @@
+import { courses, languages, getCourse } from './catalog.js';
+import { translate as t, readPreference, savePreference } from './i18n.js';
+import { icon, shipMark, courseCard } from './components.js';
+import { home, catalogue, coursePage, modulePage, sectionPage, about, keyPage, emptyPage, notFound } from './pages.js';
+
+const savedLanguage = readPreference('safinah-language', 'en');
+let lang = languages.includes(savedLanguage) ? savedLanguage : 'en';
+let theme = readPreference('safinah-theme', 'dark') === 'light' ? 'light' : 'dark';
+let filter = 'all';
+const languageNames = { en: 'English', ar: 'العربية', tr: 'Türkçe', ru: 'Русский' };
+const app = document.querySelector('#app');
+const navItems = [['home', '#/'], ['programmes', '#/programmes'], ['voyage', '#/voyage'], ['about', '#/about'], ['key', '#/key']];
+function route() {
+  const path = location.hash.slice(1) || '/';
+  if (path === 'main') return { page: 'home', title: 'home', html: home(lang) };
+  const parts = path.split('/').filter(Boolean);
+  if (!parts.length) return { page: 'home', title: 'home', html: home(lang) };
+  if (parts[0] === 'course' && parts.length === 2) return { page: 'programmes', title: getCourse(parts[1])?.title[lang] || 'notFound', html: coursePage(parts[1], lang), literal: true };
+  if (parts[0] === 'course' && parts[2] === 'module' && parts.length === 4) return { page: 'programmes', title: getCourse(parts[1])?.modules?.[Number(parts[3]) - 1]?.[lang] || 'notFound', html: modulePage(parts[1], parts[3], lang), literal: true };
+  if (parts[0] === 'course' && parts[2] === 'section' && parts.length === 4) return { page: 'programmes', title: `${t(lang, 'section')} ${Number(parts[3]) || ''}`, html: sectionPage(parts[1], parts[3], lang), literal: true };
+  const pages = { programmes: () => catalogue(lang), voyage: () => emptyPage(lang), about: () => about(lang), key: () => keyPage(lang), account: () => emptyPage(lang, true) };
+  return parts.length === 1 && pages[parts[0]] ? { page: parts[0], title: parts[0] === 'account' ? 'signIn' : parts[0], html: pages[parts[0]]() } : { page: '404', title: 'notFound', html: notFound(lang) };
+}
+function render(focusMain = false) {
+  const current = route();
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.documentElement.dataset.theme = theme;
+  document.title = `${current.literal && current.title !== 'notFound' ? current.title : t(lang, current.title)} · ${t(lang, 'name')} — ${t(lang, 'centre')}`;
+  const footerLine = t(lang, 'footerLine').replace('as-safinah.org', '<a href="https://as-safinah.org/" target="_blank" rel="noopener noreferrer">as-safinah.org</a>');
+  document.querySelector('#skip-link').textContent = t(lang, 'skip');
+  app.innerHTML = `<header class="site-header"><div class="header-inner"><a href="#/" class="brand" aria-label="${t(lang, 'name')} — ${t(lang, 'centre')}">${shipMark()}<span><strong>${t(lang, 'name')}</strong><small>${t(lang, 'centre')}</small></span></a><nav class="desktop-nav" aria-label="${t(lang, 'menu')}">${navItems.map(([key, href]) => `<a href="${href}" ${current.page === key ? 'aria-current="page"' : ''}>${t(lang, key)}</a>`).join('')}</nav><div class="header-controls"><div class="language-switcher" role="group" aria-label="${t(lang, 'language')}">${['en','ar','tr'].map(code => `<button type="button" class="language-option ${lang === code ? 'selected' : ''}" data-language="${code}" aria-pressed="${lang === code}">${code === 'en' ? 'EN' : code === 'ar' ? 'العربية' : 'TR'}</button>`).join('')}</div><a class="apply-button" href="#/account">${icon('log')}${t(lang, 'applyShort')}</a><button class="icon-button menu-button" id="menu-toggle" aria-expanded="false" aria-controls="mobile-menu" aria-label="${t(lang, 'menu')}">${icon('menu')}</button></div></div><nav id="mobile-menu" class="mobile-nav" aria-label="${t(lang, 'menu')}" hidden>${navItems.map(([key, href]) => `<a href="${href}" ${current.page === key ? 'aria-current="page"' : ''}>${t(lang, key)}</a>`).join('')}<a href="#/account">${t(lang, 'apply')}</a></nav></header><main id="main" class="container" tabindex="-1">${current.html}</main><footer class="site-footer"><div class="footer-wave" aria-hidden="true"></div><div class="container footer-inner"><div class="footer-brand">${icon('harbour')}<div><p>${t(lang, 'partOf')}</p><small>${footerLine}</small></div></div><nav class="footer-primary" aria-label="${t(lang, 'about')}"><a href="#/programmes">${t(lang, 'learn')}</a><a href="#/account">${t(lang, 'volunteer')}</a><a href="#/account">${t(lang, 'partner')}</a><a href="#/account">${t(lang, 'support')}</a></nav></div><div class="container footer-bottom"><span>© As Safinah Centre for Humanitarian Excellence</span><nav aria-label="${t(lang, 'key')}"><a href="#/key">${t(lang, 'key')}</a><a href="#/voyage">${t(lang, 'resetProgress')}</a></nav></div></footer>`;
+  filter = 'all';
+  if (focusMain) { document.querySelector('#main').focus({ preventScroll: true }); window.scrollTo({ top: 0, behavior: 'instant' }); }
+}
+function updateResults() {
+  const input = document.querySelector('#course-search'); if (!input) return;
+  const query = input.value.trim().toLocaleLowerCase(lang);
+  const matches = courses.filter(c => (filter === 'all' || (filter === 'flagships' ? c.flagship : !c.flagship)) && `${c.title[lang]} ${c.title.en}`.toLocaleLowerCase(lang).includes(query));
+  document.querySelector('#catalogue-results').innerHTML = matches.length ? matches.map(c => courseCard(c, lang, true)).join('') : `<div class="no-results"><p>${t(lang, 'noResults')}</p><button class="button" id="clear-search">${t(lang, 'clear')}</button></div>`;
+  document.querySelector('#search-status').textContent = `${matches.length} / ${courses.length}`;
+}
+app.addEventListener('click', event => { const option = event.target.closest('[data-language]'); if (option) { lang = languages.includes(option.dataset.language) ? option.dataset.language : 'en'; savePreference('safinah-language', lang); render(); } });
+app.addEventListener('input', event => { if (event.target.id === 'course-search') updateResults(); });
+app.addEventListener('click', event => {
+  if (event.target.closest('#menu-toggle')) { const button = document.querySelector('#menu-toggle'), menu = document.querySelector('#mobile-menu'); const open = button.getAttribute('aria-expanded') === 'true'; button.setAttribute('aria-expanded', String(!open)); menu.hidden = open; }
+  if (event.target.closest('[data-scroll="outline"]')) { const outline = document.querySelector('#outline'); outline.focus({ preventScroll: true }); outline.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' }); }
+  const filterButton = event.target.closest('[data-filter]');
+  if (filterButton) { filter = filterButton.dataset.filter; document.querySelectorAll('[data-filter]').forEach(button => { button.classList.toggle('selected', button === filterButton); button.setAttribute('aria-pressed', String(button === filterButton)); }); updateResults(); }
+  if (event.target.closest('#clear-search')) { document.querySelector('#course-search').value = ''; filter = 'all'; document.querySelectorAll('[data-filter]').forEach(button => { const selected = button.dataset.filter === 'all'; button.classList.toggle('selected', selected); button.setAttribute('aria-pressed', String(selected)); }); updateResults(); document.querySelector('#course-search').focus(); }
+  if (event.target.closest('#mobile-menu a')) { document.querySelector('#mobile-menu').hidden = true; document.querySelector('#menu-toggle').setAttribute('aria-expanded', 'false'); }
+});
+document.addEventListener('keydown', event => { if (event.key === 'Escape' && !document.querySelector('#mobile-menu').hidden) { document.querySelector('#mobile-menu').hidden = true; document.querySelector('#menu-toggle').setAttribute('aria-expanded', 'false'); document.querySelector('#menu-toggle').focus(); } });
+document.querySelector('#skip-link').addEventListener('click', event => { event.preventDefault(); document.querySelector('#main').focus(); });
+window.addEventListener('hashchange', () => render(true));
+render();

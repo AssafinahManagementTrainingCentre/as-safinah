@@ -1,0 +1,8 @@
+.env
+.env.*
+!.env.example
+node_modules/
+private-materials/
+tmp/
+*.log
+.DS_Store

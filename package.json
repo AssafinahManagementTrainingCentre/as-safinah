@@ -1,0 +1,7 @@
+{
+  "name": "as-safinah-training",
+  "private": true,
+  "type": "module",
+  "scripts": { "start": "node scripts/serve.mjs" },
+  "description": "Buildless HTML, CSS and JavaScript application. No dependencies or build step."
+}

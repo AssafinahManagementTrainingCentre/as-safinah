@@ -23,7 +23,7 @@ html[lang=ar]{--body:'Tajawal',Arial,sans-serif;--serif:'Tajawal',Arial,sans-ser
 
 /* Desktop header matches the supplied Main deck artwork. */
 .site-header{border-bottom:0}
-.site-header:after{content:"";display:block;height:13px;background-color:var(--bg);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='13' viewBox='0 0 96 13'%3E%3Cpath d='M0 5.5C16 13 32 13 48 5.5S80-2 96 5.5' fill='none' stroke='%23b58b3c' stroke-width='1.2'/%3E%3C/svg%3E");background-repeat:repeat-x;background-position:center}
+.site-header:after{content:"";display:block;height:13px;margin-top:8px;background-color:var(--bg);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='13' viewBox='0 0 96 13'%3E%3Cpath d='M0 5.5C16 13 32 13 48 5.5S80-2 96 5.5' fill='none' stroke='%23b58b3c' stroke-width='1.2'/%3E%3C/svg%3E");background-repeat:repeat-x;background-position:center}
 .header-inner{min-height:80px;padding:13px 38px}
 .language-switcher{display:flex;height:38px;border:1px solid var(--gold-deep);border-radius:3px;overflow:hidden}
 .language-option{min-width:40px;padding:7px 10px;border:0;border-inline-end:1px solid var(--gold-deep);background:transparent;color:var(--text);font:400 .75rem/1.2 var(--label);letter-spacing:.05em}

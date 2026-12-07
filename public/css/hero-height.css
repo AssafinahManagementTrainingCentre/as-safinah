@@ -17,7 +17,22 @@
     justify-content: center;
   }
 
+  .hero-copy {
+    order: 1;
+  }
+
+  .hero-art {
+    order: 2;
+  }
+
   .hero-logo-stack {
     width: 270px;
+  }
+}
+
+@media (max-width: 600px) {
+  .hero-art,
+  .hero-copy {
+    order: initial;
   }
 }

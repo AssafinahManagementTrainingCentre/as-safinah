@@ -5,6 +5,15 @@
     padding-block: 50px 55px;
   }
 
+  .hero .actions {
+    flex-wrap: nowrap;
+  }
+
+  .hero .actions .button,
+  .hero .actions .outline-button {
+    white-space: nowrap;
+  }
+
   .hero-art {
     min-height: 0;
     height: auto;

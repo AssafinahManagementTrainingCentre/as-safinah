@@ -1,20 +1,23 @@
 @media (min-width: 601px) {
   .hero {
     align-items: stretch;
-  }
-
-  .hero-art,
-  .hero-copy {
-    height: 100%;
+    min-height: 0;
+    padding-block: 50px 55px;
   }
 
   .hero-art {
     min-height: 0;
+    height: auto;
   }
 
   .hero-copy {
+    height: auto;
     display: flex;
     flex-direction: column;
     justify-content: center;
+  }
+
+  .hero-logo-stack {
+    width: 270px;
   }
 }

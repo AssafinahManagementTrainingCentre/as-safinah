@@ -23,7 +23,7 @@ html[lang=ar]{--body:'Tajawal',Arial,sans-serif;--serif:'Tajawal',Arial,sans-ser
 
 /* Desktop header matches the supplied Main deck artwork. */
 .site-header{border-bottom:0}
-.site-header:after{content:"";display:block;height:13px;background-color:var(--bg);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='13' viewBox='0 0 48 13'%3E%3Cpath d='M0 5.5C8 13 16 13 24 5.5S40-2 48 5.5' fill='none' stroke='%23b58b3c' stroke-width='1.2'/%3E%3C/svg%3E");background-repeat:repeat-x;background-position:center}
+.site-header:after{content:"";display:block;height:13px;background-color:var(--bg);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='13' viewBox='0 0 96 13'%3E%3Cpath d='M0 5.5C16 13 32 13 48 5.5S80-2 96 5.5' fill='none' stroke='%23b58b3c' stroke-width='1.2'/%3E%3C/svg%3E");background-repeat:repeat-x;background-position:center}
 .header-inner{min-height:80px;padding:13px 38px}
 .language-switcher{display:flex;height:38px;border:1px solid var(--gold-deep);border-radius:3px;overflow:hidden}
 .language-option{min-width:40px;padding:7px 10px;border:0;border-inline-end:1px solid var(--gold-deep);background:transparent;color:var(--text);font:400 .75rem/1.2 var(--label);letter-spacing:.05em}
@@ -99,7 +99,7 @@ html[lang=ar]{--body:'Tajawal',Arial,sans-serif;--serif:'Tajawal',Arial,sans-ser
 
 /* Footer composition from the supplied footer reference. */
 .site-footer{border-top:0;padding:0 0 18px}
-.footer-wave{height:33px;background-color:var(--bg);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='33' viewBox='0 0 48 33'%3E%3Cpath d='M0 20C8 27.5 16 27.5 24 20S40 12.5 48 20' fill='none' stroke='%23b58b3c' stroke-width='1.2'/%3E%3C/svg%3E");background-repeat:repeat-x;background-position:center}
+.footer-wave{height:33px;background-color:var(--bg);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='33' viewBox='0 0 96 33'%3E%3Cpath d='M0 20C16 27.5 32 27.5 48 20S80 12.5 96 20' fill='none' stroke='%23b58b3c' stroke-width='1.2'/%3E%3C/svg%3E");background-repeat:repeat-x;background-position:center}
 .site-footer .container{max-width:1020px}
 .footer-inner{align-items:flex-start;padding-top:28px}
 .footer-brand{gap:14px}

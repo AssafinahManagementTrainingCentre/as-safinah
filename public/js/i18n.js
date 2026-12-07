@@ -56,9 +56,9 @@ const copy = {
   ],
   choose: [
     'CHOOSE YOUR VOYAGES',
-    'اختر برنامجك',
-    'Programınızı seçin',
-    'Выберите программу',
+    'اختر رحلاتك',
+    'YOLCULUKLARINIZI SEÇİN',
+    'ВЫБЕРИТЕ ПУТЕШЕСТВИЯ',
   ],
   apply: [
     'Apply to join',

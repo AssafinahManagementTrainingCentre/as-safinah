@@ -67,3 +67,74 @@
   width: 19px;
   height: 19px;
 }
+
+/* Course card symbols are intentionally larger than generic inline icons. */
+.course-card .card-eyebrow > .icon {
+  width: 28px;
+  height: 28px;
+}
+
+.course-card.compact .card-eyebrow > .icon {
+  width: 24px;
+  height: 24px;
+}
+
+.course-card .card-eyebrow > span {
+  font-size: 0.8rem;
+}
+
+.decks-grid .deck h3 {
+  text-transform: uppercase;
+}
+
+.home-bottom {
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 601px) {
+  .home-bottom .decks-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .home-bottom .deck:last-child {
+    grid-column: auto;
+  }
+}
+
+.visual-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin: 0 auto 42px;
+}
+
+.visual-card {
+  min-height: 250px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--surface-2);
+}
+
+.visual-card-one {
+  background: #2d4265;
+}
+
+.visual-card-two {
+  background: #758cae;
+}
+
+.visual-card-three {
+  background: #263956;
+}
+
+@media (max-width: 600px) {
+  .visual-strip {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    margin-bottom: 34px;
+  }
+
+  .visual-card {
+    min-height: 130px;
+  }
+}

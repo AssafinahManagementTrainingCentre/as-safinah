@@ -1,0 +1,20 @@
+@media (min-width: 601px) {
+  .hero {
+    align-items: stretch;
+  }
+
+  .hero-art,
+  .hero-copy {
+    height: 100%;
+  }
+
+  .hero-art {
+    min-height: 0;
+  }
+
+  .hero-copy {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+}

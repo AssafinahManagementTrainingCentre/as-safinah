@@ -36,3 +36,25 @@
     order: initial;
   }
 }
+
+.sound-toggle {
+  width: 44px;
+  height: 44px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--gold-deep);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--gold);
+}
+
+.sound-toggle:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.sound-toggle .icon {
+  width: 19px;
+  height: 19px;
+}

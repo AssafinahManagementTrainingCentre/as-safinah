@@ -11,6 +11,7 @@ const languageNames = { en: 'English', ar: 'العربية', tr: 'Türkçe', ru:
 const app = document.querySelector('#app');
 const waveAudio = new Audio(new URL('../assets/wave-deep.wav', import.meta.url));
 waveAudio.preload = 'auto';
+let waveEnabled = true;
 const navItems = [['home', '#/'], ['programmes', '#/programmes'], ['voyage', '#/voyage'], ['about', '#/about'], ['key', '#/key']];
 function route() {
   const path = location.hash.slice(1) || '/';
@@ -32,6 +33,17 @@ function render(focusMain = false) {
   const footerLine = t(lang, 'footerLine').replace('as-safinah.org', '<a href="https://as-safinah.org/" target="_blank" rel="noopener noreferrer">as-safinah.org</a>');
   document.querySelector('#skip-link').textContent = t(lang, 'skip');
   app.innerHTML = `<header class="site-header"><div class="header-inner"><a href="#/" class="brand" aria-label="${t(lang, 'name')} — ${t(lang, 'centre')}">${shipMark()}<span><strong>${t(lang, 'name')}</strong><small>${t(lang, 'centre')}</small></span></a><nav class="desktop-nav" aria-label="${t(lang, 'menu')}">${navItems.map(([key, href]) => `<a href="${href}" ${current.page === key ? 'aria-current="page"' : ''}>${t(lang, key)}</a>`).join('')}</nav><div class="header-controls"><div class="language-switcher" role="group" aria-label="${t(lang, 'language')}">${['en','ar','tr'].map(code => `<button type="button" class="language-option ${lang === code ? 'selected' : ''}" data-language="${code}" aria-pressed="${lang === code}">${code === 'en' ? 'EN' : code === 'ar' ? 'العربية' : 'TR'}</button>`).join('')}</div><a class="apply-button" href="#/account">${icon('log')}${t(lang, 'applyShort')}</a><button class="icon-button menu-button" id="menu-toggle" aria-expanded="false" aria-controls="mobile-menu" aria-label="${t(lang, 'menu')}">${icon('menu')}</button></div></div><nav id="mobile-menu" class="mobile-nav" aria-label="${t(lang, 'menu')}" hidden>${navItems.map(([key, href]) => `<a href="${href}" ${current.page === key ? 'aria-current="page"' : ''}>${t(lang, key)}</a>`).join('')}<a href="#/account">${t(lang, 'apply')}</a></nav></header><main id="main" class="container" tabindex="-1">${current.html}</main><footer class="site-footer"><div class="footer-wave" aria-hidden="true"></div><div class="container footer-inner"><div class="footer-brand">${icon('harbour')}<div><p>${t(lang, 'partOf')}</p><small>${footerLine}</small></div></div><nav class="footer-primary" aria-label="${t(lang, 'about')}"><a href="#/programmes">${t(lang, 'learn')}</a><a href="#/account">${t(lang, 'volunteer')}</a><a href="#/account">${t(lang, 'partner')}</a><a href="#/account">${t(lang, 'support')}</a></nav></div><div class="container footer-bottom"><span>© As Safinah Centre for Humanitarian Excellence</span><nav aria-label="${t(lang, 'key')}"><a href="#/key">${t(lang, 'key')}</a><a href="#/voyage">${t(lang, 'resetProgress')}</a></nav></div></footer>`;
+  const applyButton = app.querySelector('.apply-button');
+  if (applyButton) {
+    const soundToggle = document.createElement('button');
+    soundToggle.className = 'sound-toggle';
+    soundToggle.id = 'sound-toggle';
+    soundToggle.type = 'button';
+    soundToggle.setAttribute('aria-pressed', String(waveEnabled));
+    soundToggle.setAttribute('aria-label', t(lang, waveEnabled ? 'soundOn' : 'soundOff'));
+    soundToggle.innerHTML = icon(waveEnabled ? 'volume' : 'volumeOff');
+    applyButton.replaceWith(soundToggle);
+  }
   filter = 'all';
   if (focusMain) { document.querySelector('#main').focus({ preventScroll: true }); window.scrollTo({ top: 0, behavior: 'instant' }); }
 }
@@ -46,11 +58,13 @@ app.addEventListener('click', event => { const option = event.target.closest('[d
 document.addEventListener('click', event => {
   const interactive = event.target.closest('a, button, summary');
   if (!interactive || interactive.hasAttribute('disabled')) return;
+  if (interactive.id === 'sound-toggle' || !waveEnabled) return;
   waveAudio.currentTime = 0;
   waveAudio.play().catch(() => {});
 });
 app.addEventListener('input', event => { if (event.target.id === 'course-search') updateResults(); });
 app.addEventListener('click', event => {
+  if (event.target.closest('#sound-toggle')) { waveEnabled = !waveEnabled; render(); return; }
   if (event.target.closest('#menu-toggle')) { const button = document.querySelector('#menu-toggle'), menu = document.querySelector('#mobile-menu'); const open = button.getAttribute('aria-expanded') === 'true'; button.setAttribute('aria-expanded', String(!open)); menu.hidden = open; }
   if (event.target.closest('[data-scroll="outline"]')) { const outline = document.querySelector('#outline'); outline.focus({ preventScroll: true }); outline.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' }); }
   const filterButton = event.target.closest('[data-filter]');

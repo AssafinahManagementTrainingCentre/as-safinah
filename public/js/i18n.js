@@ -67,6 +67,8 @@ const copy = {
     'Подать заявку',
   ],
   applyShort: ['Apply', 'تقديم', 'Başvur', 'Подать заявку'],
+  soundOn: ['Sound on', 'الصوت مفعّل', 'Ses açık', 'Звук включён'],
+  soundOff: ['Sound off', 'الصوت متوقف', 'Ses kapalı', 'Звук выключен'],
   before: [
     'Before you board',
     'قبل الصعود على متن السفينة',

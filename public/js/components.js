@@ -20,6 +20,8 @@ const paths = {
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/>',
   moon: '<path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z"/>',
   menu: '<path d="M3 6h18M3 12h18M3 18h18"/>',
+  volume: '<path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="M17 9a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10"/>',
+  volumeOff: '<path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="m18 9 4 6m0-6-4 6"/>',
   harbour: '<path d="M2 20q3-4 6 0t6 0 8 0M8 17V9l4-3 4 3v8M10 13h4M12 6V2M3 14v-3m18 3v-3"/>',
 };
 export function icon(name, className = '') { return `<svg class="icon ${className}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || paths.compass}</svg>`; }

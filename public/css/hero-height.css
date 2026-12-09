@@ -91,6 +91,19 @@
   grid-template-columns: 1fr;
 }
 
+nav.breadcrumbs {
+  display: none;
+}
+
+.how-page,
+.how-page * {
+  font-family: var(--body);
+}
+
+.about-hero {
+  align-items: start;
+}
+
 @media (min-width: 601px) {
   .home-bottom .decks-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -127,6 +140,385 @@
   background: #263956;
 }
 
+.about-team-route {
+  margin: 38px 0 48px;
+  padding: 24px 28px 28px;
+  background: var(--bg);
+}
+
+.about-team-route .eyebrow {
+  margin-bottom: 28px;
+}
+
+.route-line {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  position: relative;
+  gap: 8px;
+}
+
+.route-line::before {
+  content: '';
+  position: absolute;
+  top: 7px;
+  left: 4%;
+  right: 4%;
+  border-top: 2px dashed var(--gold-deep);
+}
+
+.route-stop {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  color: var(--text);
+  font: 400 0.78rem/1.15 var(--label);
+  text-align: center;
+}
+
+.route-stop i {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--gold);
+  border-radius: 50%;
+  background: var(--bg);
+}
+
+.route-stop.active {
+  font-weight: 700;
+}
+
+.route-stop.active i {
+  width: 24px;
+  height: 24px;
+  margin-top: -4px;
+  border: 3px solid var(--gold-deep);
+  background: var(--gold);
+  box-shadow: inset 0 0 0 4px var(--bg);
+}
+
+.about-glance {
+  margin: 38px 0 48px;
+}
+
+.about-glance-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  background: var(--header);
+  border: 1px solid var(--line);
+}
+
+.about-glance-grid > div {
+  min-height: 142px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 22px 18px;
+  border: 1px solid var(--line);
+  text-align: center;
+}
+
+.about-glance-grid strong {
+  color: var(--gold);
+  font: 400 clamp(1.8rem, 3vw, 2.6rem)/1 var(--serif);
+}
+
+.about-glance-grid span {
+  max-width: 230px;
+  color: var(--text);
+  font-size: 0.95rem;
+  line-height: 1.3;
+}
+
+.about-divider {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 34px auto 42px;
+  max-width: 560px;
+}
+
+.about-divider span {
+  flex: 1;
+  height: 1px;
+  background: var(--gold-deep);
+}
+
+.about-divider i {
+  width: 11px;
+  height: 11px;
+  flex: 0 0 11px;
+  background: var(--gold);
+  transform: rotate(45deg);
+}
+
+.about-closing {
+  margin: 0 auto 42px;
+  color: var(--text);
+  font-size: clamp(1.35rem, 2.5vw, 2rem);
+  font-style: italic;
+  text-align: center;
+}
+
+.voyage-decks {
+  margin: 36px 0 48px;
+  background: transparent;
+}
+
+.voyage-decks-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 0 18px 10px;
+  background: transparent;
+}
+
+.voyage-decks-heading .eyebrow {
+  margin: 0;
+}
+
+.voyage-decks-heading em {
+  color: var(--text);
+  font: italic 1.35rem/1.2 var(--serif);
+}
+
+.voyage-decks-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+}
+
+.voyage-decks-grid article {
+  min-height: 108px;
+  padding: 20px 24px;
+  background: var(--header);
+}
+
+.voyage-decks-grid article + article {
+  background: #cda766;
+  color: #14233e;
+}
+
+.voyage-decks-grid h2 {
+  margin: 0 0 8px;
+  font-size: 1.7rem;
+}
+
+.voyage-decks-grid p {
+  margin: 0;
+  color: inherit;
+  font-size: 1rem;
+}
+
+.how-details {
+  margin: 0 0 42px;
+  font-family: var(--body);
+  font-size: 1.05rem;
+  line-height: 1.55;
+}
+
+.how-session-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 18px 0 44px;
+}
+
+.how-session-cards article {
+  min-height: 132px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 22px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+}
+
+.how-session-cards strong {
+  color: var(--gold);
+  font-size: 1.4rem;
+}
+
+.how-session-cards span {
+  color: var(--text);
+  font-size: 1.05rem;
+  line-height: 1.4;
+}
+
+.how-shared-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 18px 0 44px;
+}
+
+.how-shared-cards article {
+  padding: 18px 20px;
+  background: var(--parchment);
+  color: var(--ink);
+  border-top: 4px solid var(--header);
+}
+
+.how-shared-cards .eyebrow {
+  margin: 0 0 8px;
+  color: var(--gold-deep);
+}
+
+.how-shared-cards h2 {
+  margin: 0 0 10px;
+  font-size: 1.6rem;
+}
+
+.how-shared-cards article > p:last-child {
+  margin: 0;
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+.how-formula {
+  margin: 20px 0 48px;
+  padding: 18px 14px;
+  background: var(--header);
+  border: 1px solid var(--line);
+}
+
+.how-formula .eyebrow {
+  margin: 0 0 10px;
+}
+
+.how-formula-text {
+  margin: 0 0 14px;
+  color: var(--text);
+  font-size: 1.05rem;
+}
+
+.how-formula-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.how-formula-grid article {
+  min-height: 190px;
+  padding: 18px 14px;
+  border: 1px solid var(--line);
+}
+
+.how-formula-grid strong {
+  float: left;
+  margin-right: 10px;
+  color: var(--gold);
+  font-size: 1.35rem;
+  font-weight: 400;
+}
+
+.how-formula-grid h2 {
+  margin: 4px 0 10px;
+  font-size: 1.1rem;
+}
+
+.how-formula-grid p {
+  clear: both;
+  margin: 0;
+  color: var(--text);
+  font-size: 0.98rem;
+  line-height: 1.35;
+}
+
+.how-after-cards {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 22px;
+  margin: 18px 0 46px;
+  padding: 16px 22px;
+  background: var(--parchment);
+  color: var(--ink);
+}
+
+.how-after-cards article h2 {
+  margin: 0 0 8px;
+  font-size: 1.45rem;
+}
+
+.how-after-cards article p {
+  margin: 0;
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.how-after-cards > span {
+  color: var(--gold-deep);
+  font-size: 2rem;
+}
+
+.how-choose-voyage {
+  margin: 20px 0 48px;
+  padding: 18px 14px;
+  background: var(--header);
+}
+
+.how-choose-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 0 10px 14px;
+}
+
+.how-choose-heading .eyebrow {
+  margin: 0;
+}
+
+.how-choose-heading em {
+  color: var(--text);
+  font-size: 1.25rem;
+}
+
+.how-choose-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.how-choose-grid a,
+.how-choose-help {
+  min-height: 132px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 14px;
+  border: 1px solid var(--line);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.how-choose-grid a:hover {
+  border-color: var(--gold);
+  background: var(--surface-2);
+}
+
+.how-choose-grid a strong {
+  color: var(--gold);
+  font: 400 1rem/1.25 var(--serif);
+}
+
+.how-choose-help {
+  background: #cda766;
+  color: #14233e;
+}
+
+.how-choose-help span {
+  font-size: 1rem;
+}
+
 @media (max-width: 600px) {
   .visual-strip {
     grid-template-columns: 1fr;
@@ -136,5 +528,66 @@
 
   .visual-card {
     min-height: 130px;
+  }
+
+  .about-team-route {
+    padding-inline: 14px;
+    overflow-x: auto;
+  }
+
+  .route-line {
+    min-width: 720px;
+  }
+
+  .about-glance-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .voyage-decks-heading {
+    display: block;
+  }
+
+  .voyage-decks-heading em {
+    display: block;
+    margin-top: 8px;
+  }
+
+  .voyage-decks-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .how-session-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .how-shared-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .how-formula-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .how-after-cards {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .how-after-cards > span {
+    transform: rotate(90deg);
+    justify-self: center;
+  }
+
+  .how-choose-heading {
+    display: block;
+  }
+
+  .how-choose-heading em {
+    display: block;
+    margin-top: 8px;
+  }
+
+  .how-choose-grid {
+    grid-template-columns: 1fr;
   }
 }

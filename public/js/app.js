@@ -1,7 +1,7 @@
 import { courses, languages, getCourse } from './catalog.js';
 import { translate as t, readPreference, savePreference } from './i18n.js';
 import { icon, shipMark, courseCard } from './components.js';
-import { home, catalogue, coursePage, modulePage, sectionPage, about, keyPage, emptyPage, notFound } from './pages.js';
+import { home, catalogue, coursePage, modulePage, sectionPage, about, howPage, keyPage, emptyPage, notFound } from './pages.js';
 
 const savedLanguage = readPreference('safinah-language', 'en');
 let lang = languages.includes(savedLanguage) ? savedLanguage : 'en';
@@ -12,7 +12,7 @@ const app = document.querySelector('#app');
 const waveAudio = new Audio(new URL('../assets/wave-deep.wav', import.meta.url));
 waveAudio.preload = 'auto';
 let waveEnabled = true;
-const navItems = [['home', '#/'], ['programmes', '#/programmes'], ['voyage', '#/voyage'], ['about', '#/about'], ['key', '#/key']];
+const navItems = [['home', '#/'], ['programmes', '#/programmes'], ['how', '#/how'], ['voyage', '#/voyage'], ['about', '#/about'], ['key', '#/key']];
 function route() {
   const path = location.hash.slice(1) || '/';
   if (path === 'main') return { page: 'home', title: 'home', html: home(lang) };
@@ -21,7 +21,7 @@ function route() {
   if (parts[0] === 'course' && parts.length === 2) return { page: 'programmes', title: getCourse(parts[1])?.title[lang] || 'notFound', html: coursePage(parts[1], lang), literal: true };
   if (parts[0] === 'course' && parts[2] === 'module' && parts.length === 4) return { page: 'programmes', title: getCourse(parts[1])?.modules?.[Number(parts[3]) - 1]?.[lang] || 'notFound', html: modulePage(parts[1], parts[3], lang), literal: true };
   if (parts[0] === 'course' && parts[2] === 'section' && parts.length === 4) return { page: 'programmes', title: `${t(lang, 'section')} ${Number(parts[3]) || ''}`, html: sectionPage(parts[1], parts[3], lang), literal: true };
-  const pages = { programmes: () => catalogue(lang), voyage: () => emptyPage(lang), about: () => about(lang), key: () => keyPage(lang), account: () => emptyPage(lang, true) };
+  const pages = { programmes: () => catalogue(lang), voyage: () => emptyPage(lang), about: () => about(lang), how: () => howPage(lang), key: () => keyPage(lang), account: () => emptyPage(lang, true) };
   return parts.length === 1 && pages[parts[0]] ? { page: parts[0], title: parts[0] === 'account' ? 'signIn' : parts[0], html: pages[parts[0]]() } : { page: '404', title: 'notFound', html: notFound(lang) };
 }
 function render(focusMain = false) {
@@ -40,6 +40,15 @@ function render(focusMain = false) {
     visualStrip.innerHTML = '<div class="visual-card visual-card-one"></div><div class="visual-card visual-card-two"></div><div class="visual-card visual-card-three"></div>';
     const beforeSection = app.querySelector('.before');
     if (beforeSection) beforeSection.before(visualStrip);
+  }
+  if (current.page === 'how') {
+    app.querySelector('.how-page .steps')?.remove();
+    const choiceValues = t(lang, 'howVoyageChoices').split('|');
+    const courseIds = ['management', 'leadership', 'education', 'languages', 'it-digital', 'engineering', 'research'];
+    const choiceSection = document.createElement('section');
+    choiceSection.className = 'how-choose-voyage';
+    choiceSection.innerHTML = `<div class="how-choose-heading"><p class="eyebrow">${t(lang, 'howChooseVoyage')}</p><em>${t(lang, 'howChooseText')}</em></div><div class="how-choose-grid">${courseIds.map((id, index) => `<a href="#/course/${id}"><span>${choiceValues[index * 2]}</span><strong>→ ${choiceValues[index * 2 + 1]}</strong></a>`).join('')}<div class="how-choose-help"><strong>${lang === 'en' ? 'Not sure? Talk to us.' : t(lang, 'howChooseHelp')}</strong><span>${lang === 'en' ? 'Contact details on the back page.' : t(lang, 'howChooseHelpText')}</span></div></div>`;
+    app.querySelector('.how-page')?.append(choiceSection);
   }
   const applyButton = app.querySelector('.apply-button');
   if (applyButton) {

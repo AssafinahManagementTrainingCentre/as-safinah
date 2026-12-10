@@ -23,6 +23,12 @@ const paths = {
   volume: '<path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="M17 9a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10"/>',
   volumeOff: '<path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="m18 9 4 6m0-6-4 6"/>',
   harbour: '<path d="M2 20q3-4 6 0t6 0 8 0M8 17V9l4-3 4 3v8M10 13h4M12 6V2M3 14v-3m18 3v-3"/>',
+  graduation: '<path d="m3 9 9-5 9 5-9 5-9-5Z"/><path d="M7 11v5c3 2 7 2 10 0v-5M21 10v6"/>',
+  check: '<circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/>',
+  users: '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3 2.5-5 6-5s6 2 6 5M15 15c3 0 5 2 5 5"/>',
+  heart: '<path d="M20.8 8.8c0 5.2-8.8 10.2-8.8 10.2S3.2 14 3.2 8.8A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 8.8 2.7Z"/>',
+  phone: '<path d="M6.5 3.5 9 3l2 5-2.2 1.6a15 15 0 0 0 5.1 5.1l1.6-2.2 5 2-.5 2.5c-.2 1-1.1 1.7-2.1 1.6C10 17.8 6.2 14 4.4 5.6c-.2-1 .5-1.9 1.5-2.1Z"/>',
+  message: '<path d="M4 5h16v11H9l-5 4V5Z"/><path d="M8 9h8M8 12h5"/>',
 };
 export function icon(name, className = '') { return `<svg class="icon ${className}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || paths.compass}</svg>`; }
 export function shipMark() { return '<span class="ship-mark" aria-hidden="true"><img src="assets/logo.webp" alt="" width="480" height="722"></span>'; }
@@ -42,7 +48,8 @@ export function wheel(course, lang, { active = 0, links = false, large = false }
   return `<div class="wheel ${large ? 'wheel-large' : ''} ${!course.modules ? 'wheel-preparing' : ''}"><svg viewBox="0 0 320 320" ${links ? `role="group" aria-label="${escapeHTML(label)}"` : 'aria-hidden="true"'}><circle cx="160" cy="160" r="153" class="outer-ring"/><circle cx="160" cy="160" r="145" class="inner-ring"/>${wedges}${rivets}<circle cx="160" cy="160" r="54" class="hub"/><circle cx="160" cy="160" r="47" class="hub-line"/></svg><span class="wheel-ship" aria-hidden="true"><img src="assets/logo.webp" alt="" width="480" height="722"></span></div>`;
 }
 export function courseCard(course, lang, compact = false) {
-  const eyebrow = course.flagship ? `${t(lang, 'flagship')} · ${t(lang, 'track')} ${course.number}` : `${t(lang, 'track')} · ${course.number}`;
+  const cardTypeLabel = 'programme';
+  const eyebrow = course.flagship ? `${t(lang, 'flagship')} · ${t(lang, cardTypeLabel)} ${course.number}` : `${t(lang, cardTypeLabel)} · ${course.number}`;
   const meta = compact ? t(lang, course.status === 'open' ? 'openModules' : 'launchingSoon') : course.flagship ? (course.modules ? `6 ${t(lang, 'decks')} · ${course.sections} ${t(lang, 'stations')} · ${course.sessions} ${t(lang, 'briefings')}` : `6 ${t(lang, 'decks')} · ${t(lang, 'chartingRoute')}`) : '';
   const action = compact ? '' : course.modules ? `<a class="button course-action" href="#/course/${course.id}">${t(lang, 'boardCourse')} <span aria-hidden="true">→</span></a>` : `<a class="outline-button course-action opening-soon" href="#/course/${course.id}">${shipMark()}${t(lang, 'openingSoon')}</a>`;
   return `<article class="course-card ${compact ? 'compact' : 'flagship-card'}"><div class="card-eyebrow">${icon(course.flagship ? 'flag' : course.icon)}<span>${eyebrow}</span></div>${wheel(course, lang)}<h3><a href="#/course/${course.id}">${escapeHTML(course.title[lang])}</a></h3>${!compact && course.description ? `<p class="card-description">${escapeHTML(course.description[lang])}</p>` : ''}<p class="card-meta">${meta}</p>${action}</article>`;

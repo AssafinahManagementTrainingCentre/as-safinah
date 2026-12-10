@@ -2,6 +2,14 @@
   "name": "as-safinah-training",
   "private": true,
   "type": "module",
-  "scripts": { "start": "node scripts/serve.mjs" },
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.0"
+  },
   "description": "Buildless HTML, CSS and JavaScript application. No dependencies or build step."
 }

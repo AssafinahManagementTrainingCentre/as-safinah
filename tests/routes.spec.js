@@ -6,6 +6,7 @@ const routes = [
   ['contact', '#/contact'],
   ['how', '#/how'],
   ['programmes', '#/programmes'],
+  ['student enrolment', '#/account'],
 ];
 
 for (const [name, hash] of routes) {
@@ -34,6 +35,16 @@ test('contact page renders its main reference sections', async ({ page }) => {
   await expect(page.locator('.contact-pillar')).toHaveCount(4);
   await expect(page.locator('.contact-pass')).toBeVisible();
   await expect(page.locator('.contact-details')).toBeVisible();
+});
+
+test('student enrolment form lists courses and requires email consent', async ({ page }) => {
+  await page.goto('/#/account');
+  await expect(page.locator('#enrolment-form')).toBeVisible();
+  await expect(page.locator('#enrol-course option')).toHaveCount(8);
+  await expect(page.locator('#enrol-name')).toHaveAttribute('required', '');
+  await expect(page.locator('#enrol-email')).toHaveAttribute('required', '');
+  await expect(page.locator('[name="consent"]')).toHaveAttribute('required', '');
+  await expect(page.locator('a[href="mailto:b.sadik.projects1448@gmail.com"]')).toBeVisible();
 });
 
 test('language switch changes document language and direction', async ({ page }) => {

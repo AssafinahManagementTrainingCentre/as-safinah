@@ -1,7 +1,7 @@
 import { courses, languages, getCourse } from './catalog.js';
 import { translate as t, readPreference, savePreference } from './i18n.js';
 import { icon, shipMark, courseCard } from './components.js';
-import { home, catalogue, coursePage, modulePage, sectionPage, about, contactPage, howPage, keyPage, emptyPage, notFound } from './pages.js';
+import { home, catalogue, coursePage, modulePage, sectionPage, about, contactPage, howPage, keyPage, emptyPage, enrolmentPage, notFound } from './pages.js';
 
 const savedLanguage = readPreference('safinah-language', 'en');
 let lang = languages.includes(savedLanguage) ? savedLanguage : 'en';
@@ -21,8 +21,8 @@ function route() {
   if (parts[0] === 'course' && parts.length === 2) return { page: 'programmes', title: getCourse(parts[1])?.title[lang] || 'notFound', html: coursePage(parts[1], lang), literal: true };
   if (parts[0] === 'course' && parts[2] === 'module' && parts.length === 4) return { page: 'programmes', title: getCourse(parts[1])?.modules?.[Number(parts[3]) - 1]?.[lang] || 'notFound', html: modulePage(parts[1], parts[3], lang), literal: true };
   if (parts[0] === 'course' && parts[2] === 'section' && parts.length === 4) return { page: 'programmes', title: `${t(lang, 'section')} ${Number(parts[3]) || ''}`, html: sectionPage(parts[1], parts[3], lang), literal: true };
-  const pages = { programmes: () => catalogue(lang), voyage: () => emptyPage(lang), about: () => about(lang), contact: () => contactPage(lang), how: () => howPage(lang), key: () => keyPage(lang), account: () => emptyPage(lang, true) };
-  return parts.length === 1 && pages[parts[0]] ? { page: parts[0], title: parts[0] === 'account' ? 'signIn' : parts[0], html: pages[parts[0]]() } : { page: '404', title: 'notFound', html: notFound(lang) };
+  const pages = { programmes: () => catalogue(lang), voyage: () => emptyPage(lang), about: () => about(lang), contact: () => contactPage(lang), how: () => howPage(lang), key: () => keyPage(lang), account: () => enrolmentPage(lang) };
+  return parts.length === 1 && pages[parts[0]] ? { page: parts[0], title: parts[0] === 'account' ? 'enrolTitle' : parts[0], html: pages[parts[0]]() } : { page: '404', title: 'notFound', html: notFound(lang) };
 }
 function render(focusMain = false) {
   const current = route();
@@ -80,6 +80,21 @@ document.addEventListener('click', event => {
   waveAudio.play().catch(() => {});
 });
 app.addEventListener('input', event => { if (event.target.id === 'course-search') updateResults(); });
+app.addEventListener('submit', event => {
+  const form = event.target.closest('#enrolment-form');
+  if (!form) return;
+  event.preventDefault();
+  const data = new FormData(form);
+  const course = form.querySelector('[name="course"]');
+  const subject = `[Student enrolment] ${course.selectedOptions[0].text}`;
+  const body = [
+    `${t(lang, 'enrolName')}: ${data.get('name')}`,
+    `${t(lang, 'enrolEmail')}: ${data.get('email')}`,
+    `${t(lang, 'enrolCourse')}: ${course.selectedOptions[0].text}`,
+    `${t(lang, 'enrolMessage')}: ${data.get('message') || '-'}`,
+  ].join('\n');
+  window.location.href = `mailto:b.sadik.projects1448@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+});
 app.addEventListener('click', event => {
   if (event.target.closest('#sound-toggle')) { waveEnabled = !waveEnabled; render(); return; }
   if (event.target.closest('#menu-toggle')) { const button = document.querySelector('#menu-toggle'), menu = document.querySelector('#mobile-menu'); const open = button.getAttribute('aria-expanded') === 'true'; button.setAttribute('aria-expanded', String(!open)); menu.hidden = open; }

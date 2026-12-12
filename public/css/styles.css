@@ -1140,6 +1140,68 @@ tbody tr:last-child > * {
 .empty-state .button {
   margin-top: 18px;
 }
+.enrolment-page {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 38px 0 70px;
+}
+.enrolment-page .page-heading {
+  margin-bottom: 32px;
+}
+.enrolment-form {
+  display: grid;
+  gap: 20px;
+  padding: clamp(22px, 5vw, 48px);
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.enrolment-form > label:not(.enrolment-consent) {
+  display: grid;
+  gap: 8px;
+  color: var(--text);
+}
+.enrolment-form input:not([type='checkbox']),
+.enrolment-form select,
+.enrolment-form textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--bg);
+  color: var(--text);
+}
+.enrolment-form textarea {
+  resize: vertical;
+}
+.enrolment-form .enrolment-privacy,
+.enrolment-form .enrolment-fallback {
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.enrolment-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 0.95rem;
+}
+.enrolment-consent input {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  margin-top: 5px;
+  accent-color: var(--gold);
+}
+.enrolment-form .button {
+  justify-self: start;
+  border: 0;
+}
+.enrolment-fallback a {
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .about-hero {
   display: grid;
   grid-template-columns: 260px 1fr;

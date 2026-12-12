@@ -29,6 +29,23 @@ test('home header links to Contact us', async ({ page }) => {
   await expect(page.locator('header a[href="#/contact"]')).toHaveCount(2);
 });
 
+test('header Apply link opens the student enrolment form', async ({ page }) => {
+  test.skip(test.info().project.name !== 'chromium', 'The header Apply button is hidden on mobile.');
+  await page.goto('/#/');
+  await page.locator('header a.apply-button').click();
+  await expect(page).toHaveURL(/#\/account$/);
+  await expect(page.locator('#enrolment-form')).toBeVisible();
+});
+
+test('mobile menu Apply link opens the student enrolment form', async ({ page }) => {
+  test.skip(test.info().project.name !== 'mobile-chrome', 'Mobile menu is only shown in the mobile project.');
+  await page.goto('/#/');
+  await page.locator('#menu-toggle').click();
+  await page.locator('#mobile-menu a[href="#/account"]').click();
+  await expect(page).toHaveURL(/#\/account$/);
+  await expect(page.locator('#enrolment-form')).toBeVisible();
+});
+
 test('contact page renders its main reference sections', async ({ page }) => {
   await page.goto('/#/contact');
   await expect(page.locator('.contact-frame')).toBeVisible();

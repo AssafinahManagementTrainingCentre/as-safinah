@@ -1,0 +1,14 @@
+# Keep the existing Pages URLs, with the app under public/ and two root redirects.
+exclude:
+  - AGENTS.md
+  - README.md
+  - docs/
+  - package.json
+  - package-lock.json
+  - playwright.config.js
+  - scripts/
+  - supabase/
+  - tests/
+  - test-results/
+  - playwright-report/
+  - tmp/

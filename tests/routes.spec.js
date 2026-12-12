@@ -6,7 +6,7 @@ const routes = [
   ['contact', '#/contact'],
   ['how', '#/how'],
   ['programmes', '#/programmes'],
-  ['student enrolment', '#/account'],
+  ['student enrolment', '#/apply'],
 ];
 
 for (const [name, hash] of routes) {
@@ -33,7 +33,7 @@ test('header Apply link opens the student enrolment form', async ({ page }) => {
   test.skip(test.info().project.name !== 'chromium', 'The header Apply button is hidden on mobile.');
   await page.goto('/#/');
   await page.locator('header a.apply-button').click();
-  await expect(page).toHaveURL(/#\/account$/);
+  await expect(page).toHaveURL(/#\/apply$/);
   await expect(page.locator('#enrolment-form')).toBeVisible();
 });
 
@@ -41,8 +41,35 @@ test('mobile menu Apply link opens the student enrolment form', async ({ page })
   test.skip(test.info().project.name !== 'mobile-chrome', 'Mobile menu is only shown in the mobile project.');
   await page.goto('/#/');
   await page.locator('#menu-toggle').click();
-  await page.locator('#mobile-menu a[href="#/account"]').click();
-  await expect(page).toHaveURL(/#\/account$/);
+  await page.locator('#mobile-menu a[href="#/apply"]').click();
+  await expect(page).toHaveURL(/#\/apply$/);
+  await expect(page.locator('#enrolment-form')).toBeVisible();
+});
+
+test('footer links open their own information pages', async ({ page }) => {
+  for (const [route, link, heading] of [
+    ['volunteer', 'Volunteer', 'Volunteer & teach'],
+    ['partner', 'Partner', 'Partner'],
+    ['support', 'Support', 'Support'],
+  ]) {
+    await page.goto('/#/');
+    await page.locator('.footer-primary').getByRole('link', { name: link, exact: true }).click();
+    await expect(page).toHaveURL(new RegExp(`#/${route}$`));
+    await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
+    await expect(page.locator('#main a[href="#/contact"]')).toBeVisible();
+    await expect(page.locator('#enrolment-form')).toHaveCount(0);
+  }
+});
+
+test('account page has no enrolment form', async ({ page }) => {
+  await page.goto('/#/account');
+  await expect(page.locator('#main h1')).toBeVisible();
+  await expect(page.locator('#enrolment-form')).toHaveCount(0);
+});
+
+test('legacy welcome link opens Apply', async ({ page }) => {
+  await page.goto('/welcome.html');
+  await expect(page).toHaveURL(/#\/apply$/);
   await expect(page.locator('#enrolment-form')).toBeVisible();
 });
 
@@ -55,13 +82,26 @@ test('contact page renders its main reference sections', async ({ page }) => {
 });
 
 test('student enrolment form lists courses and requires email consent', async ({ page }) => {
-  await page.goto('/#/account');
+  await page.goto('/#/apply');
   await expect(page.locator('#enrolment-form')).toBeVisible();
   await expect(page.locator('#enrol-course option')).toHaveCount(8);
   await expect(page.locator('#enrol-name')).toHaveAttribute('required', '');
   await expect(page.locator('#enrol-email')).toHaveAttribute('required', '');
   await expect(page.locator('[name="consent"]')).toHaveAttribute('required', '');
-  await expect(page.locator('a[href="mailto:b.sadik.projects1448@gmail.com"]')).toBeVisible();
+  await page.locator('#enrol-name').fill('Test Student');
+  await page.locator('#enrol-email').fill('student@example.com');
+  await page.locator('#enrol-course').selectOption('management');
+  await page.locator('#enrol-message').fill('Training inquiry');
+  const prepare = page.getByRole('button', { name: 'Prepare enrolment email' });
+  await prepare.click();
+  await expect(page.locator('#enrol-draft')).toBeHidden();
+  await page.locator('[name="consent"]').check();
+  await prepare.click();
+  await expect(page).toHaveURL(/#\/apply$/);
+  await expect(page.getByRole('textbox', { name: 'Email draft' })).toHaveValue(/Test Student[\s\S]*student@example\.com[\s\S]*Management[\s\S]*Training inquiry/);
+  await expect(page.getByRole('link', { name: 'Open in your email app' })).toHaveAttribute('href', /^mailto:b\.sadik\.projects1448@gmail\.com\?subject=.*&body=/);
+  await page.locator('#enrol-message').fill('Updated inquiry');
+  await expect(page.locator('#enrol-draft')).toBeHidden();
 });
 
 test('language switch changes document language and direction', async ({ page }) => {

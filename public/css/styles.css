@@ -1174,6 +1174,13 @@ tbody tr:last-child > * {
 .enrolment-form textarea {
   resize: vertical;
 }
+#enrol-draft:not([hidden]) {
+  display: grid;
+  gap: 12px;
+}
+#enrol-open-email {
+  justify-self: start;
+}
 .enrolment-form .enrolment-privacy,
 .enrolment-form .enrolment-fallback {
   font-size: 0.9rem;

@@ -621,10 +621,10 @@ const copy = {
     'Вопрос или примечание (необязательно)',
   ],
   enrolPrivacy: [
-    'Submitting opens your email app addressed to b.sadik.projects1448@gmail.com. This website does not store your details. Do not include passwords or payment details.',
-    'عند الإرسال، يفتح تطبيق البريد موجهاً إلى b.sadik.projects1448@gmail.com. لا يخزّن هذا الموقع بياناتك. لا ترسل كلمات مرور أو بيانات دفع.',
-    'Gönderdiğinizde e-posta uygulamanız b.sadik.projects1448@gmail.com adresiyle açılır. Bu site bilgilerinizi saklamaz. Şifre veya ödeme bilgisi eklemeyin.',
-    'При отправке откроется почтовое приложение с адресом b.sadik.projects1448@gmail.com. Сайт не сохраняет ваши данные. Не указывайте пароли или платёжные данные.',
+    'You send the draft yourself from your email account. This website does not store your details. Do not include passwords or payment details.',
+    'ترسل المسودة بنفسك من حساب بريدك الإلكتروني. لا يخزّن هذا الموقع بياناتك. لا ترسل كلمات مرور أو بيانات دفع.',
+    'Taslağı kendi e-posta hesabınızdan gönderirsiniz. Bu site bilgilerinizi saklamaz. Şifre veya ödeme bilgisi eklemeyin.',
+    'Вы отправляете черновик сами со своей почты. Сайт не сохраняет ваши данные. Не указывайте пароли или платёжные данные.',
   ],
   enrolConsent: [
     'I agree to send these details to As Safinah for handling my course enrolment request.',
@@ -638,11 +638,23 @@ const copy = {
     'Kayıt e-postası hazırla',
     'Подготовить письмо для записи',
   ],
+  enrolDraft: [
+    'Email draft',
+    'مسودة الرسالة',
+    'E-posta taslağı',
+    'Черновик письма',
+  ],
+  enrolOpenEmail: [
+    'Open in your email app',
+    'افتح في تطبيق البريد',
+    'E-posta uygulamasında aç',
+    'Открыть в почтовом приложении',
+  ],
   enrolEmailFallback: [
-    'If your email app does not open, email your enrolment request to',
-    'إذا لم يفتح تطبيق البريد، أرسل طلب التسجيل إلى',
-    'E-posta uygulamanız açılmazsa kayıt talebinizi şu adrese gönderin:',
-    'Если почтовое приложение не открылось, отправьте заявку на адрес',
+    'If your email app does not open, copy the draft into a new email and send it to',
+    'إذا لم يفتح تطبيق البريد، انسخ المسودة إلى رسالة جديدة وأرسلها إلى',
+    'E-posta uygulamanız açılmazsa taslağı yeni bir e-postaya kopyalayıp şu adrese gönderin:',
+    'Если почтовое приложение не открылось, скопируйте черновик в новое письмо и отправьте его на адрес',
   ],
   notFound: [
     'Off the chart.',

@@ -1,0 +1,5 @@
+project_id = "as-safinah"
+
+[functions.submit-application]
+# Visitors can apply before creating an account. The handler verifies Turnstile.
+verify_jwt = false

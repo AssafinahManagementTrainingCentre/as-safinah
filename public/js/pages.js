@@ -80,7 +80,7 @@ export function enrolmentPage(lang) {
       <label for="enrol-draft-text">${t(lang, 'enrolDraft')}</label>
       <textarea id="enrol-draft-text" rows="6" readonly></textarea>
       <a id="enrol-open-email" class="outline-button">${t(lang, 'enrolOpenEmail')}</a>
-      <p class="enrolment-fallback">${t(lang, 'enrolEmailFallback')} <a href="mailto:b.sadik.projects1448@gmail.com">b.sadik.projects1448@gmail.com</a></p>
+      <p class="enrolment-fallback">${t(lang, 'enrolEmailFallback')} <a href="mailto:${enquiryEmail}">${enquiryEmail}</a></p>
     </div></form></section>`;
 }
 const enquiryGroups = [[1, 8], [9, 12], [13, 16], [17, 18]];

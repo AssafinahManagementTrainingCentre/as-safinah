@@ -111,7 +111,7 @@ test('student enrolment form lists courses and requires email consent', async ({
   await prepare.click();
   await expect(page).toHaveURL(/#\/apply$/);
   await expect(page.getByRole('textbox', { name: 'Email draft' })).toHaveValue(/Test Student[\s\S]*student@example\.com[\s\S]*Management[\s\S]*Training inquiry[\s\S]*Myself \(self-funded\)[\s\S]*Payment method: Bank transfer/);
-  await expect(page.getByRole('link', { name: 'Open in your email app' })).toHaveAttribute('href', /^mailto:b\.sadik\.projects1448@gmail\.com\?subject=.*&body=/);
+  await expect(page.getByRole('link', { name: 'Open in your email app' })).toHaveAttribute('href', /^mailto:bilalsadik@as-safinah\.org\?subject=.*&body=/);
   await page.locator('#enrol-message').fill('Updated inquiry');
   await expect(page.locator('#enrol-draft')).toBeHidden();
 });

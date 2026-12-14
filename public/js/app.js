@@ -124,7 +124,7 @@ app.addEventListener('submit', event => {
   const draft = form.querySelector('#enrol-draft');
   const draftText = draft.querySelector('#enrol-draft-text');
   draftText.value = body;
-  draft.querySelector('#enrol-open-email').href = `mailto:b.sadik.projects1448@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  draft.querySelector('#enrol-open-email').href = `mailto:${enquiryEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   draft.hidden = false;
   draftText.focus();
 });

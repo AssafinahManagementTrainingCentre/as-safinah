@@ -33,6 +33,6 @@
 
 Подключение:
 
-1. Применить миграцию `20261214000100_create_handbook_reader.sql` на тестовом проекте и выполнить `supabase/checks/handbook.sql`.
+1. Применить миграцию `20261214000200_create_handbook_reader.sql` на тестовом проекте и выполнить `supabase/checks/handbook.sql`.
 2. В Authentication → Email Templates (Magic Link) добавить в письмо `{{ .Token }}`, чтобы студент получал код, а не только ссылку.
 3. Вписать URL проекта и publishable (anon) ключ в `public/js/config.js`. Ключ service role туда не помещать.

@@ -1,7 +1,8 @@
 import { courses, languages, getCourse } from './catalog.js';
 import { translate as t, readPreference, savePreference } from './i18n.js';
 import { icon, shipMark, courseCard } from './components.js';
-import { home, catalogue, coursePage, modulePage, sectionPage, about, contactPage, howPage, keyPage, emptyPage, enrolmentPage, involvementPage, notFound } from './pages.js';
+import { home, catalogue, coursePage, modulePage, sectionPage, about, contactPage, howPage, keyPage, emptyPage, enrolmentPage, involvementPage, accountPage, notFound } from './pages.js';
+import { mountStudent } from './student.js';
 
 const savedLanguage = readPreference('safinah-language', 'en');
 let lang = languages.includes(savedLanguage) ? savedLanguage : 'en';
@@ -21,7 +22,7 @@ function route() {
   if (parts[0] === 'course' && parts.length === 2) return { page: 'programmes', title: getCourse(parts[1])?.title[lang] || 'notFound', html: coursePage(parts[1], lang), literal: true };
   if (parts[0] === 'course' && parts[2] === 'module' && parts.length === 4) return { page: 'programmes', title: getCourse(parts[1])?.modules?.[Number(parts[3]) - 1]?.[lang] || 'notFound', html: modulePage(parts[1], parts[3], lang), literal: true };
   if (parts[0] === 'course' && parts[2] === 'section' && parts.length === 4) return { page: 'programmes', title: `${t(lang, 'section')} ${Number(parts[3]) || ''}`, html: sectionPage(parts[1], parts[3], lang), literal: true };
-  const pages = { programmes: () => catalogue(lang), voyage: () => emptyPage(lang), about: () => about(lang), contact: () => contactPage(lang), how: () => howPage(lang), key: () => keyPage(lang), account: () => emptyPage(lang, true), apply: () => enrolmentPage(lang), volunteer: () => involvementPage(lang, 'volunteer'), partner: () => involvementPage(lang, 'partner'), support: () => involvementPage(lang, 'support') };
+  const pages = { programmes: () => catalogue(lang), voyage: () => emptyPage(lang), about: () => about(lang), contact: () => contactPage(lang), how: () => howPage(lang), key: () => keyPage(lang), account: () => accountPage(lang), apply: () => enrolmentPage(lang), volunteer: () => involvementPage(lang, 'volunteer'), partner: () => involvementPage(lang, 'partner'), support: () => involvementPage(lang, 'support') };
   return parts.length === 1 && pages[parts[0]] ? { page: parts[0], title: ({ apply: 'enrolTitle', account: 'accountTitle' })[parts[0]] || parts[0], html: pages[parts[0]]() } : { page: '404', title: 'notFound', html: notFound(lang) };
 }
 function render(focusMain = false) {
@@ -50,6 +51,7 @@ function render(focusMain = false) {
     choiceSection.innerHTML = `<div class="how-choose-heading"><p class="eyebrow">${t(lang, 'howChooseVoyage')}</p><em>${t(lang, 'howChooseText')}</em></div><div class="how-choose-grid">${courseIds.map((id, index) => `<a href="#/course/${id}"><span>${choiceValues[index * 2]}</span><strong>→ ${choiceValues[index * 2 + 1]}</strong></a>`).join('')}<div class="how-choose-help"><strong>${lang === 'en' ? 'Not sure? Talk to us.' : t(lang, 'howChooseHelp')}</strong><span>${lang === 'en' ? 'Contact details on the back page.' : t(lang, 'howChooseHelpText')}</span></div></div>`;
     app.querySelector('.how-page')?.append(choiceSection);
   }
+  mountStudent(lang);
   filter = 'all';
   if (focusMain) { document.querySelector('#main').focus({ preventScroll: true }); window.scrollTo({ top: 0, behavior: 'instant' }); }
 }

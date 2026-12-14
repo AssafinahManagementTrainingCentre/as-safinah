@@ -2,8 +2,8 @@
 // never put a service role key, password or other secret in this file.
 // Leave url empty to keep sign-in and the handbook reader switched off.
 const defaults = {
-  supabaseUrl: '',
-  supabaseKey: '',
+  supabaseUrl: 'https://hzgezvavyjxkoxdoellr.supabase.co',
+  supabaseKey: 'sb_publishable_5kpTcVxiA-bpnmlh_onwZg_1XMy36o_',
 };
 
 // Tests may set window.SAFINAH_CONFIG before the app loads.

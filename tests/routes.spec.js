@@ -1,5 +1,10 @@
 import { test, expect } from '@playwright/test';
 
+// Never send test submissions to the real Supabase project.
+test.beforeEach(async ({ page }) => {
+  await page.route('**/rest/v1/rpc/submit_*', route => route.fulfill({ json: '00000000-0000-4000-8000-000000000000' }));
+});
+
 const routes = [
   ['home', '#/'],
   ['about', '#/about'],

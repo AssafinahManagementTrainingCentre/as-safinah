@@ -590,6 +590,30 @@ const copy = {
     'Kayıt e-postası hazırla',
     'Подготовить письмо для записи',
   ],
+  formSaved: [
+    'Thank you, we have received this. Please also send the email below so we have a copy.',
+    'شكرًا لك، لقد استلمنا طلبك. يُرجى أيضًا إرسال الرسالة أدناه لتكون لدينا نسخة منها.',
+    'Teşekkürler, bilgilerinizi aldık. Bir kopyası bizde de olsun diye lütfen aşağıdaki e-postayı da gönderin.',
+    'Спасибо, мы получили вашу заявку. Пожалуйста, отправьте и письмо ниже, чтобы у нас была копия.',
+  ],
+  formSaveFailed: [
+    'We could not save this online just now. Please send the email below and we will still receive it.',
+    'تعذّر حفظ الطلب عبر الإنترنت الآن. يُرجى إرسال الرسالة أدناه وسنستلمها.',
+    'Şu anda çevrim içi kaydedemedik. Lütfen aşağıdaki e-postayı gönderin, yine de bize ulaşır.',
+    'Сейчас не удалось сохранить заявку онлайн. Пожалуйста, отправьте письмо ниже, и мы его получим.',
+  ],
+  formSaveLimited: [
+    'We have already received several messages from this email address in the last hour. Please send the email below instead.',
+    'لقد استلمنا عدة رسائل من هذا البريد خلال الساعة الماضية. يُرجى إرسال الرسالة أدناه بدلًا من ذلك.',
+    'Son bir saatte bu e-posta adresinden birkaç mesaj aldık. Lütfen bunun yerine aşağıdaki e-postayı gönderin.',
+    'За последний час мы уже получили несколько сообщений с этого адреса. Пожалуйста, отправьте письмо ниже.',
+  ],
+  formSaving: [
+    'Sending…',
+    'جارٍ الإرسال…',
+    'Gönderiliyor…',
+    'Отправка…',
+  ],
   enrolDraft: [
     'Email draft',
     'مسودة الرسالة',

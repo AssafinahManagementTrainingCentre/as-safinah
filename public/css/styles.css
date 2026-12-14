@@ -1237,6 +1237,18 @@ tbody tr:last-child > * {
   display: grid;
   gap: 12px;
 }
+#enrol-draft .form-status,
+#enq-draft .form-status {
+  margin: 0;
+  padding: 10px 14px;
+  border-inline-start: 3px solid var(--gold-deep);
+}
+#enrol-draft .form-status[data-state="failed"],
+#enrol-draft .form-status[data-state="limited"],
+#enq-draft .form-status[data-state="failed"],
+#enq-draft .form-status[data-state="limited"] {
+  border-inline-start-color: #c0533a;
+}
 #enrol-open-email,
 #enq-open-email {
   justify-self: start;

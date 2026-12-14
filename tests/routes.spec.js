@@ -120,11 +120,11 @@ test('enquiries page shows grouped FAQ and prepares an enquiry email', async ({ 
   await expect(page.locator('#faq-10 p')).toContainText('organisation');
   await page.locator('#enq-name').fill('Test Visitor');
   await page.locator('#enq-email').fill('visitor@example.com');
-  await page.locator('#enq-topic').selectOption({ label: 'Fees and payment' });
+  await page.locator('#enq-topic').selectOption({ label: 'Fees, payment and sponsorship' });
   await page.locator('#enq-message').fill('Can my employer pay?');
   await page.locator('#enquiry-form [name="consent"]').check();
   await page.getByRole('button', { name: 'Prepare enquiry email' }).click();
-  await expect(page.locator('#enq-draft-text')).toHaveValue(/Test Visitor[\s\S]*visitor@example\.com[\s\S]*Fees and payment[\s\S]*Can my employer pay\?/);
+  await expect(page.locator('#enq-draft-text')).toHaveValue(/Test Visitor[\s\S]*visitor@example\.com[\s\S]*Fees, payment and sponsorship[\s\S]*Can my employer pay\?/);
   await expect(page.locator('#enq-open-email')).toHaveAttribute('href', /^mailto:[^?]+\?subject=%5BEnquiry%5D/);
 });
 

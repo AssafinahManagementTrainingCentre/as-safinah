@@ -1,6 +1,10 @@
-const programmeIds = new Set([
-  "management", "leadership", "engineering", "it-digital", "education", "languages", "research",
-]);
+// Programmes open for enrolment; keep in step with enrolmentOpen in public/js/catalog.js.
+const programmeIds = new Set(["management"]);
+const fundingRoutes = new Set(["organisation", "exempt", "other"]);
+const exemptionReasons = new Set(["scholarship", "staff", "partner", "hardship", "other"]);
+const paymentMethods = new Set(["bank-transfer", "cash", "card-at-centre", "other"]);
+const emailPattern = /^[^\s@\u0000-\u001f\u007f]+@[^\s@\u0000-\u001f\u007f]+\.[^\s@\u0000-\u001f\u007f]+$/u;
+const controlPattern = /[\u0000-\u001f\u007f]/u;
 const maxBodyBytes = 8192;
 
 async function readBody(request) {
@@ -32,10 +36,50 @@ function validateApplication(data) {
   const message = typeof data.message === "string" ? data.message.trim() : "";
   const token = typeof data.turnstileToken === "string" ? data.turnstileToken : "";
   if (!fullName || Array.from(fullName).length > 120 || /[\u0000-\u001f\u007f]/u.test(fullName)) return null;
-  if (email.length > 254 || !/^[^\s@\u0000-\u001f\u007f]+@[^\s@\u0000-\u001f\u007f]+\.[^\s@\u0000-\u001f\u007f]+$/u.test(email)) return null;
+  if (email.length > 254 || !emailPattern.test(email)) return null;
   if (Array.from(message).length > 1000 || message.includes("\0") || !programmeIds.has(data.programmeId)) return null;
   if (!token || token.length > 2048) return null;
-  return { fullName, email, message, token, programmeId: data.programmeId };
+  const payment = validatePayment(data);
+  if (!payment) return null;
+  return { fullName, email, message, token, programmeId: data.programmeId, payment };
+}
+
+// One line of optional text: absent or empty becomes null; too long or with control characters is invalid.
+function line(value, max) {
+  if (value === undefined || value === null) return null;
+  if (typeof value !== "string") return undefined;
+  const text = value.trim();
+  if (Array.from(text).length > max || controlPattern.test(text)) return undefined;
+  return text || null;
+}
+
+// Fee route: charged to an organisation, exempted, or other (self-paid or another arrangement).
+// Card or bank details are never accepted; only the chosen method is recorded.
+function validatePayment(data) {
+  if (!fundingRoutes.has(data.funding)) return null;
+  const note = typeof data.paymentNote === "string" ? data.paymentNote.trim() : data.paymentNote ?? "";
+  if (typeof note !== "string" || Array.from(note).length > 500 || note.includes("\0")) return null;
+  const payment = {
+    funding: data.funding,
+    organisationName: line(data.organisationName, 160),
+    billingContact: line(data.billingContact, 120),
+    billingEmail: line(typeof data.billingEmail === "string" ? data.billingEmail.toLowerCase() : data.billingEmail, 254),
+    billingReference: line(data.billingReference, 80),
+    exemptionReason: data.exemptionReason ?? null,
+    paymentMethod: data.paymentMethod ?? null,
+    paymentNote: note || null,
+  };
+  if (Object.values(payment).includes(undefined)) return null;
+  const organisationFields = [payment.organisationName, payment.billingContact, payment.billingEmail, payment.billingReference];
+  if (payment.funding === "organisation") {
+    if (!payment.organisationName || !payment.billingContact || !emailPattern.test(payment.billingEmail ?? "")) return null;
+    if (payment.exemptionReason !== null || payment.paymentMethod !== null) return null;
+  } else {
+    if (organisationFields.some(value => value !== null)) return null;
+    if (payment.funding === "exempt" && (!exemptionReasons.has(payment.exemptionReason) || payment.paymentMethod !== null)) return null;
+    if (payment.funding === "other" && (!paymentMethods.has(payment.paymentMethod) || payment.exemptionReason !== null)) return null;
+  }
+  return payment;
 }
 
 export async function handleApplication(request, config, fetchRequest = fetch) {
@@ -89,6 +133,14 @@ export async function handleApplication(request, config, fetchRequest = fetch) {
         p_programme_id: application.programmeId,
         p_message: application.message,
         p_challenge_hash: challengeHash,
+        p_funding_route: application.payment.funding,
+        p_organisation_name: application.payment.organisationName,
+        p_billing_contact: application.payment.billingContact,
+        p_billing_email: application.payment.billingEmail,
+        p_billing_reference: application.payment.billingReference,
+        p_exemption_reason: application.payment.exemptionReason,
+        p_payment_method: application.payment.paymentMethod,
+        p_payment_note: application.payment.paymentNote,
       }),
       signal: AbortSignal.timeout(5000),
     });

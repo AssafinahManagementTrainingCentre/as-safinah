@@ -1,7 +1,7 @@
 import { courses, languages, getCourse } from './catalog.js';
 import { translate as t, readPreference, savePreference } from './i18n.js';
 import { icon, shipMark, courseCard } from './components.js';
-import { home, catalogue, coursePage, modulePage, sectionPage, about, contactPage, howPage, keyPage, emptyPage, enrolmentPage, involvementPage, notFound } from './pages.js';
+import { home, catalogue, coursePage, modulePage, sectionPage, about, contactPage, howPage, keyPage, emptyPage, enrolmentPage, involvementPage, notFound, paymentChoices } from './pages.js';
 
 const savedLanguage = readPreference('safinah-language', 'en');
 let lang = languages.includes(savedLanguage) ? savedLanguage : 'en';
@@ -70,6 +70,13 @@ document.addEventListener('click', event => {
 });
 app.addEventListener('input', event => {
   if (event.target.id === 'course-search') updateResults();
+  if (event.target.name === 'funding') {
+    event.target.form.querySelectorAll('.enrolment-route').forEach(route => {
+      const selected = route.dataset.funding === event.target.value;
+      route.hidden = !selected;
+      route.disabled = !selected;
+    });
+  }
   const draft = event.target.closest('#enrolment-form')?.querySelector('#enrol-draft');
   if (draft) draft.hidden = true;
 });
@@ -85,6 +92,13 @@ app.addEventListener('submit', event => {
     `${t(lang, 'enrolEmail')}: ${data.get('email')}`,
     `${t(lang, 'enrolCourse')}: ${course.selectedOptions[0].text}`,
     `${t(lang, 'enrolMessage')}: ${data.get('message') || '-'}`,
+    '',
+    `${t(lang, 'enrolFunding')} ${t(lang, paymentChoices.funding[data.get('funding')])}`,
+    ...[['organisationName', 'enrolOrgName'], ['billingContact', 'enrolOrgContact'], ['billingEmail', 'enrolOrgEmail'], ['billingReference', 'enrolOrgReference']]
+      .filter(([name]) => data.get(name)).map(([name, label]) => `${t(lang, label)}: ${data.get(name)}`),
+    ...(data.get('exemptionReason') ? [`${t(lang, 'enrolExemptReason')}: ${t(lang, paymentChoices.exemptionReason[data.get('exemptionReason')])}`] : []),
+    ...(data.get('paymentMethod') ? [`${t(lang, 'enrolPaymentMethod')}: ${t(lang, paymentChoices.paymentMethod[data.get('paymentMethod')])}`] : []),
+    ...(data.get('paymentNote') ? [`${t(lang, 'enrolPaymentNote')}: ${data.get('paymentNote')}`] : []),
   ].join('\n');
   const draft = form.querySelector('#enrol-draft');
   const draftText = draft.querySelector('#enrol-draft-text');

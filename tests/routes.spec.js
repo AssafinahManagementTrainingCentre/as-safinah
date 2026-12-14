@@ -85,6 +85,8 @@ test('student enrolment form lists courses and requires email consent', async ({
   await page.goto('/#/apply');
   await expect(page.locator('#enrolment-form')).toBeVisible();
   await expect(page.locator('#enrol-course option')).toHaveCount(8);
+  await expect(page.locator('#enrol-course option:not([disabled])')).toHaveCount(1);
+  await expect(page.locator('#enrol-course option[value="management"]')).toBeEnabled();
   await expect(page.locator('#enrol-name')).toHaveAttribute('required', '');
   await expect(page.locator('#enrol-email')).toHaveAttribute('required', '');
   await expect(page.locator('[name="consent"]')).toHaveAttribute('required', '');
@@ -92,16 +94,59 @@ test('student enrolment form lists courses and requires email consent', async ({
   await page.locator('#enrol-email').fill('student@example.com');
   await page.locator('#enrol-course').selectOption('management');
   await page.locator('#enrol-message').fill('Training inquiry');
+  await expect(page.locator('.enrolment-route')).toHaveCount(3);
+  for (const route of await page.locator('.enrolment-route').all()) await expect(route).toBeHidden();
+  await page.getByLabel('My organisation pays').check();
+  await expect(page.locator('#enrol-org-name')).toBeVisible();
+  await expect(page.locator('#enrol-payment-method')).toBeHidden();
+  await page.getByLabel('Other: I pay myself').check();
+  await expect(page.locator('#enrol-org-name')).toBeHidden();
+  await expect(page.locator('#enrol-payment-method')).toBeVisible();
+  await page.locator('#enrol-payment-method').selectOption('bank-transfer');
   const prepare = page.getByRole('button', { name: 'Prepare enrolment email' });
   await prepare.click();
   await expect(page.locator('#enrol-draft')).toBeHidden();
   await page.locator('[name="consent"]').check();
   await prepare.click();
   await expect(page).toHaveURL(/#\/apply$/);
-  await expect(page.getByRole('textbox', { name: 'Email draft' })).toHaveValue(/Test Student[\s\S]*student@example\.com[\s\S]*Management[\s\S]*Training inquiry/);
+  await expect(page.getByRole('textbox', { name: 'Email draft' })).toHaveValue(/Test Student[\s\S]*student@example\.com[\s\S]*Management[\s\S]*Training inquiry[\s\S]*Other: I pay myself[\s\S]*Payment method: Bank transfer/);
   await expect(page.getByRole('link', { name: 'Open in your email app' })).toHaveAttribute('href', /^mailto:b\.sadik\.projects1448@gmail\.com\?subject=.*&body=/);
   await page.locator('#enrol-message').fill('Updated inquiry');
   await expect(page.locator('#enrol-draft')).toBeHidden();
+});
+
+test('organisation-billed and exempt enrolments need their own details', async ({ page }) => {
+  await page.goto('/#/apply');
+  await page.locator('#enrol-name').fill('Test Student');
+  await page.locator('#enrol-email').fill('student@example.com');
+  await page.locator('#enrol-course').selectOption('management');
+  await page.locator('[name="consent"]').check();
+  const prepare = page.getByRole('button', { name: 'Prepare enrolment email' });
+  await page.getByLabel('My organisation pays').check();
+  await prepare.click();
+  await expect(page.locator('#enrol-draft')).toBeHidden();
+  await page.locator('#enrol-org-name').fill('Example Trust');
+  await page.locator('#enrol-org-contact').fill('Finance Team');
+  await page.locator('#enrol-org-email').fill('billing@example.com');
+  await prepare.click();
+  await expect(page.getByRole('textbox', { name: 'Email draft' })).toHaveValue(/My organisation pays[\s\S]*Organisation name: Example Trust[\s\S]*Billing contact email: billing@example\.com/);
+  await page.getByLabel('I am requesting a fee exemption').check();
+  await page.locator('#enrol-exempt-reason').selectOption('hardship');
+  await prepare.click();
+  const draft = page.getByRole('textbox', { name: 'Email draft' });
+  await expect(draft).toHaveValue(/fee exemption[\s\S]*Exemption reason: Financial hardship/);
+  await expect(draft).not.toHaveValue(/Example Trust/);
+});
+
+test('payment section has every label in Arabic, Turkish and Russian', async ({ page }) => {
+  await page.goto('/#/apply');
+  for (const code of ['ar', 'tr', 'ru']) {
+    await page.evaluate(lang => localStorage.setItem('safinah-language', lang), code);
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('lang', code);
+    await expect(page.locator('.enrolment-payment')).not.toContainText(/enrol[A-Z]/);
+    await expect(page.locator('.enrolment-payment legend').first()).not.toHaveText('Fees and payment');
+  }
 });
 
 test('language switch changes document language and direction', async ({ page }) => {

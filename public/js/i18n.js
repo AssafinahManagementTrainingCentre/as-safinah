@@ -675,10 +675,10 @@ const copy = {
     'Сколько длится программа?',
   ],
   enqA4: [
-    'Each programme has six modules taught over 16 sessions. We confirm the timetable when you enrol.',
-    'يتكون كل برنامج من ست وحدات تُدرّس خلال ١٦ جلسة. ونؤكد الجدول الزمني عند التسجيل.',
-    'Her program 16 oturumda işlenen altı modülden oluşur. Ders programını kayıt sırasında bildiririz.',
-    'Каждая программа состоит из шести модулей, которые проходят за 16 занятий. Расписание мы сообщаем при записи.',
+    'Each programme has six modules taught over 16 sessions. A session lasts 45 to 90 minutes, depending on the size of the group, and sessions run once or twice a week to suit the group.',
+    'يتكون كل برنامج من ست وحدات تُدرّس خلال ١٦ جلسة. تستغرق الجلسة من ٤٥ إلى ٩٠ دقيقة حسب حجم المجموعة، وتُعقد مرة أو مرتين في الأسبوع بما يناسب المجموعة.',
+    'Her program 16 oturumda işlenen altı modülden oluşur. Bir oturum, grubun büyüklüğüne göre 45 ile 90 dakika sürer; oturumlar gruba uygun olarak haftada bir veya iki kez yapılır.',
+    'Каждая программа состоит из шести модулей, которые проходят за 16 занятий. Занятие длится от 45 до 90 минут в зависимости от размера группы; занятия проходят один или два раза в неделю, как удобно группе.',
   ],
   enqQ5: [
     'Where are classes held? Can I study online?',

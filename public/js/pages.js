@@ -70,7 +70,7 @@ export function enrolmentPage(lang) {
     </div></form></section>`;
 }
 const enquiryGroups = [[1, 8], [9, 12], [13, 16], [17, 18]];
-export const enquiryEmail = 'b.sadik.projects1448@gmail.com';
+export const enquiryEmail = 'bilalsadik@as-safinah.org';
 export function enquiriesPage(lang) {
   const groups = t(lang, 'enqGroups').split('|');
   const topics = t(lang, 'enqTopics').split('|');

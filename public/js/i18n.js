@@ -723,10 +723,10 @@ const copy = {
     'Когда начинается следующий курс?',
   ],
   enqA8: [
-    'We confirm start dates when you enrol. Send us an enquiry and we will tell you when the next group begins.',
-    'نؤكد مواعيد البدء عند التسجيل. أرسل إلينا استفساراً وسنخبرك بموعد بدء المجموعة القادمة.',
-    'Başlangıç tarihlerini kayıt sırasında bildiririz. Bize yazın, bir sonraki grubun ne zaman başlayacağını söyleyelim.',
-    'Даты начала мы сообщаем при записи. Отправьте нам обращение, и мы скажем, когда стартует следующая группа.',
+    'We are now taking registrations for the Management programme. We announce the start date as soon as enough students have registered to form a group, and we contact everyone who has enrolled.',
+    'نستقبل حالياً التسجيلات في برنامج الإدارة. ونعلن موعد البدء فور اكتمال عدد كافٍ من المسجلين لتشكيل مجموعة، ونتواصل مع جميع المسجلين.',
+    'Şu anda Yönetim programı için kayıt alıyoruz. Bir grup oluşturacak kadar öğrenci kaydolur kaydolmaz başlangıç tarihini duyuruyor ve kaydolan herkesle iletişime geçiyoruz.',
+    'Сейчас мы принимаем записи на программу «Менеджмент». Дату начала мы объявим, как только наберётся достаточно студентов для группы, и свяжемся со всеми записавшимися.',
   ],
   enqQ9: [
     'Is there a fee?',

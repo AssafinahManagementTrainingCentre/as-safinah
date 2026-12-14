@@ -2,7 +2,7 @@
 // never put a service role key, password or other secret in this file.
 // Leave url empty to keep sign-in and the handbook reader switched off.
 const defaults = {
-  supabaseUrl: '',
+  supabaseUrl: 'https://hzgezvavyjxkoxdoellr.supabase.co',
   supabaseKey: '',
 };
 

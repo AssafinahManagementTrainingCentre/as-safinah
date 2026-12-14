@@ -7,6 +7,7 @@ const routes = [
   ['how', '#/how'],
   ['programmes', '#/programmes'],
   ['student enrolment', '#/apply'],
+  ['enquiries', '#/enquiries'],
 ];
 
 for (const [name, hash] of routes) {
@@ -156,4 +157,31 @@ test('language switch changes document language and direction', async ({ page })
   await page.locator('[data-language="ar"]').click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+});
+
+test('enquiries page shows grouped FAQ and prepares an enquiry email', async ({ page }) => {
+  await page.goto('/#/enquiries');
+  await expect(page.locator('.enquiry-faq-group')).toHaveCount(4);
+  await expect(page.locator('.enquiry-faq details')).toHaveCount(18);
+  await page.locator('#faq-10 summary').click();
+  await expect(page.locator('#faq-10 p')).toContainText('organisation');
+  await page.locator('#enq-name').fill('Test Visitor');
+  await page.locator('#enq-email').fill('visitor@example.com');
+  await page.locator('#enq-topic').selectOption({ label: 'Fees, payment and sponsorship' });
+  await page.locator('#enq-message').fill('Can my employer pay?');
+  await page.locator('#enquiry-form [name="consent"]').check();
+  await page.getByRole('button', { name: 'Prepare enquiry email' }).click();
+  await expect(page.locator('#enq-draft-text')).toHaveValue(/Test Visitor[\s\S]*visitor@example\.com[\s\S]*Fees, payment and sponsorship[\s\S]*Can my employer pay\?/);
+  await expect(page.locator('#enq-open-email')).toHaveAttribute('href', /^mailto:bilalsadik@as-safinah\.org\?subject=%5BEnquiry%5D/);
+});
+
+test('home FAQ links to the enquiries page and every language renders it', async ({ page }) => {
+  await page.goto('/#/');
+  await page.locator('.faq-action').click();
+  await expect(page).toHaveURL(/#\/enquiries$/);
+  for (const code of ['ar', 'tr']) {
+    await page.locator(`[data-language="${code}"]`).click();
+    await expect(page.locator('#main')).not.toContainText(/enq[A-Z]/);
+    await expect(page.locator('.enquiry-faq details')).toHaveCount(18);
+  }
 });

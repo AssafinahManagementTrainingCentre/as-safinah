@@ -83,6 +83,20 @@ export function enrolmentPage(lang) {
       <p class="enrolment-fallback">${t(lang, 'enrolEmailFallback')} <a href="mailto:b.sadik.projects1448@gmail.com">b.sadik.projects1448@gmail.com</a></p>
     </div></form></section>`;
 }
+const enquiryGroups = [[1, 8], [9, 12], [13, 16], [17, 18]];
+export const enquiryEmail = 'bilalsadik@as-safinah.org';
+export function enquiriesPage(lang) {
+  const groups = t(lang, 'enqGroups').split('|');
+  const topics = t(lang, 'enqTopics').split('|');
+  const faqGroups = enquiryGroups.map(([first, last], index) => `<section class="faq enquiry-faq-group">${sectionLabel(groups[index], index === 1 ? 'log' : index === 2 ? 'book' : index === 3 ? 'harbour' : 'compass')}${Array.from({ length: last - first + 1 }, (_, offset) => first + offset).map(number => `<details id="faq-${number}"><summary>${t(lang, `enqQ${number}`)}<span aria-hidden="true">+</span></summary><p>${t(lang, `enqA${number}`)}</p></details>`).join('')}</section>`).join('');
+  return `${breadcrumb([{ label: t(lang, 'enqTitle') }], lang)}<section class="enquiries-page"><header class="page-heading"><p class="eyebrow">${t(lang, 'contactEyebrow')}</p><h1>${t(lang, 'enqTitle')}</h1><p class="lead">${t(lang, 'enqIntro')}</p></header><div class="enquiry-faq">${faqGroups}</div><section class="enquiry-form-section" aria-labelledby="enquiry-form-title"><h2 id="enquiry-form-title" class="section-label">${icon('bell')}<span>${t(lang, 'enqFormTitle')}</span></h2><p class="lead">${t(lang, 'enqFormIntro')}</p><form class="enrolment-form" id="enquiry-form"><label for="enq-name">${t(lang, 'enrolName')}<input id="enq-name" name="name" type="text" autocomplete="name" required></label><label for="enq-email">${t(lang, 'enrolEmail')}<input id="enq-email" name="email" type="email" autocomplete="email" required></label><label for="enq-phone">${t(lang, 'enqPhone')}<input id="enq-phone" name="phone" type="tel" autocomplete="tel"></label><label for="enq-topic">${t(lang, 'enqTopic')}<select id="enq-topic" name="topic" required><option value="" selected disabled>${t(lang, 'enqSelectTopic')}</option>${topics.map((topic, index) => `<option value="${index}">${topic}</option>`).join('')}</select></label><label for="enq-message">${t(lang, 'enqMessage')}<textarea id="enq-message" name="message" rows="5" maxlength="2000" required></textarea></label><p class="enrolment-privacy">${t(lang, 'enrolPrivacy')}</p><label class="enrolment-consent"><input name="consent" type="checkbox" required><span>${t(lang, 'enqConsent')}</span></label><button class="button" type="submit">${t(lang, 'enqSubmit')}</button>
+    <div id="enq-draft" class="email-draft" hidden>
+      <label for="enq-draft-text">${t(lang, 'enrolDraft')}</label>
+      <textarea id="enq-draft-text" rows="7" readonly></textarea>
+      <a id="enq-open-email" class="outline-button">${t(lang, 'enrolOpenEmail')}</a>
+      <p class="enrolment-fallback">${t(lang, 'enrolEmailFallback')} <a href="mailto:${enquiryEmail}">${enquiryEmail}</a></p>
+    </div></form></section></section>`;
+}
 export function sectionPage(id, number, lang) {
   const c = getCourse(id), section = Number(number);
   if (!c?.modules || !Number.isInteger(section) || section < 1 || section > c.sections) return notFound(lang);

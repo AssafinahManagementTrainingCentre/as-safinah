@@ -1232,11 +1232,13 @@ tbody tr:last-child > * {
   padding-inline-start: 16px;
   border-inline-start: 2px solid var(--gold-deep);
 }
-#enrol-draft:not([hidden]) {
+#enrol-draft:not([hidden]),
+#enq-draft:not([hidden]) {
   display: grid;
   gap: 12px;
 }
-#enrol-open-email {
+#enrol-open-email,
+#enq-open-email {
   justify-self: start;
 }
 .enrolment-form .enrolment-privacy,
@@ -2932,4 +2934,27 @@ html[lang='ru'] .desktop-nav a {
   .footer-inner {
     align-items: flex-start;
   }
+}
+
+.enquiries-page {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 38px 0 70px;
+}
+.enquiries-page .page-heading {
+  margin-bottom: 24px;
+}
+.enquiry-faq-group {
+  margin-top: 36px;
+}
+.enquiry-faq-group details p a {
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.enquiry-form-section {
+  margin-top: 56px;
+}
+.enquiry-form-section > .lead {
+  margin-bottom: 24px;
 }

@@ -1160,7 +1160,7 @@ tbody tr:last-child > * {
   gap: 8px;
   color: var(--text);
 }
-.enrolment-form input:not([type='checkbox']),
+.enrolment-form input:not([type='checkbox'], [type='radio']),
 .enrolment-form select,
 .enrolment-form textarea {
   width: 100%;
@@ -1173,6 +1173,64 @@ tbody tr:last-child > * {
 }
 .enrolment-form textarea {
   resize: vertical;
+}
+.enrolment-form fieldset {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.enrolment-form fieldset[hidden] {
+  display: none;
+}
+.enrolment-form .enrolment-payment {
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.enrolment-payment > legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 4px;
+  font-family: var(--label);
+  font-size: 1.05rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.enrolment-funding > legend {
+  margin-bottom: 8px;
+  color: var(--text);
+}
+.enrolment-payment label:not(.enrolment-choice) {
+  display: grid;
+  gap: 8px;
+  color: var(--text);
+}
+.enrolment-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.enrolment-choice input {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  margin-top: 4px;
+  accent-color: var(--gold);
+}
+.enrolment-sponsorship {
+  display: grid;
+  gap: 6px;
+}
+.enrolment-sponsorship .enrolment-privacy {
+  margin: 0;
+  padding-inline-start: 32px;
+}
+.enrolment-form .enrolment-route {
+  padding-inline-start: 16px;
+  border-inline-start: 2px solid var(--gold-deep);
 }
 #enrol-draft:not([hidden]),
 #enq-draft:not([hidden]) {

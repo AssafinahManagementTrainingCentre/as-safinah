@@ -1,4 +1,4 @@
-import { courses, getCourse } from './catalog.js';
+import { courses, getCourse, enrolmentOpen } from './catalog.js';
 import { translate as t } from './i18n.js';
 import { readerEnabled } from './config.js';
 import { icon, shipMark, wheel, courseCard, sectionLabel, breadcrumb, escapeHTML as esc, faq } from './components.js';
@@ -60,9 +60,23 @@ export function involvementPage(lang, topic) {
       <a class="button" href="#/contact">${t(lang, 'contact')}</a>
     </section>`;
 }
+const choice = (lang, key) => `<option value="" selected disabled>${t(lang, 'enrolChooseOption')}</option>${Object.entries(paymentChoices[key]).map(([value, label]) => `<option value="${value}">${t(lang, label)}</option>`).join('')}`;
+export const paymentChoices = {
+  funding: { organisation: 'enrolFundingOrganisation', self: 'enrolFundingSelf' },
+  paymentMethod: { 'bank-transfer': 'enrolMethodBank', cash: 'enrolMethodCash', 'card-at-centre': 'enrolMethodCard', other: 'enrolMethodOther' },
+};
+// Each route's fields sit in a disabled fieldset until that route is chosen, so hidden required fields never block sending.
+function paymentFields(lang) {
+  const field = (id, name, label, attrs) => `<label for="${id}">${t(lang, label)}<input id="${id}" name="${name}" ${attrs}></label>`;
+  return `<fieldset class="enrolment-payment"><legend>${t(lang, 'enrolPaymentTitle')}</legend><p class="enrolment-privacy">${t(lang, 'enrolPaymentIntro')}</p><fieldset class="enrolment-funding"><legend>${t(lang, 'enrolFunding')}</legend>${Object.entries(paymentChoices.funding).map(([value, label]) => `<label class="enrolment-choice"><input type="radio" name="funding" value="${value}" required><span>${t(lang, label)}</span></label>`).join('')}</fieldset>
+    <fieldset class="enrolment-route" data-funding="organisation" hidden disabled>${field('enrol-org-name', 'organisationName', 'enrolOrgName', 'type="text" autocomplete="organization" maxlength="160" required')}${field('enrol-org-contact', 'billingContact', 'enrolOrgContact', 'type="text" maxlength="120" required')}${field('enrol-org-email', 'billingEmail', 'enrolOrgEmail', 'type="email" maxlength="254" required')}${field('enrol-org-reference', 'billingReference', 'enrolOrgReference', 'type="text" maxlength="80"')}</fieldset>
+    <fieldset class="enrolment-route" data-funding="self" hidden disabled><label for="enrol-payment-method">${t(lang, 'enrolPaymentMethod')}<select id="enrol-payment-method" name="paymentMethod" required>${choice(lang, 'paymentMethod')}</select></label></fieldset>
+    <div class="enrolment-sponsorship"><label class="enrolment-choice"><input type="checkbox" name="sponsorship" value="yes" aria-describedby="enrol-sponsorship-note"><span>${t(lang, 'enrolSponsorship')}</span></label><p class="enrolment-privacy" id="enrol-sponsorship-note">${t(lang, 'enrolSponsorshipNote')}</p></div>
+    <label for="enrol-payment-note">${t(lang, 'enrolPaymentNote')}<textarea id="enrol-payment-note" name="paymentNote" rows="2" maxlength="500"></textarea></label></fieldset>`;
+}
 export function enrolmentPage(lang) {
-  const options = courses.map(course => `<option value="${esc(course.id)}">${esc(course.title[lang])}</option>`).join('');
-  return `${breadcrumb([{ label: t(lang, 'enrolTitle') }], lang)}<section class="enrolment-page"><header class="page-heading"><p class="eyebrow">${t(lang, 'contactPassTitle')}</p><h1>${t(lang, 'enrolTitle')}</h1><p class="lead">${t(lang, 'enrolIntro')}</p></header><form class="enrolment-form" id="enrolment-form"><label for="enrol-name">${t(lang, 'enrolName')}<input id="enrol-name" name="name" type="text" autocomplete="name" required></label><label for="enrol-email">${t(lang, 'enrolEmail')}<input id="enrol-email" name="email" type="email" autocomplete="email" required></label><label for="enrol-course">${t(lang, 'enrolCourse')}<select id="enrol-course" name="course" required><option value="" selected disabled>${t(lang, 'enrolSelectCourse')}</option>${options}</select></label><label for="enrol-message">${t(lang, 'enrolMessage')}<textarea id="enrol-message" name="message" rows="4" maxlength="1000"></textarea></label><p class="enrolment-privacy">${t(lang, 'enrolPrivacy')}</p><label class="enrolment-consent"><input name="consent" type="checkbox" required><span>${t(lang, 'enrolConsent')}</span></label><button class="button" type="submit">${t(lang, 'enrolSubmit')}</button>
+  const options = courses.map(course => enrolmentOpen.includes(course.id) ? `<option value="${esc(course.id)}">${esc(course.title[lang])}</option>` : `<option value="${esc(course.id)}" disabled>${esc(course.title[lang])} · ${t(lang, 'preparing')}</option>`).join('');
+  return `${breadcrumb([{ label: t(lang, 'enrolTitle') }], lang)}<section class="enrolment-page"><header class="page-heading"><p class="eyebrow">${t(lang, 'contactPassTitle')}</p><h1>${t(lang, 'enrolTitle')}</h1><p class="lead">${t(lang, 'enrolIntro')}</p></header><form class="enrolment-form" id="enrolment-form"><label for="enrol-name">${t(lang, 'enrolName')}<input id="enrol-name" name="name" type="text" autocomplete="name" required></label><label for="enrol-email">${t(lang, 'enrolEmail')}<input id="enrol-email" name="email" type="email" autocomplete="email" required></label><label for="enrol-course">${t(lang, 'enrolCourse')}<select id="enrol-course" name="course" required><option value="" selected disabled>${t(lang, 'enrolSelectCourse')}</option>${options}</select></label><label for="enrol-message">${t(lang, 'enrolMessage')}<textarea id="enrol-message" name="message" rows="4" maxlength="1000"></textarea></label>${paymentFields(lang)}<p class="enrolment-privacy">${t(lang, 'enrolPrivacy')}</p><label class="enrolment-consent"><input name="consent" type="checkbox" required><span>${t(lang, 'enrolConsent')}</span></label><button class="button" type="submit">${t(lang, 'enrolSubmit')}</button>
     <div id="enrol-draft" hidden>
       <label for="enrol-draft-text">${t(lang, 'enrolDraft')}</label>
       <textarea id="enrol-draft-text" rows="6" readonly></textarea>

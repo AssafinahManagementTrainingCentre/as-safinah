@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { courses } from "../../public/js/catalog.js";
+import { courses, enrolmentOpen } from "../../public/js/catalog.js";
 import { handleApplication } from "../functions/submit-application/handler.js";
 
 const config = {
@@ -16,7 +16,29 @@ const application = {
   message: "Course inquiry",
   consent: true,
   turnstileToken: "test-challenge",
+  funding: "self",
+  paymentMethod: "bank-transfer",
 };
+const noPayment = {
+  p_funding_route: "self",
+  p_organisation_name: null,
+  p_billing_contact: null,
+  p_billing_email: null,
+  p_billing_reference: null,
+  p_sponsorship_requested: false,
+  p_payment_method: "bank-transfer",
+  p_payment_note: null,
+};
+
+async function savedFields(body) {
+  let saved = null;
+  const response = await handleApplication(submit(body), config, async (url, options) => {
+    if (String(url).includes("siteverify")) return Response.json(verifiedChallenge);
+    saved = JSON.parse(options.body);
+    return Response.json("test-application-id");
+  });
+  return { status: response.status, saved };
+}
 
 function submit(body, origin = config.origin) {
   return new Request("https://database.example/functions/v1/submit-application", {
@@ -28,8 +50,8 @@ function submit(body, origin = config.origin) {
 
 const verifiedChallenge = { success: true, hostname: "training.example", action: "student-application" };
 
-test("the endpoint confirms a saved application for every programme in the client catalogue", async () => {
-  for (const course of courses) {
+test("the endpoint confirms a saved application for every programme open for enrolment", async () => {
+  for (const course of courses.filter(c => enrolmentOpen.includes(c.id))) {
     const destinations = [];
     const response = await handleApplication(submit({ ...application, programmeId: course.id }), config, async (url, options) => {
       destinations.push(String(url));
@@ -45,6 +67,7 @@ test("the endpoint confirms a saved application for every programme in the clien
         p_message: "Course inquiry",
         p_programme_id: course.id,
         p_challenge_hash: null,
+        ...noPayment,
       });
       assert.match(saved.p_challenge_hash, /^[0-9a-f]{64}$/);
       return Response.json("test-application-id");
@@ -65,6 +88,18 @@ test("bad origin, missing consent, unknown programme and oversized bodies never 
     [submit(application, "https://other.example"), 403],
     [submit({ ...application, consent: false }), 400],
     [submit({ ...application, programmeId: "unknown" }), 400],
+    [submit({ ...application, programmeId: "education" }), 400],
+    [submit({ ...application, funding: undefined }), 400],
+    [submit({ ...application, funding: "card" }), 400],
+    [submit({ ...application, paymentMethod: undefined }), 400],
+    [submit({ ...application, paymentMethod: "crypto" }), 400],
+    [submit({ ...application, funding: "exempt" }), 400],
+    [submit({ ...application, sponsorship: "yes" }), 400],
+    [submit({ ...application, organisationName: "Example Trust" }), 400],
+    [submit({ ...application, funding: "organisation", paymentMethod: undefined, organisationName: "Trust", billingContact: "Finance" }), 400],
+    [submit({ ...application, funding: "organisation", paymentMethod: undefined, organisationName: "Trust", billingContact: "Finance", billingEmail: "not-an-email" }), 400],
+    [submit({ ...application, paymentNote: "a".repeat(501) }), 400],
+    [submit({ ...application, paymentNote: 42 }), 400],
     [submit({ ...application, message: "a".repeat(8192) }), 400],
   ]) {
     assert.equal((await handleApplication(request, config, upstream)).status, status);
@@ -93,4 +128,26 @@ test("storage errors and the submission limit do not produce a success confirmat
     );
     assert.equal(response.status, status);
   }
+});
+
+test("each fee route saves only its own payment fields", async () => {
+  const organisation = await savedFields({
+    ...application, funding: "organisation", paymentMethod: undefined,
+    organisationName: " Example Trust ", billingContact: "Finance Team", billingEmail: " Billing@Example.com ",
+    billingReference: "", paymentNote: " Invoice in January ", sponsorship: true,
+  });
+  assert.equal(organisation.status, 201);
+  assert.deepEqual({ ...organisation.saved, p_challenge_hash: null }, {
+    p_email: "student@example.com", p_full_name: "Test Student", p_message: "Course inquiry",
+    p_programme_id: "management", p_challenge_hash: null, p_funding_route: "organisation",
+    p_organisation_name: "Example Trust", p_billing_contact: "Finance Team", p_billing_email: "billing@example.com",
+    p_billing_reference: null, p_sponsorship_requested: true, p_payment_method: null, p_payment_note: "Invoice in January",
+  });
+
+  const sponsored = await savedFields({ ...application, paymentMethod: "cash", sponsorship: true });
+  assert.equal(sponsored.status, 201);
+  assert.equal(sponsored.saved.p_funding_route, "self");
+  assert.equal(sponsored.saved.p_sponsorship_requested, true);
+  assert.equal(sponsored.saved.p_payment_method, "cash");
+  assert.equal(sponsored.saved.p_organisation_name, null);
 });

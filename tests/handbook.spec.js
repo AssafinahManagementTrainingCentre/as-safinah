@@ -25,6 +25,8 @@ function mockRpc(page, name, body, calls = []) {
 }
 
 test('without Supabase settings the section stays a locked preview', async ({ page }) => {
+  // The live site has settings in config.js; blank them to check the switched-off state.
+  await page.addInitScript(() => { window.SAFINAH_CONFIG = { supabaseUrl: '', supabaseKey: '' }; });
   await page.goto('/#/course/management/section/1');
   await expect(page.locator('.locked-panel')).toBeVisible();
   await expect(page.locator('.handbook-reader')).toHaveCount(0);

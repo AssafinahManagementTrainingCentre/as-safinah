@@ -795,10 +795,10 @@ const copy = {
     'Выдаётся ли сертификат?',
   ],
   enqA14: [
-    'Certificates are issued to participants who complete the programme requirements. We explain the requirements at the start of the course.',
-    'تُمنح الشهادات للمشاركين الذين يستوفون متطلبات البرنامج، ونشرح هذه المتطلبات في بداية الدورة.',
-    'Sertifikalar program şartlarını tamamlayan katılımcılara verilir. Şartları programın başında açıklarız.',
-    'Сертификат получают участники, выполнившие требования программы. Требования мы объясняем в начале курса.',
+    'Yes. You receive a Certificate of Completion when you attend at least 80% of the sessions and submit the required coursework.',
+    'نعم. تحصل على شهادة إتمام عند حضور ٨٠٪ على الأقل من الجلسات وتسليم الأعمال المطلوبة.',
+    'Evet. Oturumların en az %80’ine katılıp istenen ödevleri teslim ettiğinizde Tamamlama Sertifikası alırsınız.',
+    'Да. Вы получаете сертификат об окончании, если посетили не менее 80% занятий и сдали обязательные работы.',
   ],
   enqQ15: [
     'What happens after the course?',

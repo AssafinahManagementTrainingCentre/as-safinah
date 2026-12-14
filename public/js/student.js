@@ -2,6 +2,7 @@
 import { getCourse } from './catalog.js';
 import { translate as t } from './i18n.js';
 import { escapeHTML as esc } from './components.js';
+import { adminLink } from './admin.js';
 import { currentSession, requestCode, verifyCode, signOut, myEnrolments, readSection, renderBody, watermarkImage, protect, rememberReturn, takeReturn } from './handbook.js';
 
 const errorLine = (lang, key) => `<p class="form-error" role="alert">${t(lang, key)}</p>`;
@@ -46,7 +47,9 @@ async function mountAccount(panel, lang) {
       : `<span class="status-pill">${t(lang, 'building')}</span>`;
     return `<li><strong>${esc(course.title[lang])}</strong>${action}</li>`;
   }).join('');
-  panel.innerHTML = `<p>${t(lang, 'signedInAs')} <strong>${esc(session.email)}</strong></p>${result?.error ? errorLine(lang, 'readerError') : items ? `<h2>${t(lang, 'myCourses')}</h2><ul class="account-courses">${items}</ul>` : `<p>${t(lang, 'noCourses')}</p><a class="outline-button" href="#/apply">${t(lang, 'apply')}</a>`}<button class="text-link" type="button" id="sign-out">${t(lang, 'signOut')}</button>`;
+  const admin = await adminLink(lang);
+  if (!panel.isConnected) return;
+  panel.innerHTML = `${admin}<p>${t(lang, 'signedInAs')} <strong>${esc(session.email)}</strong></p>${result?.error ? errorLine(lang, 'readerError') : items ? `<h2>${t(lang, 'myCourses')}</h2><ul class="account-courses">${items}</ul>` : `<p>${t(lang, 'noCourses')}</p><a class="outline-button" href="#/apply">${t(lang, 'apply')}</a>`}<button class="text-link" type="button" id="sign-out">${t(lang, 'signOut')}</button>`;
   panel.querySelector('#sign-out').addEventListener('click', async () => { await signOut(); showSignIn(panel, lang); });
 }
 

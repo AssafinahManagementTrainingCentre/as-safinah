@@ -1,8 +1,9 @@
 import { courses, languages, getCourse } from './catalog.js';
 import { translate as t, readPreference, savePreference } from './i18n.js';
 import { icon, shipMark, courseCard } from './components.js';
-import { home, catalogue, coursePage, modulePage, sectionPage, about, contactPage, howPage, keyPage, emptyPage, enrolmentPage, enquiriesPage, enquiryEmail, involvementPage, accountPage, notFound, paymentChoices } from './pages.js';
+import { home, catalogue, coursePage, modulePage, sectionPage, about, contactPage, howPage, keyPage, emptyPage, enrolmentPage, enquiriesPage, enquiryEmail, involvementPage, accountPage, adminPage, notFound, paymentChoices } from './pages.js';
 import { mountStudent } from './student.js';
+import { mountAdmin } from './admin.js';
 
 const savedLanguage = readPreference('safinah-language', 'en');
 let lang = languages.includes(savedLanguage) ? savedLanguage : 'en';
@@ -22,8 +23,8 @@ function route() {
   if (parts[0] === 'course' && parts.length === 2) return { page: 'programmes', title: getCourse(parts[1])?.title[lang] || 'notFound', html: coursePage(parts[1], lang), literal: true };
   if (parts[0] === 'course' && parts[2] === 'module' && parts.length === 4) return { page: 'programmes', title: getCourse(parts[1])?.modules?.[Number(parts[3]) - 1]?.[lang] || 'notFound', html: modulePage(parts[1], parts[3], lang), literal: true };
   if (parts[0] === 'course' && parts[2] === 'section' && parts.length === 4) return { page: 'programmes', title: `${t(lang, 'section')} ${Number(parts[3]) || ''}`, html: sectionPage(parts[1], parts[3], lang), literal: true };
-  const pages = { programmes: () => catalogue(lang), voyage: () => emptyPage(lang), about: () => about(lang), contact: () => contactPage(lang), how: () => howPage(lang), key: () => keyPage(lang), account: () => accountPage(lang), apply: () => enrolmentPage(lang), enquiries: () => enquiriesPage(lang), volunteer: () => involvementPage(lang, 'volunteer'), partner: () => involvementPage(lang, 'partner'), support: () => involvementPage(lang, 'support') };
-  return parts.length === 1 && pages[parts[0]] ? { page: parts[0], title: ({ apply: 'enrolTitle', account: 'accountTitle', enquiries: 'enqTitle' })[parts[0]] || parts[0], html: pages[parts[0]]() } : { page: '404', title: 'notFound', html: notFound(lang) };
+  const pages = { programmes: () => catalogue(lang), voyage: () => emptyPage(lang), about: () => about(lang), contact: () => contactPage(lang), how: () => howPage(lang), key: () => keyPage(lang), account: () => accountPage(lang), admin: () => adminPage(lang), apply: () => enrolmentPage(lang), enquiries: () => enquiriesPage(lang), volunteer: () => involvementPage(lang, 'volunteer'), partner: () => involvementPage(lang, 'partner'), support: () => involvementPage(lang, 'support') };
+  return parts.length === 1 && pages[parts[0]] ? { page: parts[0], title: ({ apply: 'enrolTitle', account: 'accountTitle', admin: 'adminTitle', enquiries: 'enqTitle' })[parts[0]] || parts[0], html: pages[parts[0]]() } : { page: '404', title: 'notFound', html: notFound(lang) };
 }
 function render(focusMain = false) {
   const current = route();
@@ -52,6 +53,7 @@ function render(focusMain = false) {
     app.querySelector('.how-page')?.append(choiceSection);
   }
   mountStudent(lang);
+  mountAdmin(lang);
   filter = 'all';
   if (focusMain) { document.querySelector('#main').focus({ preventScroll: true }); window.scrollTo({ top: 0, behavior: 'instant' }); }
 }

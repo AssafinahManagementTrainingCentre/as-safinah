@@ -16,16 +16,16 @@ const application = {
   message: "Course inquiry",
   consent: true,
   turnstileToken: "test-challenge",
-  funding: "other",
+  funding: "self",
   paymentMethod: "bank-transfer",
 };
 const noPayment = {
-  p_funding_route: "other",
+  p_funding_route: "self",
   p_organisation_name: null,
   p_billing_contact: null,
   p_billing_email: null,
   p_billing_reference: null,
-  p_exemption_reason: null,
+  p_sponsorship_requested: false,
   p_payment_method: "bank-transfer",
   p_payment_note: null,
 };
@@ -93,9 +93,9 @@ test("bad origin, missing consent, unknown programme and oversized bodies never 
     [submit({ ...application, funding: "card" }), 400],
     [submit({ ...application, paymentMethod: undefined }), 400],
     [submit({ ...application, paymentMethod: "crypto" }), 400],
-    [submit({ ...application, exemptionReason: "staff" }), 400],
+    [submit({ ...application, funding: "exempt" }), 400],
+    [submit({ ...application, sponsorship: "yes" }), 400],
     [submit({ ...application, organisationName: "Example Trust" }), 400],
-    [submit({ ...application, funding: "exempt", paymentMethod: undefined }), 400],
     [submit({ ...application, funding: "organisation", paymentMethod: undefined, organisationName: "Trust", billingContact: "Finance" }), 400],
     [submit({ ...application, funding: "organisation", paymentMethod: undefined, organisationName: "Trust", billingContact: "Finance", billingEmail: "not-an-email" }), 400],
     [submit({ ...application, paymentNote: "a".repeat(501) }), 400],
@@ -134,20 +134,20 @@ test("each fee route saves only its own payment fields", async () => {
   const organisation = await savedFields({
     ...application, funding: "organisation", paymentMethod: undefined,
     organisationName: " Example Trust ", billingContact: "Finance Team", billingEmail: " Billing@Example.com ",
-    billingReference: "", paymentNote: " Invoice in January ",
+    billingReference: "", paymentNote: " Invoice in January ", sponsorship: true,
   });
   assert.equal(organisation.status, 201);
   assert.deepEqual({ ...organisation.saved, p_challenge_hash: null }, {
     p_email: "student@example.com", p_full_name: "Test Student", p_message: "Course inquiry",
     p_programme_id: "management", p_challenge_hash: null, p_funding_route: "organisation",
     p_organisation_name: "Example Trust", p_billing_contact: "Finance Team", p_billing_email: "billing@example.com",
-    p_billing_reference: null, p_exemption_reason: null, p_payment_method: null, p_payment_note: "Invoice in January",
+    p_billing_reference: null, p_sponsorship_requested: true, p_payment_method: null, p_payment_note: "Invoice in January",
   });
 
-  const exempt = await savedFields({ ...application, funding: "exempt", paymentMethod: undefined, exemptionReason: "hardship" });
-  assert.equal(exempt.status, 201);
-  assert.equal(exempt.saved.p_funding_route, "exempt");
-  assert.equal(exempt.saved.p_exemption_reason, "hardship");
-  assert.equal(exempt.saved.p_payment_method, null);
-  assert.equal(exempt.saved.p_organisation_name, null);
+  const sponsored = await savedFields({ ...application, paymentMethod: "cash", sponsorship: true });
+  assert.equal(sponsored.status, 201);
+  assert.equal(sponsored.saved.p_funding_route, "self");
+  assert.equal(sponsored.saved.p_sponsorship_requested, true);
+  assert.equal(sponsored.saved.p_payment_method, "cash");
+  assert.equal(sponsored.saved.p_organisation_name, null);
 });

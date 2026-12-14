@@ -1,7 +1,6 @@
 // Programmes open for enrolment; keep in step with enrolmentOpen in public/js/catalog.js.
 const programmeIds = new Set(["management"]);
-const fundingRoutes = new Set(["organisation", "exempt", "other"]);
-const exemptionReasons = new Set(["scholarship", "staff", "partner", "hardship", "other"]);
+const fundingRoutes = new Set(["organisation", "self"]);
 const paymentMethods = new Set(["bank-transfer", "cash", "card-at-centre", "other"]);
 const emailPattern = /^[^\s@\u0000-\u001f\u007f]+@[^\s@\u0000-\u001f\u007f]+\.[^\s@\u0000-\u001f\u007f]+$/u;
 const controlPattern = /[\u0000-\u001f\u007f]/u;
@@ -53,7 +52,8 @@ function line(value, max) {
   return text || null;
 }
 
-// Fee route: charged to an organisation, exempted, or other (self-paid or another arrangement).
+// Paid course: charged to the student's organisation, or self-funded with a chosen payment method.
+// Sponsorship (part or full fee) is only a request flag; its application is handled separately.
 // Card or bank details are never accepted; only the chosen method is recorded.
 function validatePayment(data) {
   if (!fundingRoutes.has(data.funding)) return null;
@@ -65,19 +65,18 @@ function validatePayment(data) {
     billingContact: line(data.billingContact, 120),
     billingEmail: line(typeof data.billingEmail === "string" ? data.billingEmail.toLowerCase() : data.billingEmail, 254),
     billingReference: line(data.billingReference, 80),
-    exemptionReason: data.exemptionReason ?? null,
     paymentMethod: data.paymentMethod ?? null,
     paymentNote: note || null,
   };
   if (Object.values(payment).includes(undefined)) return null;
+  if (data.sponsorship !== undefined && typeof data.sponsorship !== "boolean") return null;
+  payment.sponsorship = data.sponsorship === true;
   const organisationFields = [payment.organisationName, payment.billingContact, payment.billingEmail, payment.billingReference];
   if (payment.funding === "organisation") {
     if (!payment.organisationName || !payment.billingContact || !emailPattern.test(payment.billingEmail ?? "")) return null;
-    if (payment.exemptionReason !== null || payment.paymentMethod !== null) return null;
-  } else {
-    if (organisationFields.some(value => value !== null)) return null;
-    if (payment.funding === "exempt" && (!exemptionReasons.has(payment.exemptionReason) || payment.paymentMethod !== null)) return null;
-    if (payment.funding === "other" && (!paymentMethods.has(payment.paymentMethod) || payment.exemptionReason !== null)) return null;
+    if (payment.paymentMethod !== null) return null;
+  } else if (organisationFields.some(value => value !== null) || !paymentMethods.has(payment.paymentMethod)) {
+    return null;
   }
   return payment;
 }
@@ -138,7 +137,7 @@ export async function handleApplication(request, config, fetchRequest = fetch) {
         p_billing_contact: application.payment.billingContact,
         p_billing_email: application.payment.billingEmail,
         p_billing_reference: application.payment.billingReference,
-        p_exemption_reason: application.payment.exemptionReason,
+        p_sponsorship_requested: application.payment.sponsorship,
         p_payment_method: application.payment.paymentMethod,
         p_payment_note: application.payment.paymentNote,
       }),

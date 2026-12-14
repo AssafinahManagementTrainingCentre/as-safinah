@@ -96,8 +96,8 @@ app.addEventListener('submit', event => {
     `${t(lang, 'enrolFunding')} ${t(lang, paymentChoices.funding[data.get('funding')])}`,
     ...[['organisationName', 'enrolOrgName'], ['billingContact', 'enrolOrgContact'], ['billingEmail', 'enrolOrgEmail'], ['billingReference', 'enrolOrgReference']]
       .filter(([name]) => data.get(name)).map(([name, label]) => `${t(lang, label)}: ${data.get(name)}`),
-    ...(data.get('exemptionReason') ? [`${t(lang, 'enrolExemptReason')}: ${t(lang, paymentChoices.exemptionReason[data.get('exemptionReason')])}`] : []),
     ...(data.get('paymentMethod') ? [`${t(lang, 'enrolPaymentMethod')}: ${t(lang, paymentChoices.paymentMethod[data.get('paymentMethod')])}`] : []),
+    ...(data.get('sponsorship') ? [t(lang, 'enrolSponsorshipYes')] : []),
     ...(data.get('paymentNote') ? [`${t(lang, 'enrolPaymentNote')}: ${data.get('paymentNote')}`] : []),
   ].join('\n');
   const draft = form.querySelector('#enrol-draft');

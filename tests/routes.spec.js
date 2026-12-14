@@ -94,12 +94,12 @@ test('student enrolment form lists courses and requires email consent', async ({
   await page.locator('#enrol-email').fill('student@example.com');
   await page.locator('#enrol-course').selectOption('management');
   await page.locator('#enrol-message').fill('Training inquiry');
-  await expect(page.locator('.enrolment-route')).toHaveCount(3);
   for (const route of await page.locator('.enrolment-route').all()) await expect(route).toBeHidden();
-  await page.getByLabel('My organisation pays').check();
+  await expect(page.locator('.enrolment-route')).toHaveCount(2);
+  await page.getByLabel('My organisation').check();
   await expect(page.locator('#enrol-org-name')).toBeVisible();
   await expect(page.locator('#enrol-payment-method')).toBeHidden();
-  await page.getByLabel('Other: I pay myself').check();
+  await page.getByLabel('Myself (self-funded)').check();
   await expect(page.locator('#enrol-org-name')).toBeHidden();
   await expect(page.locator('#enrol-payment-method')).toBeVisible();
   await page.locator('#enrol-payment-method').selectOption('bank-transfer');
@@ -109,32 +109,34 @@ test('student enrolment form lists courses and requires email consent', async ({
   await page.locator('[name="consent"]').check();
   await prepare.click();
   await expect(page).toHaveURL(/#\/apply$/);
-  await expect(page.getByRole('textbox', { name: 'Email draft' })).toHaveValue(/Test Student[\s\S]*student@example\.com[\s\S]*Management[\s\S]*Training inquiry[\s\S]*Other: I pay myself[\s\S]*Payment method: Bank transfer/);
+  await expect(page.getByRole('textbox', { name: 'Email draft' })).toHaveValue(/Test Student[\s\S]*student@example\.com[\s\S]*Management[\s\S]*Training inquiry[\s\S]*Myself \(self-funded\)[\s\S]*Payment method: Bank transfer/);
   await expect(page.getByRole('link', { name: 'Open in your email app' })).toHaveAttribute('href', /^mailto:b\.sadik\.projects1448@gmail\.com\?subject=.*&body=/);
   await page.locator('#enrol-message').fill('Updated inquiry');
   await expect(page.locator('#enrol-draft')).toBeHidden();
 });
 
-test('organisation-billed and exempt enrolments need their own details', async ({ page }) => {
+test('organisation-billed enrolment needs billing details and can request sponsorship', async ({ page }) => {
   await page.goto('/#/apply');
   await page.locator('#enrol-name').fill('Test Student');
   await page.locator('#enrol-email').fill('student@example.com');
   await page.locator('#enrol-course').selectOption('management');
   await page.locator('[name="consent"]').check();
   const prepare = page.getByRole('button', { name: 'Prepare enrolment email' });
-  await page.getByLabel('My organisation pays').check();
+  await page.getByLabel('My organisation').check();
   await prepare.click();
   await expect(page.locator('#enrol-draft')).toBeHidden();
   await page.locator('#enrol-org-name').fill('Example Trust');
   await page.locator('#enrol-org-contact').fill('Finance Team');
   await page.locator('#enrol-org-email').fill('billing@example.com');
   await prepare.click();
-  await expect(page.getByRole('textbox', { name: 'Email draft' })).toHaveValue(/My organisation pays[\s\S]*Organisation name: Example Trust[\s\S]*Billing contact email: billing@example\.com/);
-  await page.getByLabel('I am requesting a fee exemption').check();
-  await page.locator('#enrol-exempt-reason').selectOption('hardship');
+  await expect(page.getByRole('textbox', { name: 'Email draft' })).toHaveValue(/My organisation[\s\S]*Organisation name: Example Trust[\s\S]*Billing contact email: billing@example\.com/);
+  await expect(page.getByRole('textbox', { name: 'Email draft' })).not.toHaveValue(/Sponsorship requested/);
+  await page.getByLabel('I would like to apply for sponsorship').check();
+  await page.getByLabel('Myself (self-funded)').check();
+  await page.locator('#enrol-payment-method').selectOption('cash');
   await prepare.click();
   const draft = page.getByRole('textbox', { name: 'Email draft' });
-  await expect(draft).toHaveValue(/fee exemption[\s\S]*Exemption reason: Financial hardship/);
+  await expect(draft).toHaveValue(/Payment method: Cash at the centre[\s\S]*Sponsorship requested: yes/);
   await expect(draft).not.toHaveValue(/Example Trust/);
 });
 

@@ -1220,6 +1220,14 @@ tbody tr:last-child > * {
   margin-top: 4px;
   accent-color: var(--gold);
 }
+.enrolment-sponsorship {
+  display: grid;
+  gap: 6px;
+}
+.enrolment-sponsorship .enrolment-privacy {
+  margin: 0;
+  padding-inline-start: 32px;
+}
 .enrolment-form .enrolment-route {
   padding-inline-start: 16px;
   border-inline-start: 2px solid var(--gold-deep);

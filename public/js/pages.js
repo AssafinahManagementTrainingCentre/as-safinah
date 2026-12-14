@@ -61,8 +61,7 @@ export function involvementPage(lang, topic) {
 }
 const choice = (lang, key) => `<option value="" selected disabled>${t(lang, 'enrolChooseOption')}</option>${Object.entries(paymentChoices[key]).map(([value, label]) => `<option value="${value}">${t(lang, label)}</option>`).join('')}`;
 export const paymentChoices = {
-  funding: { organisation: 'enrolFundingOrganisation', exempt: 'enrolFundingExempt', other: 'enrolFundingOther' },
-  exemptionReason: { scholarship: 'enrolExemptScholarship', staff: 'enrolExemptStaff', partner: 'enrolExemptPartner', hardship: 'enrolExemptHardship', other: 'enrolExemptOther' },
+  funding: { organisation: 'enrolFundingOrganisation', self: 'enrolFundingSelf' },
   paymentMethod: { 'bank-transfer': 'enrolMethodBank', cash: 'enrolMethodCash', 'card-at-centre': 'enrolMethodCard', other: 'enrolMethodOther' },
 };
 // Each route's fields sit in a disabled fieldset until that route is chosen, so hidden required fields never block sending.
@@ -70,8 +69,8 @@ function paymentFields(lang) {
   const field = (id, name, label, attrs) => `<label for="${id}">${t(lang, label)}<input id="${id}" name="${name}" ${attrs}></label>`;
   return `<fieldset class="enrolment-payment"><legend>${t(lang, 'enrolPaymentTitle')}</legend><p class="enrolment-privacy">${t(lang, 'enrolPaymentIntro')}</p><fieldset class="enrolment-funding"><legend>${t(lang, 'enrolFunding')}</legend>${Object.entries(paymentChoices.funding).map(([value, label]) => `<label class="enrolment-choice"><input type="radio" name="funding" value="${value}" required><span>${t(lang, label)}</span></label>`).join('')}</fieldset>
     <fieldset class="enrolment-route" data-funding="organisation" hidden disabled>${field('enrol-org-name', 'organisationName', 'enrolOrgName', 'type="text" autocomplete="organization" maxlength="160" required')}${field('enrol-org-contact', 'billingContact', 'enrolOrgContact', 'type="text" maxlength="120" required')}${field('enrol-org-email', 'billingEmail', 'enrolOrgEmail', 'type="email" maxlength="254" required')}${field('enrol-org-reference', 'billingReference', 'enrolOrgReference', 'type="text" maxlength="80"')}</fieldset>
-    <fieldset class="enrolment-route" data-funding="exempt" hidden disabled><label for="enrol-exempt-reason">${t(lang, 'enrolExemptReason')}<select id="enrol-exempt-reason" name="exemptionReason" required>${choice(lang, 'exemptionReason')}</select></label></fieldset>
-    <fieldset class="enrolment-route" data-funding="other" hidden disabled><label for="enrol-payment-method">${t(lang, 'enrolPaymentMethod')}<select id="enrol-payment-method" name="paymentMethod" required>${choice(lang, 'paymentMethod')}</select></label></fieldset>
+    <fieldset class="enrolment-route" data-funding="self" hidden disabled><label for="enrol-payment-method">${t(lang, 'enrolPaymentMethod')}<select id="enrol-payment-method" name="paymentMethod" required>${choice(lang, 'paymentMethod')}</select></label></fieldset>
+    <div class="enrolment-sponsorship"><label class="enrolment-choice"><input type="checkbox" name="sponsorship" value="yes" aria-describedby="enrol-sponsorship-note"><span>${t(lang, 'enrolSponsorship')}</span></label><p class="enrolment-privacy" id="enrol-sponsorship-note">${t(lang, 'enrolSponsorshipNote')}</p></div>
     <label for="enrol-payment-note">${t(lang, 'enrolPaymentNote')}<textarea id="enrol-payment-note" name="paymentNote" rows="2" maxlength="500"></textarea></label></fieldset>`;
 }
 export function enrolmentPage(lang) {

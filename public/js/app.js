@@ -4,6 +4,7 @@ import { icon, shipMark, courseCard } from './components.js';
 import { home, catalogue, coursePage, modulePage, sectionPage, about, contactPage, howPage, keyPage, emptyPage, enrolmentPage, enquiriesPage, enquiryEmail, involvementPage, accountPage, adminPage, notFound, paymentChoices } from './pages.js';
 import { mountStudent } from './student.js';
 import { mountAdmin } from './admin.js';
+import { mountReplies } from './admin-replies.js';
 
 const savedLanguage = readPreference('safinah-language', 'en');
 let lang = languages.includes(savedLanguage) ? savedLanguage : 'en';
@@ -54,6 +55,7 @@ function render(focusMain = false) {
   }
   mountStudent(lang);
   mountAdmin(lang);
+  mountReplies(lang);
   filter = 'all';
   if (focusMain) { document.querySelector('#main').focus({ preventScroll: true }); window.scrollTo({ top: 0, behavior: 'instant' }); }
 }

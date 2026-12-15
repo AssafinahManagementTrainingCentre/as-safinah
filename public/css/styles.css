@@ -1264,6 +1264,39 @@ tbody tr:last-child > * {
   padding-inline-start: 16px;
   border-inline-start: 2px solid var(--gold-deep);
 }
+/* Sponsorship application (#/sponsorship) */
+.sponsorship-page .enrolment-payment {
+  display: grid;
+  gap: 16px;
+}
+.sponsorship-page .enrolment-steps > p {
+  margin-top: 14px;
+}
+.field-hint {
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.course-sponsorship {
+  margin-top: 14px;
+  font-size: 0.95rem;
+}
+#spon-draft:not([hidden]) {
+  display: grid;
+  gap: 12px;
+}
+#spon-draft .form-status {
+  margin: 0;
+  padding: 10px 14px;
+  border-inline-start: 3px solid var(--gold-deep);
+}
+#spon-draft .form-status[data-state="failed"],
+#spon-draft .form-status[data-state="limited"] {
+  border-inline-start-color: #c0533a;
+}
+#spon-open-email {
+  justify-self: start;
+}
 #enrol-draft:not([hidden]),
 #enq-draft:not([hidden]) {
   display: grid;
@@ -3312,4 +3345,102 @@ html[lang='ru'] .desktop-nav a {
 }
 .course-faq {
   margin-top: 60px;
+}
+/* Course chooser on #/apply */
+.enrolment-page.course-chooser {
+  max-width: 1120px;
+}
+.choice-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 22px;
+}
+.choice-card {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.choice-card.is-open {
+  border-color: var(--gold-deep);
+  box-shadow: 0 0 0 1px var(--gold-deep);
+}
+.choice-media {
+  display: grid;
+  place-items: center;
+  padding: 26px 26px 0;
+}
+.choice-media img {
+  width: 100%;
+  max-width: 190px;
+  height: auto;
+  border-radius: 50%;
+  box-shadow: 0 12px 34px #0006;
+}
+.choice-media .icon {
+  width: 80px;
+  height: 80px;
+  color: var(--gold);
+}
+.choice-card:not(.is-open) .choice-media img {
+  filter: saturate(0.6);
+}
+.choice-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 22px 24px 26px;
+}
+.choice-body h2 {
+  margin: 0;
+  font-size: 1.45rem;
+}
+.choice-body p {
+  margin: 0;
+  color: var(--muted);
+}
+.choice-action {
+  margin-top: auto;
+  align-self: flex-start;
+}
+.choice-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  color: var(--gold);
+  font: 400 0.8rem/1.4 var(--label);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.choice-badge {
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+}
+.choice-badge.open {
+  border-color: var(--gold);
+  background: var(--gold);
+  color: #152435;
+}
+.choice-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin-top: 14px;
+}
+.choice-links a {
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+[dir='rtl'] .choice-action span {
+  display: inline-block;
+  transform: scaleX(-1);
+}
+@media (max-width: 560px) {
+  .choice-media img {
+    max-width: 140px;
+  }
 }

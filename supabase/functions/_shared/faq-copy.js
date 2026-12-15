@@ -54,7 +54,7 @@ export const faq = {
     {
       "id": 11,
       "question": "Can I get sponsorship?",
-      "answer": "Yes. Sponsorship can cover part or all of the fee. It needs a separate application: choose “Fees, payment and sponsorship” in the enquiry form below and tell us about your situation, and we will send you the application."
+      "answer": "Yes. Sponsorship can cover part or all of the fee. It needs a separate application: open “Sponsorship” at the bottom of any page, fill in the sponsorship application and tell us about your situation. We review every application and reply by email."
     },
     {
       "id": 12,
@@ -146,7 +146,7 @@ export const faq = {
     {
       "id": 11,
       "question": "هل يمكنني الحصول على رعاية؟",
-      "answer": "نعم. يمكن أن تغطي الرعاية جزءاً من الرسوم أو كلها، وتتطلب طلباً منفصلاً: اختر «الرسوم والدفع والرعاية» في نموذج الاستفسار أدناه وأخبرنا عن وضعك، وسنرسل إليك الطلب."
+      "answer": "نعم. يمكن أن تغطي الكفالة جزءاً من الرسوم أو كلها، وتتطلب طلباً منفصلاً: افتح «الكفالة» أسفل أي صفحة، واملأ طلب الكفالة وأخبرنا عن وضعك. نراجع كل طلب ونرد عليك بالبريد الإلكتروني."
     },
     {
       "id": 12,
@@ -238,7 +238,7 @@ export const faq = {
     {
       "id": 11,
       "question": "Sponsorluk alabilir miyim?",
-      "answer": "Evet. Sponsorluk ücretin bir kısmını veya tamamını karşılayabilir. Ayrı bir başvuru gerektirir: aşağıdaki formda “Ücretler, ödeme ve sponsorluk” konusunu seçip durumunuzu anlatın, size başvuru formunu gönderelim."
+      "answer": "Evet. Sponsorluk ücretin bir kısmını veya tamamını karşılayabilir. Ayrı bir başvuru gerektirir: herhangi bir sayfanın altındaki “Sponsorluk” bağlantısını açın, sponsorluk başvurusunu doldurup durumunuzu anlatın. Her başvuruyu inceler ve e-postayla yanıt veririz."
     },
     {
       "id": 12,
@@ -330,7 +330,7 @@ export const faq = {
     {
       "id": 11,
       "question": "Можно ли получить спонсорскую поддержку?",
-      "answer": "Да. Спонсорская поддержка может покрыть часть или всю стоимость. Для неё нужна отдельная заявка: выберите тему «Оплата и спонсорство» в форме ниже и опишите свою ситуацию, и мы пришлём вам заявку."
+      "answer": "Да. Спонсорская поддержка может покрыть часть или всю стоимость. Для неё нужна отдельная заявка: откройте «Спонсорство» внизу любой страницы, заполните заявку и опишите свою ситуацию. Мы рассматриваем каждую заявку и отвечаем по электронной почте."
     },
     {
       "id": 12,

@@ -83,3 +83,21 @@ test('Arabic admin page keeps right-to-left layout without overflow', async ({ p
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
   expect(overflow).toBe(false);
 });
+
+test('admin sees sponsorship applications and can change their status', async ({ page }) => {
+  await signedIn(page);
+  await mockRpc(page, 'admin_overview', overview);
+  await mockRpc(page, 'admin_list_sponsorships', [{ id: '33333333-3333-4333-8333-333333333333', created_at: '2026-12-15T08:00:00Z', full_name: 'Test Learner', email: 'learner@example.test', phone: null, programme_id: 'management', amount: 'part', contribution: 'About half', situation: 'student', organisation_name: null, reason: 'No income <b>yet</b>', plan: 'Lead a team', status: 'new' }]);
+  const calls = [];
+  await mockRpc(page, 'admin_update_sponsorship', {}, calls);
+  await page.goto('/#/admin');
+  const row = page.locator('.admin-table tr', { hasText: 'learner@example.test' });
+  await expect(row).toContainText('Part of the fee');
+  await expect(row).toContainText('Student');
+  await row.locator('summary').click();
+  await expect(row).toContainText('No income <b>yet</b>');
+  await row.locator('select').selectOption('approved-part');
+  await row.getByRole('button', { name: 'Save' }).click();
+  await expect.poll(() => calls.length).toBe(1);
+  expect(calls[0]).toEqual({ p_id: '33333333-3333-4333-8333-333333333333', p_status: 'approved-part', p_staff_note: null });
+});

@@ -40,7 +40,7 @@ test('header Apply link opens the student enrolment form', async ({ page }) => {
   await page.goto('/#/');
   await page.locator('header a.apply-button').click();
   await expect(page).toHaveURL(/#\/apply$/);
-  await expect(page.locator('#enrolment-form')).toBeVisible();
+  await expect(page.locator('.choice-card')).toHaveCount(7);
 });
 
 test('mobile menu Apply link opens the student enrolment form', async ({ page }) => {
@@ -49,7 +49,7 @@ test('mobile menu Apply link opens the student enrolment form', async ({ page })
   await page.locator('#menu-toggle').click();
   await page.locator('#mobile-menu a[href="#/apply"]').click();
   await expect(page).toHaveURL(/#\/apply$/);
-  await expect(page.locator('#enrolment-form')).toBeVisible();
+  await expect(page.locator('.choice-card')).toHaveCount(7);
 });
 
 test('footer links open their own information pages', async ({ page }) => {
@@ -76,7 +76,7 @@ test('account page has no enrolment form', async ({ page }) => {
 test('legacy welcome link opens Apply', async ({ page }) => {
   await page.goto('/welcome.html');
   await expect(page).toHaveURL(/#\/apply$/);
-  await expect(page.locator('#enrolment-form')).toBeVisible();
+  await expect(page.locator('.choice-card')).toHaveCount(7);
 });
 
 test('contact page renders its main reference sections', async ({ page }) => {
@@ -87,8 +87,32 @@ test('contact page renders its main reference sections', async ({ page }) => {
   await expect(page.locator('.contact-details')).toBeVisible();
 });
 
-test('student enrolment form lists courses and requires email consent', async ({ page }) => {
+test('Apply page lists every programme: Management to enrol, the rest to register interest', async ({ page }) => {
   await page.goto('/#/apply');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Courses on offer');
+  await expect(page.locator('.choice-card')).toHaveCount(7);
+  await expect(page.locator('.choice-card.is-open')).toHaveCount(1);
+  await expect(page.locator('.choice-card.is-open h2')).toHaveText('Management Development');
+  await expect(page.locator('.choice-card:not(.is-open) .choice-action')).toHaveCount(6);
+  await page.locator('.choice-card.is-open .choice-action').click();
+  await expect(page).toHaveURL(/#\/apply\/management$/);
+  await expect(page.locator('#enrolment-form')).toBeVisible();
+  await page.getByRole('link', { name: 'Choose another programme' }).click();
+  await page.locator('.choice-card', { hasText: 'Leadership Development' }).locator('.choice-action').click();
+  await expect(page).toHaveURL(/#\/apply\/leadership$/);
+  await expect(page.locator('#interest-form')).toBeVisible();
+  await expect(page.locator('#enrolment-form')).toHaveCount(0);
+  for (const code of ['ar', 'tr', 'ru']) {
+    await page.evaluate(lang => localStorage.setItem('safinah-language', lang), code);
+    await page.goto('/#/apply');
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('lang', code);
+    await expect(page.locator('.course-chooser')).not.toContainText(/apply[A-Z]|openModules|interestButton/);
+  }
+});
+
+test('student enrolment form lists courses and requires email consent', async ({ page }) => {
+  await page.goto('/#/apply/management');
   await expect(page.locator('#enrolment-form')).toBeVisible();
   await expect(page.locator('#enrol-course option')).toHaveCount(8);
   await expect(page.locator('#enrol-course option:not([disabled])')).toHaveCount(1);
@@ -114,7 +138,7 @@ test('student enrolment form lists courses and requires email consent', async ({
   await expect(page.locator('#enrol-draft')).toBeHidden();
   await page.locator('[name="consent"]').check();
   await prepare.click();
-  await expect(page).toHaveURL(/#\/apply$/);
+  await expect(page).toHaveURL(/#\/apply\/management$/);
   await expect(page.getByRole('textbox', { name: 'Email draft' })).toHaveValue(/Test Student[\s\S]*student@example\.com[\s\S]*Management[\s\S]*Training inquiry[\s\S]*Myself \(self-funded\)[\s\S]*Payment method: Bank transfer/);
   await expect(page.getByRole('link', { name: 'Open in your email app' })).toHaveAttribute('href', /^mailto:b\.sadik\.projects1448@gmail\.com\?subject=.*&body=/);
   await page.locator('#enrol-message').fill('Updated inquiry');
@@ -122,7 +146,7 @@ test('student enrolment form lists courses and requires email consent', async ({
 });
 
 test('organisation-billed enrolment needs billing details and can request sponsorship', async ({ page }) => {
-  await page.goto('/#/apply');
+  await page.goto('/#/apply/management');
   await page.locator('#enrol-name').fill('Test Student');
   await page.locator('#enrol-email').fill('student@example.com');
   await page.locator('#enrol-course').selectOption('management');
@@ -147,7 +171,7 @@ test('organisation-billed enrolment needs billing details and can request sponso
 });
 
 test('payment section has every label in Arabic, Turkish and Russian', async ({ page }) => {
-  await page.goto('/#/apply');
+  await page.goto('/#/apply/management');
   for (const code of ['ar', 'tr', 'ru']) {
     await page.evaluate(lang => localStorage.setItem('safinah-language', lang), code);
     await page.reload();

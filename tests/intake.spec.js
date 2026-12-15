@@ -15,7 +15,7 @@ async function mockIntake(page, result) {
 }
 
 async function fillEnrolment(page) {
-  await page.goto('/#/apply');
+  await page.goto('/#/apply/management');
   await page.locator('#enrol-name').fill('Test Student');
   await page.locator('#enrol-email').fill('student@example.com');
   await page.locator('#enrol-phone').fill(' +90 555 000 0000 ');
@@ -49,7 +49,7 @@ test('enrolment is saved to Supabase and the email draft is still shown', async 
 });
 
 test('enrolment page explains what happens next in every language', async ({ page }) => {
-  await page.goto('/#/apply');
+  await page.goto('/#/apply/management');
   await expect(page.locator('.enrolment-steps li')).toHaveCount(4);
   await expect(page.locator('.enrolment-steps')).toContainText('80% attendance');
   for (const code of ['ar', 'tr', 'ru']) {

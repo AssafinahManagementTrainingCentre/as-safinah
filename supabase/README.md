@@ -36,3 +36,15 @@
 1. Применить миграцию `20261214000200_create_handbook_reader.sql` на тестовом проекте и выполнить `supabase/checks/handbook.sql`.
 2. В Authentication → Email Templates (Magic Link) добавить в письмо `{{ .Token }}`, чтобы студент получал код, а не только ссылку.
 3. Вписать URL проекта и publishable (anon) ключ в `public/js/config.js`. Ключ service role туда не помещать.
+
+# Заявки и вопросы с сайта: сохранение и контакты
+
+Миграция `20261214000500_form_intake_and_contacts.sql`. Формы `#/apply` и `#/enquiries` по-прежнему готовят письмо, но сначала сохраняют отправку в базу через публичные функции `submit_enrolment` и `submit_enquiry` (publishable-ключ, без входа). Ограничения: 3 отправки на один email в час и 30 на весь сайт в час.
+
+- `applications` — заявки на курс (добавлены `lang` и `contact_id`).
+- `enquiries` — вопросы: тема (на английском), текст, язык, `status` = `new` / `replied` / `closed`.
+- `contacts` — одна строка на человека (объединение по email): курс, кто платит, запрос спонсорства, счётчики заявок и вопросов, `status` = `new` / `contacted` / `enrolled` / `not-proceeding`, заметка сотрудника.
+
+Для страницы администратора (проверка `public.assert_admin()`): `admin_list_contacts(статус)`, `admin_update_contact(id, статус, заметка)`, `admin_list_enquiries(статус)`, `admin_set_enquiry_status(id, статус)`.
+
+Отчёт по средам и субботам читает эти таблицы только запросами SELECT и не показывает имена и адреса.

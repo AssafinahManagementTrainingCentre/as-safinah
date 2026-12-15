@@ -4,6 +4,7 @@ import { icon, shipMark, courseCard } from './components.js';
 import { home, catalogue, coursePage, modulePage, sectionPage, about, contactPage, howPage, keyPage, emptyPage, enrolmentPage, enquiriesPage, enquiryEmail, involvementPage, accountPage, adminPage, notFound, paymentChoices, interestClassLanguages } from './pages.js';
 import { mountStudent } from './student.js';
 import { mountAdmin } from './admin.js';
+import { config } from './config.js';
 
 const savedLanguage = readPreference('safinah-language', 'en');
 let lang = languages.includes(savedLanguage) ? savedLanguage : 'en';
@@ -85,6 +86,34 @@ app.addEventListener('input', event => {
   const draft = event.target.closest('#enrolment-form')?.querySelector('#enrol-draft') || event.target.closest('#enquiry-form')?.querySelector('#enq-draft') || event.target.closest('#interest-form')?.querySelector('#interest-draft');
   if (draft) draft.hidden = true;
 });
+// Save a form submission to Supabase through a public intake function; the email draft is still shown.
+async function saveSubmission(fn, params) {
+  if (!config.supabaseUrl || !config.supabaseKey) return 'failed';
+  try {
+    const response = await fetch(`${config.supabaseUrl}/rest/v1/rpc/${fn}`, {
+      method: 'POST',
+      headers: { apikey: config.supabaseKey, 'Content-Type': 'application/json' },
+      body: JSON.stringify(params),
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!response.ok) return 'failed';
+    return (await response.json()) ? 'saved' : 'limited';
+  } catch {
+    return 'failed';
+  }
+}
+async function submitWithStatus(form, status, fn, params) {
+  const button = form.querySelector('button[type="submit"]');
+  if (button.disabled) return;
+  button.disabled = true;
+  status.textContent = t(lang, 'formSaving');
+  status.dataset.state = 'saving';
+  status.closest('[hidden]')?.removeAttribute('hidden');
+  const result = await saveSubmission(fn, params);
+  status.dataset.state = result;
+  status.textContent = t(lang, result === 'saved' ? 'formSaved' : result === 'limited' ? 'formSaveLimited' : 'formSaveFailed');
+  button.disabled = false;
+}
 // Register-interest sign-ups (every programme not yet open for enrolment) go as an email draft to the enquiries inbox.
 // Subject and labels stay in English so the inbox can be sorted; the visitor's language is recorded too.
 function interestDraft(form) {
@@ -132,6 +161,10 @@ app.addEventListener('submit', event => {
     draft.querySelector('#enq-open-email').href = `mailto:${enquiryEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     draft.hidden = false;
     draftText.focus();
+    submitWithStatus(enquiry, draft.querySelector('#enq-status'), 'submit_enquiry', {
+      p_full_name: data.get('name'), p_email: data.get('email'), p_phone: data.get('phone') || null,
+      p_topic: t('en', 'enqTopics').split('|')[Number(data.get('topic'))] || topic, p_message: data.get('message'), p_lang: lang,
+    });
     return;
   }
   const form = event.target.closest('#enrolment-form');
@@ -143,6 +176,7 @@ app.addEventListener('submit', event => {
   const body = [
     `${t(lang, 'enrolName')}: ${data.get('name')}`,
     `${t(lang, 'enrolEmail')}: ${data.get('email')}`,
+    ...['phone', 'location'].filter(name => data.get(name)?.trim()).map(name => `${t(lang, name === 'phone' ? 'enqPhone' : 'enrolLocation')}: ${data.get(name).trim()}`),
     `${t(lang, 'enrolCourse')}: ${course.selectedOptions[0].text}`,
     `${t(lang, 'enrolMessage')}: ${data.get('message') || '-'}`,
     '',
@@ -159,6 +193,14 @@ app.addEventListener('submit', event => {
   draft.querySelector('#enrol-open-email').href = `mailto:b.sadik.projects1448@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   draft.hidden = false;
   draftText.focus();
+  const text = name => (data.get(name) || '').trim() || null;
+  submitWithStatus(form, draft.querySelector('#enrol-status'), 'submit_enrolment', {
+    p_full_name: data.get('name'), p_email: data.get('email'), p_programme_id: data.get('course'), p_message: text('message'),
+    p_funding_route: data.get('funding'), p_organisation_name: text('organisationName'), p_billing_contact: text('billingContact'),
+    p_billing_email: text('billingEmail'), p_billing_reference: text('billingReference'), p_sponsorship_requested: data.get('sponsorship') === 'yes',
+    p_payment_method: data.get('funding') === 'self' ? data.get('paymentMethod') : null, p_payment_note: text('paymentNote'), p_lang: lang,
+    p_phone: text('phone'), p_location: text('location'),
+  });
 });
 app.addEventListener('click', event => {
   if (event.target.closest('#sound-toggle')) { waveEnabled = !waveEnabled; render(); return; }

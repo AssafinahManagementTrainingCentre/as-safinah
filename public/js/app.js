@@ -5,6 +5,7 @@ import { home, catalogue, coursePage, modulePage, sectionPage, about, contactPag
 import { sponsorshipPage, sponsorshipDraft } from './sponsorship.js';
 import { mountStudent } from './student.js';
 import { mountAdmin } from './admin.js';
+import { mountReplies } from './admin-replies.js';
 import { config } from './config.js';
 
 const savedLanguage = readPreference('safinah-language', 'en');
@@ -58,6 +59,7 @@ function render(focusMain = false) {
   }
   mountStudent(lang);
   mountAdmin(lang);
+  mountReplies(lang);
   filter = 'all';
   if (focusMain) { document.querySelector('#main').focus({ preventScroll: true }); window.scrollTo({ top: 0, behavior: 'instant' }); }
 }

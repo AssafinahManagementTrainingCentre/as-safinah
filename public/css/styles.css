@@ -3222,6 +3222,29 @@ html[lang='ru'] .desktop-nav a {
   color: #e07a5f;
 }
 
+.status-pill.is-waiting {
+  background: #c9a24a;
+  color: #102330;
+}
+.reply-counts {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.reply-details summary {
+  cursor: pointer;
+  margin-top: 6px;
+  font-size: 0.86rem;
+}
+.reply-text {
+  white-space: pre-wrap;
+  max-width: 60ch;
+  margin: 4px 0 10px;
+}
+#admin-replies:empty {
+  display: none;
+}
 /* Course pages: brochure facts, porthole graphic and the enrol / register-interest panel. */
 .course-hero .status-pill.boarding-pill {
   margin-bottom: 14px;

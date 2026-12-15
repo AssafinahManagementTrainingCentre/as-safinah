@@ -155,7 +155,7 @@ export function emptyPage(lang, account = false) { return `${breadcrumb([{ label
 export function notFound(lang) { return `<section class="empty-state">${icon('compass')}<p class="eyebrow">404</p><h1>${t(lang, 'notFound')}</h1><p class="lead">${t(lang, 'notFoundText')}</p><a class="button" href="#/">${t(lang, 'backHome')}</a></section>`; }
 export function adminPage(lang) {
   if (!readerEnabled) return notFound(lang);
-  return `${breadcrumb([{ label: t(lang, 'adminTitle') }], lang)}<section class="account-page admin-page"><header class="page-heading"><p class="eyebrow">${t(lang, 'accountTitle')}</p><h1>${t(lang, 'adminTitle')}</h1></header><div class="account-panel" id="admin-panel" aria-live="polite"></div></section>`;
+  return `${breadcrumb([{ label: t(lang, 'adminTitle') }], lang)}<section class="account-page admin-page"><header class="page-heading"><p class="eyebrow">${t(lang, 'accountTitle')}</p><h1>${t(lang, 'adminTitle')}</h1></header><div class="account-panel" id="admin-panel" aria-live="polite"></div><div class="account-panel" id="admin-replies" aria-live="polite"></div></section>`;
 }
 export function accountPage(lang) {
   if (!readerEnabled) return emptyPage(lang, true);

@@ -1264,6 +1264,39 @@ tbody tr:last-child > * {
   padding-inline-start: 16px;
   border-inline-start: 2px solid var(--gold-deep);
 }
+/* Sponsorship application (#/sponsorship) */
+.sponsorship-page .enrolment-payment {
+  display: grid;
+  gap: 16px;
+}
+.sponsorship-page .enrolment-steps > p {
+  margin-top: 14px;
+}
+.field-hint {
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.course-sponsorship {
+  margin-top: 14px;
+  font-size: 0.95rem;
+}
+#spon-draft:not([hidden]) {
+  display: grid;
+  gap: 12px;
+}
+#spon-draft .form-status {
+  margin: 0;
+  padding: 10px 14px;
+  border-inline-start: 3px solid var(--gold-deep);
+}
+#spon-draft .form-status[data-state="failed"],
+#spon-draft .form-status[data-state="limited"] {
+  border-inline-start-color: #c0533a;
+}
+#spon-open-email {
+  justify-self: start;
+}
 #enrol-draft:not([hidden]),
 #enq-draft:not([hidden]) {
   display: grid;

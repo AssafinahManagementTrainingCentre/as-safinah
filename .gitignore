@@ -4,5 +4,8 @@
 node_modules/
 private-materials/
 tmp/
+test-results/
+playwright-report/
+supabase/.temp/
 *.log
 .DS_Store

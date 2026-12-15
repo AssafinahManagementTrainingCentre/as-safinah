@@ -1,0 +1,178 @@
+import { accessCallback, accessCommand, studentAccessAction } from "./student-access.js";
+
+const usage = "После проверки входящего перевода в Sham Cash отправьте /confirm_payment AS-0001 100.00 SYP ID_ПЕРЕВОДА.";
+const detailsUsage = "Ответьте на это сообщение: укажите полученную сумму в SYP и ID перевода через пробел. Пример: 100.00 TEST-01";
+const draftToken = "[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}";
+const startButton = /^payment:(AS-\d{4,19})$/;
+const confirmButton = new RegExp(`^payment-ok:(${draftToken})$`);
+const detailsPrompt = new RegExp(`\nКод запроса: (${draftToken})$`);
+const replies = new Map([
+  ["confirmed", "Оплата подтверждена."],
+  ["already_confirmed", "Этот перевод уже подтверждён по заявке."],
+  ["already_paid", "По заявке уже подтверждена другая оплата."],
+  ["not_found", "Заявка не найдена."],
+  ["not_ready", "Заявка должна быть одобрена, а сумма и валюта зафиксированы."],
+  ["quote_mismatch", "Сумма или валюта не совпадает с заявкой."],
+  ["duplicate_transfer", "Этот ID перевода уже использован."],
+  ["invalid", usage],
+  ["expired", "Запрос устарел. Снова нажмите «Подтвердить оплату» под заявкой."],
+  ["invalid_details", detailsUsage],
+  ["review_locked", "Данные уже готовы к подтверждению. Для исправления откройте заявку заново."],
+]);
+
+function matchesSecret(actual, expected) {
+  if (actual.length !== expected.length) return false;
+  let difference = 0;
+  for (let index = 0; index < expected.length; index += 1) {
+    difference |= actual.charCodeAt(index) ^ expected.charCodeAt(index);
+  }
+  return difference === 0;
+}
+
+function reply(chatId, text, options = {}) {
+  return Response.json({ method: "sendMessage", chat_id: chatId, text, ...options });
+}
+
+function collectDetails(chatId, text, draftId) {
+  return reply(chatId, `${text}\n${detailsUsage}\nКод запроса: ${draftId}`, { reply_markup: { force_reply: true } });
+}
+
+function minorUnits(amount) {
+  const decimal = /^(\d{1,12})(?:[.,](\d{1,2}))?$/.exec(amount || "");
+  return decimal ? Number(decimal[1]) * 100 + Number((decimal[2] || "").padEnd(2, "0")) : 0;
+}
+
+function privateOperator(chat, from) {
+  return chat?.type === "private" && Number.isSafeInteger(from?.id) && from.id > 0 &&
+    !from.is_bot && chat.id === from.id;
+}
+
+async function acknowledgeButton(callbackId, telegramToken, fetcher) {
+  // A retry may reach Telegram after the callback expires. The payment result still needs to be shown.
+  try {
+    await fetcher(`https://api.telegram.org/bot${telegramToken}/answerCallbackQuery`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ callback_query_id: callbackId }),
+      signal: AbortSignal.timeout(3000),
+    });
+  } catch {}
+}
+
+function paymentStepReply(chatId, step, draftId) {
+  if (step?.status === "forbidden") return new Response(null, { status: 204 });
+  if (step?.status === "collect") return collectDetails(chatId, `Заявка ${step.reference}`, step.draftId);
+  if (step?.status === "review") {
+    const amount = (step.amountMinor / 100).toFixed(2);
+    return reply(chatId, `Подтвердить оплату по заявке ${step.reference}?\nСумма: ${amount} SYP\nID перевода: ${step.transaction}`, {
+      link_preview_options: { is_disabled: true },
+      reply_markup: { inline_keyboard: [[{ text: "Да, подтвердить", callback_data: `payment-ok:${step.draftId}` }]] },
+    });
+  }
+  const text = replies.get(step?.status);
+  if (!text) return new Response(null, { status: 502 });
+  const detail = step.reference ? `${step.reference} — ${text}` : text;
+  if (draftId && ["quote_mismatch", "duplicate_transfer"].includes(step.status)) return collectDetails(chatId, detail, draftId);
+  return reply(chatId, detail);
+}
+
+export async function handlePaymentUpdate(request, config, fetcher = fetch) {
+  if (request.method !== "POST") return new Response(null, { status: 405 });
+  const { webhookSecret, supabaseUrl, serviceRoleKey } = config;
+  if (!webhookSecret || !supabaseUrl || !serviceRoleKey) return new Response(null, { status: 503 });
+  const providedSecret = request.headers.get("x-telegram-bot-api-secret-token") || "";
+  if (!matchesSecret(providedSecret, webhookSecret)) return new Response(null, { status: 403 });
+
+  const update = await request.json().catch(() => null);
+  async function rpc(name, body) {
+    const result = await fetcher(new URL(`/rest/v1/rpc/${name}`, supabaseUrl), {
+      method: "POST",
+      headers: {
+        apikey: serviceRoleKey,
+        Authorization: `Bearer ${serviceRoleKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!result.ok) throw new Error("Telegram RPC unavailable");
+    return result.json();
+  }
+
+  async function accessReply(chatId, action) {
+    const view = await studentAccessAction(action, {
+      userId: chatId, updateId: update.update_id, secret: webhookSecret, rpc,
+    });
+    return reply(chatId, view.text, view.buttons?.length ? { reply_markup: { inline_keyboard: view.buttons } } : {});
+  }
+
+  try {
+    const callback = update?.callback_query;
+    if (callback) {
+      const chat = callback.message?.chat;
+      if (!privateOperator(chat, callback.from) || typeof callback.id !== "string" || typeof callback.data !== "string") {
+        return new Response(null, { status: 204 });
+      }
+      const reference = startButton.exec(callback.data)?.[1];
+      const draftId = confirmButton.exec(callback.data)?.[1];
+      const access = accessCallback(callback.data);
+      if (!reference && !draftId && !access) return new Response(null, { status: 204 });
+      if (!config.telegramToken) return new Response(null, { status: 503 });
+      if (access) {
+        const [response] = await Promise.all([
+          accessReply(chat.id, access),
+          acknowledgeButton(callback.id, config.telegramToken, fetcher),
+        ]);
+        return response;
+      }
+      const [step] = await Promise.all([
+        rpc("telegram_payment_step", {
+          p_telegram_user_id: callback.from.id,
+          ...(reference ? { p_step: "open", p_reference: reference } : { p_step: "confirm", p_draft_id: draftId }),
+        }),
+        acknowledgeButton(callback.id, config.telegramToken, fetcher),
+      ]);
+      return paymentStepReply(chat.id, step);
+    }
+
+    const message = update?.message;
+    if (!privateOperator(message?.chat, message?.from) || message.forward_origin || typeof message.text !== "string") {
+      return new Response(null, { status: 204 });
+    }
+    const userId = message.from.id;
+    const chatId = message.chat.id;
+    const tokens = message.text.trim().split(/\s+/);
+    const access = accessCommand(tokens);
+    if (access) return await accessReply(chatId, access);
+    const prompt = message.reply_to_message;
+    const draftId = prompt?.from?.is_bot && typeof prompt.text === "string" ? detailsPrompt.exec(prompt.text)?.[1] : undefined;
+    if (draftId) {
+      const [amount, transaction, extra] = tokens;
+      const step = await rpc("telegram_payment_step", {
+        p_telegram_user_id: userId,
+        p_step: "review",
+        p_draft_id: draftId,
+        p_amount_minor: minorUnits(amount),
+        p_transaction_reference: extra === undefined ? transaction : null,
+      });
+      if (step?.status === "invalid_details") return collectDetails(chatId, "Проверьте формат введённых данных.", draftId);
+      return paymentStepReply(chatId, step, draftId);
+    }
+
+    const [command, reference, amount, currency, transaction, extra] = tokens;
+    if (command !== "/confirm_payment") return new Response(null, { status: 204 });
+    const minor = minorUnits(amount);
+    if (extra !== undefined || !/^AS-\d{4,19}$/.test(reference || "") ||
+        minor === 0 || currency !== "SYP" || !/^[!-~]{1,120}$/.test(transaction || "")) {
+      return reply(chatId, usage);
+    }
+    const status = await rpc("confirm_sham_cash_payment", {
+      p_telegram_user_id: userId, p_reference: reference, p_amount_minor: minor,
+      p_currency: currency, p_transaction_reference: transaction,
+    });
+    return paymentStepReply(chatId, { status, reference });
+  } catch {
+    // A non-success response allows Telegram to retry transient failures.
+  }
+  return new Response(null, { status: 502 });
+}

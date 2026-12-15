@@ -3,6 +3,17 @@ const programmeIds = new Set([
 ]);
 const maxBodyBytes = 8192;
 
+function paymentInstructions(quote, config) {
+  const recipient = config.shamCashRecipient?.trim();
+  const mode = config.shamCashMode?.trim();
+  if (!recipient || recipient.length > 160 || /[\u0000-\u001f\u007f]/u.test(recipient) ||
+      !["test", "live"].includes(mode) || quote?.currency !== "SYP" ||
+      typeof quote.amountMinor !== "string" || !/^[1-9]\d{0,13}$/.test(quote.amountMinor)) {
+    return undefined;
+  }
+  return { amountMinor: Number(quote.amountMinor), currency: quote.currency, recipient, test: mode === "test" };
+}
+
 async function readBody(request) {
   const reader = request.body?.getReader();
   if (!reader) return null;
@@ -39,17 +50,19 @@ function validateApplication(data) {
 }
 
 export async function handleApplication(request, config, fetchRequest = fetch) {
+  const origin = config.origin?.trim().replace(/\/$/, "");
+  const turnstileSecret = config.turnstileSecret?.trim();
   const headers = {
     "Content-Type": "application/json; charset=utf-8",
     "Cache-Control": "no-store",
     Vary: "Origin",
   };
   const reply = (status, body) => new Response(JSON.stringify(body), { status, headers });
-  if (!config.origin || !config.turnstileSecret || !config.supabaseUrl || !config.serviceRoleKey) {
+  if (!origin || !turnstileSecret || !config.supabaseUrl || !config.serviceRoleKey) {
     return reply(503, { error: "unavailable" });
   }
-  if (request.headers.get("Origin") !== config.origin) return reply(403, { error: "origin_not_allowed" });
-  headers["Access-Control-Allow-Origin"] = config.origin;
+  if (request.headers.get("Origin") !== origin) return reply(403, { error: "origin_not_allowed" });
+  headers["Access-Control-Allow-Origin"] = origin;
   headers["Access-Control-Allow-Methods"] = "POST, OPTIONS";
   headers["Access-Control-Allow-Headers"] = "content-type";
 
@@ -64,19 +77,19 @@ export async function handleApplication(request, config, fetchRequest = fetch) {
   try {
     const verification = await fetchRequest("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
       method: "POST",
-      body: new URLSearchParams({ secret: config.turnstileSecret, response: application.token }),
+      body: new URLSearchParams({ secret: turnstileSecret, response: application.token }),
       signal: AbortSignal.timeout(5000),
     });
     if (!verification.ok) return reply(503, { error: "unavailable" });
     const challenge = await verification.json();
-    if (challenge.success !== true || challenge.hostname !== new URL(config.origin).hostname ||
+    if (challenge.success !== true || challenge.hostname !== new URL(origin).hostname ||
         challenge.action !== "student-application") {
       return reply(403, { error: "challenge_failed" });
     }
 
     const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(application.token));
     const challengeHash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
-    const stored = await fetchRequest(new URL("/rest/v1/rpc/record_application", config.supabaseUrl), {
+    const stored = await fetchRequest(new URL("/rest/v1/rpc/record_application_with_reference", config.supabaseUrl), {
       method: "POST",
       headers: {
         apikey: config.serviceRoleKey,
@@ -93,10 +106,13 @@ export async function handleApplication(request, config, fetchRequest = fetch) {
       signal: AbortSignal.timeout(5000),
     });
     if (!stored.ok) return reply(503, { error: "unavailable" });
-    const id = await stored.json();
-    if (id === null) return reply(429, { error: "submission_limited" });
-    if (typeof id !== "string" || !id) return reply(503, { error: "unavailable" });
-    return reply(201, { id });
+    const saved = await stored.json();
+    if (saved === null) return reply(429, { error: "submission_limited" });
+    if (!saved || typeof saved.id !== "string" || !saved.id ||
+        typeof saved.reference !== "string" || !/^AS-\d{4,}$/.test(saved.reference)) {
+      return reply(503, { error: "unavailable" });
+    }
+    return reply(201, { id: saved.id, reference: saved.reference, payment: paymentInstructions(saved.payment_quote, config) });
   } catch {
     return reply(503, { error: "unavailable" });
   }

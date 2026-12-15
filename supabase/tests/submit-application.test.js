@@ -28,6 +28,15 @@ function submit(body, origin = config.origin) {
 
 const verifiedChallenge = { success: true, hostname: "training.example", action: "student-application" };
 
+test("preflight uses the configured origin with pasted whitespace removed", async () => {
+  const request = new Request("https://database.example/functions/v1/submit-application", {
+    method: "OPTIONS", headers: { Origin: config.origin },
+  });
+  const response = await handleApplication(request, { ...config, origin: ` ${config.origin}/ ` });
+  assert.equal(response.status, 204);
+  assert.equal(response.headers.get("Access-Control-Allow-Origin"), config.origin);
+});
+
 test("the endpoint confirms a saved application for every programme in the client catalogue", async () => {
   for (const course of courses) {
     const destinations = [];
@@ -47,14 +56,35 @@ test("the endpoint confirms a saved application for every programme in the clien
         p_challenge_hash: null,
       });
       assert.match(saved.p_challenge_hash, /^[0-9a-f]{64}$/);
-      return Response.json("test-application-id");
+      return Response.json({ id: "test-application-id", reference: "AS-0001" });
     });
     assert.deepEqual(destinations, [
       "https://challenges.cloudflare.com/turnstile/v0/siteverify",
-      "https://database.example/rest/v1/rpc/record_application",
+      "https://database.example/rest/v1/rpc/record_application_with_reference",
     ]);
     assert.equal(response.status, 201);
-    assert.deepEqual(await response.json(), { id: "test-application-id" });
+    assert.deepEqual(await response.json(), { id: "test-application-id", reference: "AS-0001" });
+  }
+});
+
+test("payment instructions use the saved SYP quote and require explicit recipient configuration", async () => {
+  const saved = { id: "test-application-id", reference: "AS-0001" };
+  const quote = { amountMinor: "10000", currency: "SYP" };
+  const configured = { ...config, shamCashMode: "test", shamCashRecipient: "DEMO-RECIPIENT" };
+  for (const [settings, paymentQuote, expected] of [
+    [configured, quote, { amountMinor: 10000, currency: "SYP", recipient: "DEMO-RECIPIENT", test: true }],
+    [configured, null, undefined],
+    [configured, { ...quote, currency: "USD" }, undefined],
+    [configured, { ...quote, amountMinor: "0" }, undefined],
+    [config, quote, undefined],
+    [{ ...configured, shamCashMode: "" }, quote, undefined],
+  ]) {
+    const response = await handleApplication(submit({ ...application, amountMinor: 25 }), settings,
+      async url => String(url).includes("siteverify") ? Response.json(verifiedChallenge)
+        : Response.json({ ...saved, payment_quote: paymentQuote }),
+    );
+    assert.equal(response.status, 201);
+    assert.deepEqual(await response.json(), expected ? { ...saved, payment: expected } : saved);
   }
 });
 

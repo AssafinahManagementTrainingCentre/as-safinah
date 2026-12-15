@@ -59,15 +59,50 @@ export function involvementPage(lang, topic) {
       <a class="button" href="#/contact">${t(lang, 'contact')}</a>
     </section>`;
 }
-export function enrolmentPage(lang) {
+export function enrolmentPage(lang, online = false, accountAvailable = false, applicationContact = '') {
+  if (!online && !applicationContact) {
+    return `${breadcrumb([{ label: t(lang, 'enrolTitle') }], lang)}
+      <section class="enrolment-page">
+        <header class="page-heading"><h1>${t(lang, 'enrolTitle')}</h1><p class="lead">${t(lang, 'enrolUnavailable')}</p></header>
+        <a class="outline-button" href="#/contact">${t(lang, 'contact')}</a>
+      </section>`;
+  }
   const options = courses.map(course => `<option value="${esc(course.id)}">${esc(course.title[lang])}</option>`).join('');
-  return `${breadcrumb([{ label: t(lang, 'enrolTitle') }], lang)}<section class="enrolment-page"><header class="page-heading"><p class="eyebrow">${t(lang, 'contactPassTitle')}</p><h1>${t(lang, 'enrolTitle')}</h1><p class="lead">${t(lang, 'enrolIntro')}</p></header><form class="enrolment-form" id="enrolment-form"><label for="enrol-name">${t(lang, 'enrolName')}<input id="enrol-name" name="name" type="text" autocomplete="name" required></label><label for="enrol-email">${t(lang, 'enrolEmail')}<input id="enrol-email" name="email" type="email" autocomplete="email" required></label><label for="enrol-course">${t(lang, 'enrolCourse')}<select id="enrol-course" name="course" required><option value="" selected disabled>${t(lang, 'enrolSelectCourse')}</option>${options}</select></label><label for="enrol-message">${t(lang, 'enrolMessage')}<textarea id="enrol-message" name="message" rows="4" maxlength="1000"></textarea></label><p class="enrolment-privacy">${t(lang, 'enrolPrivacy')}</p><label class="enrolment-consent"><input name="consent" type="checkbox" required><span>${t(lang, 'enrolConsent')}</span></label><button class="button" type="submit">${t(lang, 'enrolSubmit')}</button>
-    <div id="enrol-draft" hidden>
-      <label for="enrol-draft-text">${t(lang, 'enrolDraft')}</label>
-      <textarea id="enrol-draft-text" rows="6" readonly></textarea>
-      <a id="enrol-open-email" class="outline-button">${t(lang, 'enrolOpenEmail')}</a>
-      <p class="enrolment-fallback">${t(lang, 'enrolEmailFallback')} <a href="mailto:b.sadik.projects1448@gmail.com">b.sadik.projects1448@gmail.com</a></p>
-    </div></form></section>`;
+  const fields = `
+    <label for="enrol-name">${t(lang, 'enrolName')}<input id="enrol-name" name="name" type="text" autocomplete="name" maxlength="120" required></label>
+    <label for="enrol-email">${t(lang, 'enrolEmail')}<input id="enrol-email" name="email" type="email" autocomplete="email" maxlength="254" required></label>
+    <label for="enrol-course">${t(lang, 'enrolCourse')}<select id="enrol-course" name="course" required><option value="" selected disabled>${t(lang, 'enrolSelectCourse')}</option>${options}</select></label>
+    <label for="enrol-message">${t(lang, 'enrolMessage')}<textarea id="enrol-message" name="message" rows="4" maxlength="1000"></textarea></label>
+    <p class="enrolment-privacy">${t(lang, online ? 'enrolOnlinePrivacy' : 'enrolPrivacy')}</p>
+    <label class="enrolment-consent"><input name="consent" type="checkbox" required><span>${t(lang, 'enrolConsent')}</span></label>`;
+  const controls = online
+    ? `<fieldset class="enrolment-fields">${fields}<div id="enrol-turnstile"></div><button class="button" type="submit" disabled>${t(lang, 'enrolSend')}</button></fieldset>
+       <p id="enrol-status" role="status" aria-atomic="true"></p>
+       <section id="enrol-payment" aria-labelledby="enrol-payment-title" hidden>
+         <h2 id="enrol-payment-title">${t(lang, 'enrolPaymentTitle')}</h2>
+         <p class="notice" id="enrol-payment-test" hidden>${t(lang, 'enrolPaymentTest')}</p>
+         <dl>
+           <dt>${t(lang, 'enrolPaymentAmount')}</dt><dd id="enrol-payment-amount"></dd>
+           <dt>${t(lang, 'enrolPaymentRecipient')}</dt><dd><bdi id="enrol-payment-recipient"></bdi></dd>
+           <dt>${t(lang, 'enrolPaymentComment')}</dt><dd><bdi dir="ltr" id="enrol-payment-comment"></bdi></dd>
+         </dl>
+         <button type="button" class="outline-button" id="enrol-payment-copy" hidden>${t(lang, 'enrolPaymentCopy')}</button>
+         <span id="enrol-payment-copy-status" role="status"></span>
+         <p>${t(lang, 'enrolPaymentReview')}</p>
+       </section>`
+    : `${fields}<button class="button" type="submit">${t(lang, 'enrolSubmit')}</button>
+       <div id="enrol-draft" hidden>
+         <label for="enrol-draft-text">${t(lang, 'enrolDraft')}</label>
+         <textarea id="enrol-draft-text" rows="6" readonly></textarea>
+         <a id="enrol-open-email" class="outline-button">${t(lang, 'enrolOpenEmail')}</a>
+         <p class="enrolment-fallback">${t(lang, 'enrolEmailFallback')} <a href="mailto:${esc(applicationContact)}">${esc(applicationContact)}</a></p>
+       </div>`;
+  return `${breadcrumb([{ label: t(lang, 'enrolTitle') }], lang)}
+    <section class="enrolment-page">
+      <header class="page-heading"><p class="eyebrow">${t(lang, 'contactPassTitle')}</p><h1>${t(lang, 'enrolTitle')}</h1><p class="lead">${t(lang, online ? 'enrolOnlineIntro' : 'enrolIntro')}</p></header>
+      <form class="enrolment-form" id="enrolment-form">${controls}</form>
+      ${accountAvailable ? `<p><a class="text-link" href="#/account">${t(lang, 'studentOpenAccount')}</a></p>` : ''}
+    </section>`;
 }
 export function sectionPage(id, number, lang) {
   const c = getCourse(id), section = Number(number);

@@ -1148,6 +1148,42 @@ tbody tr:last-child > * {
 .enrolment-page .page-heading {
   margin-bottom: 32px;
 }
+.student-courses {
+  margin-block: 24px;
+  overflow-wrap: anywhere;
+}
+.student-courses li .outline-button {
+  margin-block-start: 8px;
+  margin-inline-start: 12px;
+}
+.student-reader {
+  margin-block-start: 24px;
+}
+.student-reader-heading,
+.student-reader-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-block-end: 16px;
+}
+.student-reader-heading {
+  justify-content: space-between;
+}
+.student-reader-controls input {
+  inline-size: 4.5em;
+  margin-inline-start: 6px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--text);
+}
+.student-reader img {
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+  margin-inline: auto;
+}
 .enrolment-form {
   display: grid;
   gap: 20px;
@@ -1155,7 +1191,41 @@ tbody tr:last-child > * {
   border: 1px solid var(--line);
   background: var(--surface);
 }
-.enrolment-form > label:not(.enrolment-consent) {
+.enrolment-fields {
+  display: grid;
+  gap: 20px;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+#enrol-status {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+#enrol-status:empty {
+  margin-block-start: -20px;
+}
+#enrol-payment {
+  border-block-start: 1px solid var(--line);
+  padding-block-start: 20px;
+}
+#enrol-payment dl {
+  display: grid;
+  gap: 4px;
+}
+#enrol-payment dt {
+  font-weight: 700;
+}
+#enrol-payment dd {
+  margin: 0 0 12px;
+  overflow-wrap: anywhere;
+}
+#enrol-payment-copy-status {
+  margin-inline-start: 8px;
+}
+.enrolment-form > label:not(.enrolment-consent),
+.enrolment-fields > label:not(.enrolment-consent) {
   display: grid;
   gap: 8px;
   color: var(--text);
@@ -2275,38 +2345,12 @@ html[lang='ru'] .desktop-nav a {
 .hero-orbit {
   display: none !important;
 }
-.apply-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  min-height: 44px;
-  padding: 11px 24px;
-  background: var(--gold);
-  border: 1px solid #e6ca8f;
-  border-radius: 3px;
-  color: #152435;
-  font: 500 0.82rem/1.2 var(--label);
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-.apply-button:hover {
-  background: #e8c986;
-}
-.apply-button .icon {
-  width: 17px;
-  height: 17px;
-}
 .menu-button {
   display: none;
 }
 @media (max-width: 1080px) {
   .header-inner {
     padding-inline: 25px;
-  }
-  .apply-button {
-    padding-inline: 16px;
   }
   .language-option {
     min-width: 36px;
@@ -2688,9 +2732,6 @@ html[lang='ru'] .desktop-nav a {
   .site-header .language-option {
     min-width: 38px;
     padding: 7px 9px;
-  }
-  .site-header .apply-button {
-    display: none;
   }
   .site-header .menu-button {
     display: grid;

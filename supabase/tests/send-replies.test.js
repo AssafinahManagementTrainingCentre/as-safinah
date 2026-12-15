@@ -19,6 +19,8 @@ test("questions are matched to FAQ answers in all four languages", () => {
   assert.deepEqual(matchFaq("Kurs ücreti ne kadar?"), [9]);
   assert.deepEqual(matchFaq("Сколько стоит обучение?"), [9]);
   assert.deepEqual(matchFaq("I would like to talk about something personal"), []);
+  assert.deepEqual(matchFaq("Can I bring my child to the sessions?"), []);
+  assert.deepEqual(matchFaq("What happens in a session?"), [13]);
   // Stems only match at the start of a word.
   assert.deepEqual(matchFaq("Wonderful scarf"), []);
 });

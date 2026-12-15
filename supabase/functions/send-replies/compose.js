@@ -27,7 +27,8 @@ const keywords = {
   10: ["organisation pay", "organization pay", "employer", "my company", "my organisation", "my organization", "مؤسستي", "جهة عملي", "شركتي", "kurumum", "işveren", "şirketim", "организац", "работодател", "компани"],
   11: ["sponsor", "scholarship", "discount", "afford", "waiver", "financial help", "رعاية", "منحة", "خصم", "إعفاء", "اعفاء", "sponsor", "burs", "indirim", "muaf", "спонсор", "стипенд", "скидк", "освобожд"],
   12: ["pay", "payment", "bank", "transfer", "cash", "card", "دفع", "أدفع", "ادفع", "تحويل", "نقد", "بطاقة", "ödeme", "öde", "havale", "nakit", "kart", "оплат", "перевод", "наличн", "карт"],
-  13: ["session", "what happens in", "exercise", "الجلسة", "الجلسات", "oturum", "занятие проход", "как проход"],
+  // Only whole questions: "session" alone appears in many unrelated questions.
+  13: ["what happens in a session", "what happens in the session", "what do we do in", "ماذا يحدث في الجلسة", "ماذا نفعل في الجلسة", "oturumda neler", "oturumda ne yap", "как проходит занятие", "что происходит на занятии"],
   14: ["certificate", "certification", "accredit", "شهادة", "sertifika", "belge", "сертификат", "диплом"],
   15: ["after the course", "after the programme", "follow up", "development plan", "بعد الدورة", "بعد البرنامج", "programdan sonra", "kurstan sonra", "после курса", "после программ"],
   16: ["material", "handbook", "book", "read online", "access code", "login", "مواد", "الكتاب", "كتاب", "دليل", "materyal", "kitap", "el kitab", "материал", "учебник", "книг"],

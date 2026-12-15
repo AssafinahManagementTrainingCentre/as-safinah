@@ -77,5 +77,5 @@ test('Management enrol button opens the enrolment form with the course chosen', 
   await page.locator('.course-hero a[href="#/apply/management"]').click();
   await expect(page.locator('#enrol-course')).toHaveValue('management');
   await page.goto('/#/apply/leadership');
-  await expect(page.locator('#enrol-course')).toHaveValue('');
+  await expect(page.locator('#interest-form')).toHaveAttribute('data-course', 'leadership');
 });

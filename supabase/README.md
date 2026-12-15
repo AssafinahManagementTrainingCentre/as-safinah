@@ -48,3 +48,12 @@
 Для страницы администратора (проверка `public.assert_admin()`): `admin_list_contacts(статус)`, `admin_update_contact(id, статус, заметка)`, `admin_list_enquiries(статус)`, `admin_set_enquiry_status(id, статус)`.
 
 Отчёт по средам и субботам читает эти таблицы только запросами SELECT и не показывает имена и адреса.
+
+# Заявки на спонсорство
+
+Миграция `20261215000400_sponsorship_applications.sql`. Форма `#/sponsorship` (ссылки: галочка спонсорства в форме записи, страница курса Management, подвал сайта) готовит письмо и сохраняет заявку через `submit_sponsorship` (publishable-ключ). Ограничения: 3 заявки на один email в час и 30 на весь сайт в час.
+
+- `sponsorship_applications` — курс, `amount` = `part` / `full`, сколько может заплатить сам, `situation`, организация, причина, как применит знания, язык, `status` = `new` / `reviewing` / `approved-part` / `approved-full` / `declined`, заметка сотрудника.
+- `contacts` — заявка отмечает `sponsorship_requested` и увеличивает новый счётчик `sponsorship_count`. Новый человек записывается с `last_source = 'enquiry'` (ограничение столбца не меняем, миграция только добавляет).
+
+Для страницы администратора: `admin_list_sponsorships(статус)`, `admin_update_sponsorship(id, статус, заметка)`.

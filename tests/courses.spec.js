@@ -33,8 +33,9 @@ test('course pages use the brochure names and porthole graphics', async ({ page 
   await expect(page.locator('.course-porthole img')).toHaveAttribute('src', 'assets/portholes/engineering.webp');
   expect(await page.locator('.course-porthole img').evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
   await page.goto('/#/course/leadership');
-  await expect(page.locator('.course-porthole')).toHaveCount(0);
-  await expect(page.locator('.course-wheel .wheel')).toBeVisible();
+  await expect(page.locator('.course-porthole img')).toHaveAttribute('src', 'assets/portholes/leadership.webp');
+  await page.goto('/#/course/languages');
+  await expect(page.locator('.course-extra-graphic img')).toHaveAttribute('src', 'assets/portholes/four-languages.webp');
 });
 
 test('register interest builds an email draft for the programme', async ({ page }) => {

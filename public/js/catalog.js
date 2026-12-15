@@ -29,7 +29,7 @@ export const courses = [
     ranges: ['1–3', '4–5', '6–7', '8–10', '11', '12'],
     sessionRanges: ['1–3', '4–7', '8–9', '10–12', '13–14', '15–16'],
   },
-  { id: 'leadership', number: '02', flagship: true, icon: 'helm', status: 'building', stage: 1, boardingSoon: true,
+  { id: 'leadership', porthole: 'portholes/leadership.webp', number: '02', flagship: true, icon: 'helm', status: 'building', stage: 1, boardingSoon: true,
     title: labels('Leadership Development', 'تنمية القيادات', 'Liderlik Gelişimi', 'Развитие лидерства'),
     audience: labels('Current and emerging leaders in schools, organisations and communities.', 'القادة الحاليون والناشئون في المدارس والمؤسسات والمجتمعات.', 'Okullarda, kurumlarda ve topluluklarda görev yapan mevcut ve yeni yetişen liderler.', 'Действующие и будущие лидеры в школах, организациях и сообществах.'),
     description: labels('Lead people with clear direction, sound character and trust: what systems alone cannot provide.', 'قيادة الناس بتوجّهٍ واضح وشخصيةٍ متينة وثقة: ما لا تستطيع الأنظمة وحدها تقديمه.', 'İnsanlara net bir yön, sağlam bir karakter ve güvenle liderlik etmek: sistemlerin tek başına sağlayamadığı şey.', 'Вести людей с ясным направлением, твёрдым характером и доверием — тем, чего не дадут одни лишь системы.'),

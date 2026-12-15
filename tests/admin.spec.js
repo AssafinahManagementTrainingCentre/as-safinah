@@ -57,6 +57,8 @@ test('admin sees students, sections and the access log, and can block and add st
   await page.locator('[data-admin="devices"]').click();
   await expect.poll(() => deviceCalls.length).toBe(1);
   const form = page.locator('#admin-student-form');
+  // The panel re-renders once the reset is saved; wait for it so the new values are not wiped.
+  await expect(form.locator('button[type="submit"]')).toBeEnabled();
   await form.locator('[name="name"]').fill('New Student');
   await form.locator('[name="email"]').fill(' New@Example.test ');
   await form.locator('button[type="submit"]').click();

@@ -102,7 +102,8 @@ for (const [error, text] of [
 test('only Management opens the reader; other courses stay in development', async ({ page }) => {
   await enableReader(page, { signedIn: true });
   await page.goto('/#/course/it-digital/section/1');
-  await expect(page.locator('.locked-panel')).toBeVisible();
+  // Programmes still in development have no handbook sections yet, so the section route has nothing to open.
+  await expect(page.locator('.empty-state')).toBeVisible();
   await expect(page.locator('.handbook-reader')).toHaveCount(0);
 });
 

@@ -4,7 +4,7 @@ export const faq = {
     {
       "id": 1,
       "question": "What programmes do you offer?",
-      "answer": "We are starting with our flagship <a href=\"#/course/management\">Management</a> programme. Leadership, Engineering, IT & Digital Transformation, Education, Languages and Research & Development are in development and will open later."
+      "answer": "We have seven programmes. We are starting with <a href=\"#/course/management\">Management Development</a>, which is open for enrolment now, and Leadership Development will follow. Teaching & Learning, Languages, Digital Skills & IT Foundations, Introduction to Technical Drawing & Design, and Research Skills & Applied Inquiry open in later stages. Each programme has its own page with an outline, where you can register your interest."
     },
     {
       "id": 2,
@@ -96,7 +96,7 @@ export const faq = {
     {
       "id": 1,
       "question": "ما البرامج التي تقدمونها؟",
-      "answer": "نبدأ ببرنامجنا الرئيسي <a href=\"#/course/management\">الإدارة</a>. أما القيادة والهندسة وتقنية المعلومات والتحول الرقمي والتعليم واللغات والبحث والتطوير فهي قيد الإعداد وستُفتح لاحقاً."
+      "answer": "لدينا سبعة برامج. نبدأ ببرنامج <a href=\"#/course/management\">تطوير الإدارة</a> المفتوح للتسجيل الآن، ويليه برنامج تنمية القيادات. أما التعليم والتعلّم، واللغات، والمهارات الرقمية وأساسيات تقنية المعلومات، ومدخل إلى الرسم والتصميم التقني، ومهارات البحث والاستقصاء التطبيقي فتُفتح في مراحل لاحقة. لكل برنامج صفحته الخاصة مع خطته، ويمكنك فيها تسجيل اهتمامك."
     },
     {
       "id": 2,
@@ -188,7 +188,7 @@ export const faq = {
     {
       "id": 1,
       "question": "Hangi programları sunuyorsunuz?",
-      "answer": "Ana programımız <a href=\"#/course/management\">Yönetim</a> ile başlıyoruz. Liderlik, Mühendislik, BT ve Dijital Dönüşüm, Eğitim, Diller ile Araştırma ve Geliştirme hazırlanıyor ve daha sonra açılacak."
+      "answer": "Yedi programımız var. Şu anda kayda açık olan <a href=\"#/course/management\">Yönetim Gelişimi</a> ile başlıyoruz; ardından Liderlik Gelişimi gelecek. Öğretme ve Öğrenme, Diller, Dijital Beceriler ve BT Temelleri, Teknik Çizim ve Tasarıma Giriş ile Araştırma Becerileri ve Uygulamalı İnceleme sonraki aşamalarda açılacak. Her programın planını içeren kendi sayfası var; orada ilginizi bildirebilirsiniz."
     },
     {
       "id": 2,
@@ -280,7 +280,7 @@ export const faq = {
     {
       "id": 1,
       "question": "Какие программы вы предлагаете?",
-      "answer": "Мы начинаем с основной программы <a href=\"#/course/management\">«Менеджмент»</a>. Лидерство, инженерия, ИТ и цифровая трансформация, образование, языки, исследования и разработки находятся в подготовке и откроются позже."
+      "answer": "У нас семь программ. Мы начинаем с программы <a href=\"#/course/management\">«Развитие менеджмента»</a>, запись на которую уже открыта; за ней последует «Развитие лидерства». «Преподавание и обучение», «Языки», «Цифровые навыки и основы ИТ», «Введение в техническое черчение и проектирование» и «Исследовательские навыки и прикладное исследование» откроются на следующих этапах. У каждой программы есть своя страница с планом, где можно сообщить о своём интересе."
     },
     {
       "id": 2,
@@ -431,34 +431,22 @@ export const methods = {
 };
 export const programmes = {
   "management": {
-    "en": "Management",
-    "ar": "الإدارة",
-    "tr": "Yönetim",
-    "ru": "Менеджмент"
+    "en": "Management Development",
+    "ar": "تطوير الإدارة",
+    "tr": "Yönetim Gelişimi",
+    "ru": "Развитие менеджмента"
   },
   "leadership": {
-    "en": "Leadership",
-    "ar": "القيادة",
-    "tr": "Liderlik",
-    "ru": "Лидерство"
-  },
-  "engineering": {
-    "en": "Engineering",
-    "ar": "الهندسة",
-    "tr": "Mühendislik",
-    "ru": "Инженерия"
-  },
-  "it-digital": {
-    "en": "IT & Digital Transformation",
-    "ar": "تقنية المعلومات والتحول الرقمي",
-    "tr": "BT ve Dijital Dönüşüm",
-    "ru": "ИТ и цифровая трансформация"
+    "en": "Leadership Development",
+    "ar": "تنمية القيادات",
+    "tr": "Liderlik Gelişimi",
+    "ru": "Развитие лидерства"
   },
   "education": {
-    "en": "Education",
-    "ar": "التعليم",
-    "tr": "Eğitim",
-    "ru": "Образование"
+    "en": "Teaching & Learning",
+    "ar": "التعليم والتعلّم",
+    "tr": "Öğretme ve Öğrenme",
+    "ru": "Преподавание и обучение"
   },
   "languages": {
     "en": "Languages",
@@ -466,10 +454,22 @@ export const programmes = {
     "tr": "Diller",
     "ru": "Языки"
   },
+  "it-digital": {
+    "en": "Digital Skills & IT Foundations",
+    "ar": "المهارات الرقمية وأساسيات تقنية المعلومات",
+    "tr": "Dijital Beceriler ve BT Temelleri",
+    "ru": "Цифровые навыки и основы ИТ"
+  },
+  "engineering": {
+    "en": "Introduction to Technical Drawing & Design",
+    "ar": "مدخل إلى الرسم والتصميم التقني",
+    "tr": "Teknik Çizim ve Tasarıma Giriş",
+    "ru": "Введение в техническое черчение и проектирование"
+  },
   "research": {
-    "en": "Research & Development",
-    "ar": "البحث والتطوير",
-    "tr": "Araştırma ve Geliştirme",
-    "ru": "Исследования и разработки"
+    "en": "Research Skills & Applied Inquiry",
+    "ar": "مهارات البحث والاستقصاء التطبيقي",
+    "tr": "Araştırma Becerileri ve Uygulamalı İnceleme",
+    "ru": "Исследовательские навыки и прикладное исследование"
   }
 };

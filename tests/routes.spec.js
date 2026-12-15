@@ -1,5 +1,10 @@
 import { test, expect } from '@playwright/test';
 
+// Never send test submissions to the real Supabase project.
+test.beforeEach(async ({ page }) => {
+  await page.route('**/rest/v1/rpc/submit_*', route => route.fulfill({ json: '00000000-0000-4000-8000-000000000000' }));
+});
+
 const routes = [
   ['home', '#/'],
   ['about', '#/about'],
@@ -104,7 +109,7 @@ test('student enrolment form lists courses and requires email consent', async ({
   await expect(page.locator('#enrol-org-name')).toBeHidden();
   await expect(page.locator('#enrol-payment-method')).toBeVisible();
   await page.locator('#enrol-payment-method').selectOption('bank-transfer');
-  const prepare = page.getByRole('button', { name: 'Prepare enrolment email' });
+  const prepare = page.getByRole('button', { name: 'Send enrolment request' });
   await prepare.click();
   await expect(page.locator('#enrol-draft')).toBeHidden();
   await page.locator('[name="consent"]').check();
@@ -122,7 +127,7 @@ test('organisation-billed enrolment needs billing details and can request sponso
   await page.locator('#enrol-email').fill('student@example.com');
   await page.locator('#enrol-course').selectOption('management');
   await page.locator('[name="consent"]').check();
-  const prepare = page.getByRole('button', { name: 'Prepare enrolment email' });
+  const prepare = page.getByRole('button', { name: 'Send enrolment request' });
   await page.getByLabel('My organisation').check();
   await prepare.click();
   await expect(page.locator('#enrol-draft')).toBeHidden();

@@ -148,6 +148,7 @@ app.addEventListener('submit', event => {
   const body = [
     `${t(lang, 'enrolName')}: ${data.get('name')}`,
     `${t(lang, 'enrolEmail')}: ${data.get('email')}`,
+    ...['phone', 'location'].filter(name => data.get(name)?.trim()).map(name => `${t(lang, name === 'phone' ? 'enqPhone' : 'enrolLocation')}: ${data.get(name).trim()}`),
     `${t(lang, 'enrolCourse')}: ${course.selectedOptions[0].text}`,
     `${t(lang, 'enrolMessage')}: ${data.get('message') || '-'}`,
     '',
@@ -170,6 +171,7 @@ app.addEventListener('submit', event => {
     p_funding_route: data.get('funding'), p_organisation_name: text('organisationName'), p_billing_contact: text('billingContact'),
     p_billing_email: text('billingEmail'), p_billing_reference: text('billingReference'), p_sponsorship_requested: data.get('sponsorship') === 'yes',
     p_payment_method: data.get('funding') === 'self' ? data.get('paymentMethod') : null, p_payment_note: text('paymentNote'), p_lang: lang,
+    p_phone: text('phone'), p_location: text('location'),
   });
 });
 app.addEventListener('click', event => {

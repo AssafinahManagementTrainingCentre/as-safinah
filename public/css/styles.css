@@ -1148,6 +1148,38 @@ tbody tr:last-child > * {
 .enrolment-page .page-heading {
   margin-bottom: 32px;
 }
+.enrolment-steps {
+  margin-bottom: 32px;
+}
+.enrolment-steps .section-label {
+  margin-bottom: 18px;
+}
+.enrolment-steps ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.enrolment-steps li {
+  counter-increment: step;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--gold-deep);
+  background: var(--surface);
+  color: var(--muted, var(--text));
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+.enrolment-steps li::before {
+  content: counter(step);
+  display: block;
+  margin-bottom: 6px;
+  color: var(--gold);
+  font-weight: 600;
+}
 .enrolment-form {
   display: grid;
   gap: 20px;

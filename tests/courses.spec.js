@@ -1,5 +1,10 @@
 import { test, expect } from '@playwright/test';
 
+// Never send test submissions to the real Supabase project.
+test.beforeEach(async ({ page }) => {
+  await page.route('**/rest/v1/rpc/submit_*', route => route.fulfill({ json: '00000000-0000-4000-8000-000000000000' }));
+});
+
 const ids = ['management', 'leadership', 'education', 'languages', 'it-digital', 'engineering', 'research'];
 const keyLike = /\b(course|interest|enrol|enq)[A-Z]\w+/;
 
@@ -38,7 +43,13 @@ test('course pages use the brochure names and porthole graphics', async ({ page 
   await expect(page.locator('.course-extra-graphic img')).toHaveAttribute('src', 'assets/portholes/four-languages.webp');
 });
 
-test('register interest builds an email draft for the programme', async ({ page }) => {
+test('register interest saves an enquiry and builds an email draft for the programme', async ({ page }) => {
+  const calls = [];
+  await page.addInitScript(() => { window.SAFINAH_CONFIG = { supabaseUrl: 'https://intake-test.supabase.co', supabaseKey: 'publishable-test-key' }; });
+  await page.route('https://intake-test.supabase.co/rest/v1/rpc/*', route => {
+    calls.push({ fn: route.request().url().split('/').pop(), body: route.request().postDataJSON() });
+    return route.fulfill({ json: '11111111-1111-4111-8111-111111111111' });
+  });
   await page.goto('/#/course/languages');
   await page.getByRole('button', { name: 'Register interest' }).first().click();
   await expect(page.locator('#interest')).toBeFocused();
@@ -54,6 +65,11 @@ test('register interest builds an email draft for the programme', async ({ page 
   const href = await page.locator('#interest-open-email').getAttribute('href');
   expect(href).toContain('mailto:bilalsadik@as-safinah.org');
   expect(decodeURIComponent(href)).toContain('[Interest] Languages');
+  await expect(page.locator('#interest-status')).toHaveAttribute('data-state', 'saved');
+  expect(calls).toHaveLength(1);
+  expect(calls[0].fn).toBe('submit_enquiry');
+  expect(calls[0].body).toMatchObject({ p_full_name: 'Test Learner', p_email: 'learner@example.com', p_phone: null, p_topic: 'Course interest: Languages', p_lang: 'en' });
+  expect(calls[0].body.p_message).toMatch(/Turkish[\s\S]*Arabic/);
 });
 
 test('Management enrol button opens the enrolment form with the course chosen', async ({ page }) => {

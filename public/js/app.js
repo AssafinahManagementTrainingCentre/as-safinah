@@ -117,8 +117,9 @@ async function submitWithStatus(form, status, fn, params) {
   status.textContent = t(lang, result === 'saved' ? 'formSaved' : result === 'limited' ? 'formSaveLimited' : 'formSaveFailed');
   button.disabled = false;
 }
-// Register-interest sign-ups (every programme not yet open for enrolment) go as an email draft to the enquiries inbox.
-// Subject and labels stay in English so the inbox can be sorted; the visitor's language is recorded too.
+// Register-interest sign-ups (every programme not yet open for enrolment) are saved as an enquiry with the
+// topic "Course interest: <programme>", and the email draft to the enquiries inbox is still shown.
+// Labels stay in English so the inbox and the reports can be sorted; the visitor's language is recorded too.
 function interestDraft(form) {
   const data = new FormData(form);
   const course = getCourse(form.dataset.course);
@@ -141,6 +142,10 @@ function interestDraft(form) {
   draft.querySelector('#interest-open-email').href = `mailto:${enquiryEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   draft.hidden = false;
   draftText.focus();
+  submitWithStatus(form, draft.querySelector('#interest-status'), 'submit_enquiry', {
+    p_full_name: data.get('name'), p_email: data.get('email'), p_phone: (data.get('phone') || '').trim() || null,
+    p_topic: `Course interest: ${course.title.en}`, p_message: body, p_lang: lang,
+  });
 }
 app.addEventListener('submit', event => {
   const interest = event.target.closest('#interest-form');

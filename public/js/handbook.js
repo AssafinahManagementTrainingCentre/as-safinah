@@ -61,7 +61,7 @@ export async function signOut() {
   if (token) await call('/auth/v1/logout', { token }).catch(() => {});
 }
 
-async function rpc(name, args = {}) {
+export async function rpc(name, args = {}) {
   const token = await freshToken();
   if (!token) return { error: 'signed_out' };
   try { return await call(`/rest/v1/rpc/${name}`, { body: args, token }); }

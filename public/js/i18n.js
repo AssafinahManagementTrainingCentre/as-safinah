@@ -530,6 +530,42 @@ const copy = {
     'Öğrenci hesapları kurs kayıtlarıyla birlikte açılacaktır. Kayıt, giriş ve şifre kurtarma henüz etkin değil. Bu arada eğitim parkurlarımızı keşfedebilirsiniz.',
     'Аккаунты студентов откроются вместе с набором на курсы. Регистрация, вход и восстановление пароля пока недоступны. А пока вы можете ознакомиться с нашими учебными направлениями.',
   ],
+  applyTitle: [
+    'Courses on offer',
+    'الدورات المتاحة',
+    'Sunulan kurslar',
+    'Наши курсы',
+  ],
+  applyIntro: [
+    'Choose a programme to see what it offers and register. Management Development is open for enrolment now. The other programmes are in development, and you can register your interest so we contact you when a group is forming.',
+    'اختر برنامجًا لتتعرّف على ما يقدّمه وتسجّل فيه. برنامج تطوير الإدارة مفتوح للتسجيل الآن. البرامج الأخرى قيد التطوير، ويمكنك تسجيل اهتمامك لنتواصل معك عند تشكّل مجموعة.',
+    'Ne sunduğunu görmek ve kaydolmak için bir program seçin. Yönetim Gelişimi programı şu anda kayda açık. Diğer programlar geliştirme aşamasında; bir grup oluştuğunda sizinle iletişime geçmemiz için ilginizi bildirebilirsiniz.',
+    'Выберите программу, чтобы узнать, что она предлагает, и записаться. Сейчас открыта запись на программу «Развитие менеджмента». Остальные программы в разработке: оставьте заявку об интересе, и мы свяжемся с вами, когда начнёт формироваться группа.',
+  ],
+  applyOpenBadge: [
+    'Open for enrolment',
+    'التسجيل مفتوح',
+    'Kayda açık',
+    'Запись открыта',
+  ],
+  applyRegister: [
+    'Register',
+    'سجّل الآن',
+    'Kaydol',
+    'Записаться',
+  ],
+  applyDetails: [
+    'Full programme details',
+    'تفاصيل البرنامج كاملة',
+    'Programın tüm ayrıntıları',
+    'Подробнее о программе',
+  ],
+  applyChange: [
+    'Choose another programme',
+    'اختر برنامجًا آخر',
+    'Başka bir program seçin',
+    'Выбрать другую программу',
+  ],
   enrolTitle: [
     'Student enrolment',
     'تسجيل الطلاب',
@@ -537,10 +573,10 @@ const copy = {
     'Запись студентов',
   ],
   enrolIntro: [
-    'Enrol in the Management course. Fill in the form below and we will contact you to confirm your place, the fee and how to pay. Course materials open once your place is confirmed.',
-    'سجّل في دورة الإدارة. املأ النموذج أدناه وسنتواصل معك لتأكيد مقعدك والرسوم وطريقة الدفع. تُفتح المواد التعليمية بعد تأكيد مقعدك.',
-    'Yönetim kursuna kaydolun. Aşağıdaki formu doldurun; yerinizi, ücreti ve ödeme şeklini onaylamak için sizinle iletişime geçeceğiz. Ders materyalleri yeriniz onaylandıktan sonra açılır.',
-    'Запишитесь на курс «Менеджмент». Заполните форму ниже, и мы свяжемся с вами, чтобы подтвердить место, стоимость и способ оплаты. Учебные материалы откроются после подтверждения места.',
+    'This programme is open for enrolment. Fill in the form below and we will contact you to confirm your place, the fee and how to pay. Course materials open once your place is confirmed.',
+    'هذا البرنامج مفتوح للتسجيل. املأ النموذج أدناه وسنتواصل معك لتأكيد مقعدك والرسوم وطريقة الدفع. تُفتح المواد التعليمية بعد تأكيد مقعدك.',
+    'Bu program kayda açık. Aşağıdaki formu doldurun; yerinizi, ücreti ve ödeme şeklini onaylamak için sizinle iletişime geçeceğiz. Ders materyalleri yeriniz onaylandıktan sonra açılır.',
+    'Запись на эту программу открыта. Заполните форму ниже, и мы свяжемся с вами, чтобы подтвердить место, стоимость и способ оплаты. Учебные материалы откроются после подтверждения места.',
   ],
   enrolLocation: [
     'City and country (optional)',

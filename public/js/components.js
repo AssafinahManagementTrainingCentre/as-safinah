@@ -50,7 +50,7 @@ export function wheel(course, lang, { active = 0, links = false, large = false }
 export function courseCard(course, lang, compact = false) {
   const cardTypeLabel = 'programme';
   const eyebrow = course.flagship ? `${t(lang, 'flagship')} · ${t(lang, cardTypeLabel)} ${course.number}` : `${t(lang, cardTypeLabel)} · ${course.number}`;
-  const meta = compact ? t(lang, course.status === 'open' ? 'openModules' : 'launchingSoon') : course.flagship ? (course.modules ? `6 ${t(lang, 'decks')} · ${course.sections} ${t(lang, 'stations')} · ${course.sessions} ${t(lang, 'briefings')}` : `6 ${t(lang, 'decks')} · ${t(lang, 'chartingRoute')}`) : '';
+  const meta = compact ? t(lang, course.status === 'open' ? 'openModules' : 'launchingSoon') : course.flagship ? (course.modules ? `6 ${t(lang, 'decks')} · ${course.sections ? `${course.sections} ${t(lang, 'stations')} · ` : ''}${course.sessions} ${t(lang, 'briefings')}` : `6 ${t(lang, 'decks')} · ${t(lang, 'chartingRoute')}`) : '';
   const action = compact ? '' : course.modules ? `<a class="button course-action" href="#/course/${course.id}">${t(lang, 'boardCourse')} <span aria-hidden="true">→</span></a>` : `<a class="outline-button course-action opening-soon" href="#/course/${course.id}">${shipMark()}${t(lang, 'openingSoon')}</a>`;
   return `<article class="course-card ${compact ? 'compact' : 'flagship-card'}"><div class="card-eyebrow">${icon(course.flagship ? 'flag' : course.icon)}<span>${eyebrow}</span></div>${wheel(course, lang)}<h3><a href="#/course/${course.id}">${escapeHTML(course.title[lang])}</a></h3>${!compact && course.description ? `<p class="card-description">${escapeHTML(course.description[lang])}</p>` : ''}<p class="card-meta">${meta}</p>${action}</article>`;
 }

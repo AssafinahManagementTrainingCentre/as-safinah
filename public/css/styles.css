@@ -3188,3 +3188,105 @@ html[lang='ru'] .desktop-nav a {
   border-color: #e07a5f;
   color: #e07a5f;
 }
+
+/* Course pages: brochure facts, porthole graphic and the enrol / register-interest panel. */
+.course-hero .status-pill.boarding-pill {
+  margin-bottom: 14px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.course-facts {
+  display: grid;
+  gap: 14px;
+  margin: 0 0 6px;
+}
+.course-facts dt {
+  font-family: var(--label);
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.course-facts dd {
+  margin: 4px 0 0;
+  color: var(--text);
+}
+.course-hero .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.course-porthole {
+  margin: 0;
+}
+.course-porthole img,
+.course-extra-graphic img {
+  display: block;
+  width: 100%;
+  max-width: 520px;
+  height: auto;
+  margin: 0 auto;
+  border-radius: 50%;
+  box-shadow: 0 18px 50px #0006;
+}
+.course-porthole figcaption {
+  text-align: center;
+  max-width: 350px;
+  margin: 20px auto 0;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+.course-note {
+  margin-top: 16px;
+  color: var(--gold);
+  font-style: italic;
+}
+.outline .outline-note {
+  margin-top: 14px;
+  color: var(--ink);
+}
+.outline .outline-note a {
+  color: #785914;
+  text-decoration: underline;
+}
+.course-extra-graphic {
+  margin: 60px auto 0;
+  max-width: 640px;
+}
+.course-extra-graphic img {
+  max-width: 640px;
+}
+.course-cta {
+  margin-top: 60px;
+}
+.course-cta > .lead {
+  margin: 0 0 22px;
+  color: var(--muted);
+}
+.course-enrol {
+  padding: 35px 42px;
+}
+.course-enrol h2 {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 14px;
+  color: #1b2a4a;
+}
+.course-enrol p {
+  margin-bottom: 22px;
+}
+@media (max-width: 700px) {
+  .course-enrol {
+    padding: 24px 20px;
+  }
+  .course-porthole img {
+    max-width: 92vw;
+  }
+}
+.course-hero .outline-button {
+  background: transparent;
+}
+.course-faq {
+  margin-top: 60px;
+}

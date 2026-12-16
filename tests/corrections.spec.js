@@ -85,7 +85,7 @@ test('Support page sends donations to One Nation and keeps fees separate', async
   await expect(donate).toHaveAttribute('href', /^https:\/\/donate\.onenationuk\.org\/donate\?formId=1300/);
   await expect(donate).toHaveAttribute('target', '_blank');
   await expect(page.locator('#fees')).toContainText('Course fees and other payments');
-  await expect(page.locator('#fees-link-soon')).toBeVisible();
+  await expect(page.locator('#fees-cash')).toContainText('cash at the centre');
   for (const lang of ['ar', 'tr', 'ru']) {
     await page.evaluate(value => localStorage.setItem('safinah-language', value), lang);
     await page.reload();

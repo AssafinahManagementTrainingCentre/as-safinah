@@ -132,14 +132,15 @@ test('student enrolment form lists courses and requires email consent', async ({
   await page.getByLabel('Myself (self-funded)').check();
   await expect(page.locator('#enrol-org-name')).toBeHidden();
   await expect(page.locator('#enrol-payment-method')).toBeVisible();
-  await page.locator('#enrol-payment-method').selectOption('bank-transfer');
+  await expect(page.locator('#enrol-payment-method option')).toHaveCount(1);
+  await expect(page.locator('#enrol-payment-method')).toHaveValue('cash');
   const prepare = page.getByRole('button', { name: 'Send enrolment request' });
   await prepare.click();
   await expect(page.locator('#enrol-draft')).toBeHidden();
   await page.locator('[name="consent"]').check();
   await prepare.click();
   await expect(page).toHaveURL(/#\/apply\/management$/);
-  await expect(page.getByRole('textbox', { name: 'Email draft' })).toHaveValue(/Test Student[\s\S]*student@example\.com[\s\S]*Management[\s\S]*Training inquiry[\s\S]*Myself \(self-funded\)[\s\S]*Payment method: Bank transfer/);
+  await expect(page.getByRole('textbox', { name: 'Email draft' })).toHaveValue(/Test Student[\s\S]*student@example\.com[\s\S]*Management[\s\S]*Training inquiry[\s\S]*Myself \(self-funded\)[\s\S]*Payment method: Cash at the centre/);
   await expect(page.getByRole('link', { name: 'Open in your email app' })).toHaveAttribute('href', /^mailto:b\.sadik\.projects1448@gmail\.com\?subject=.*&body=/);
   await page.locator('#enrol-message').fill('Updated inquiry');
   await expect(page.locator('#enrol-draft')).toBeHidden();

@@ -59,7 +59,7 @@ export const faq = {
     {
       "id": 12,
       "question": "How do I pay?",
-      "answer": "By bank transfer or in cash. Once the administrator confirms payment, a personal one-time code unlocks your course."
+      "answer": "In cash at the centre in Aqrabat. Once the administrator confirms payment, a personal one-time code unlocks your course."
     },
     {
       "id": 13,
@@ -151,7 +151,7 @@ export const faq = {
     {
       "id": 12,
       "question": "كيف أدفع؟",
-      "answer": "بالتحويل المصرفي أو نقداً. بعد أن تؤكد الإدارة الدفع، يفعّل رمز شخصي يُستخدم مرة واحدة الوصول إلى برنامجك."
+      "answer": "نقدًا في المركز في عقربات. بعد أن تؤكد الإدارة الدفع، يفعّل رمز شخصي يُستخدم مرة واحدة الوصول إلى برنامجك."
     },
     {
       "id": 13,
@@ -243,7 +243,7 @@ export const faq = {
     {
       "id": 12,
       "question": "Nasıl ödeme yaparım?",
-      "answer": "Banka havalesi veya nakit ile. Yönetici ödemeyi onayladıktan sonra kişisel, tek kullanımlık bir kod programınızı açar."
+      "answer": "Aqrabat’taki merkezde nakit olarak. Yönetici ödemeyi onayladıktan sonra kişisel, tek kullanımlık bir kod programınızı açar."
     },
     {
       "id": 13,
@@ -335,7 +335,7 @@ export const faq = {
     {
       "id": 12,
       "question": "Как оплатить?",
-      "answer": "Банковским переводом или наличными. После подтверждения оплаты администратором персональный одноразовый код откроет доступ к курсу."
+      "answer": "Наличными в центре в Акрабате. После подтверждения оплаты администратором персональный одноразовый код откроет доступ к курсу."
     },
     {
       "id": 13,

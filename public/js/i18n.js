@@ -275,10 +275,10 @@ const copy = {
     'План открыт для всех. Полные уроки, самопроверки и упражнения требуют аккаунта и доступа к этому курсу.',
   ],
   paymentText: [
-    'Payment is by bank transfer or cash. After the administrator confirms it, a personal one-time code will activate access to the selected course.',
-    'يتم الدفع بالتحويل أو نقداً. بعد تأكيد الإدارة، يفعّل رمز شخصي يُستخدم مرة واحدة الوصول إلى البرنامج المختار.',
-    'Ödeme havale veya nakit ile yapılır. Yönetici onayından sonra kişiye özel tek kullanımlık kod, seçilen programa erişimi etkinleştirir.',
-    'Оплата — переводом или наличными. После подтверждения администратором персональный одноразовый код активирует доступ к выбранному курсу.',
+    'Payment is in cash at the centre. After the administrator confirms it, a personal one-time code will activate access to the selected course.',
+    'يتم الدفع نقدًا في المركز. بعد تأكيد الإدارة، يفعّل رمز شخصي يُستخدم مرة واحدة الوصول إلى البرنامج المختار.',
+    'Ödeme merkezde nakit olarak yapılır. Yönetici onayından sonra kişiye özel tek kullanımlık kod, seçilen programa erişimi etkinleştirir.',
+    'Оплата — наличными в центре. После подтверждения администратором персональный одноразовый код активирует доступ к выбранному курсу.',
   ],
   accessLater: [
     'Enrolment will open later. Account sign-in and course activation are not available yet.',
@@ -448,7 +448,7 @@ const copy = {
   supportFeesTitle: ['Course fees and other payments', 'رسوم الدورات والمدفوعات الأخرى', 'Kurs ücretleri ve diğer ödemeler', 'Оплата курсов и другие платежи'],
   supportFeesText: ['Course fees and other payments to the centre are separate from donations.', 'رسوم الدورات والمدفوعات الأخرى للمركز منفصلة عن التبرعات.', 'Kurs ücretleri ve merkeze yapılan diğer ödemeler bağışlardan ayrıdır.', 'Оплата курсов и другие платежи центру не связаны с пожертвованиями.'],
   supportFeesButton: ['Pay fees and other payments', 'ادفع الرسوم والمدفوعات الأخرى', 'Ücret ve diğer ödemeleri yapın', 'Оплатить курс и другие платежи'],
-  supportFeesSoon: ['The payment link is coming soon. Until then, we confirm the fee and how to pay when we confirm your place.', 'رابط الدفع سيتوفر قريبًا. حتى ذلك الحين، نؤكد لك الرسوم وطريقة الدفع عند تأكيد مقعدك.', 'Ödeme bağlantısı yakında eklenecek. O zamana kadar, yerinizi onayladığımızda ücreti ve ödeme şeklini size bildiririz.', 'Ссылка для оплаты скоро появится. До тех пор мы сообщаем стоимость и способ оплаты, когда подтверждаем ваше место.'],
+  supportFeesCash: ['Fees and other payments are paid in cash at the centre in Aqrabat. We confirm the fee when we confirm your place.', 'تُدفع الرسوم والمدفوعات الأخرى نقدًا في المركز في عقربات. نؤكد لك الرسوم عند تأكيد مقعدك.', 'Ücretler ve diğer ödemeler Aqrabat’taki merkezde nakit olarak ödenir. Yerinizi onayladığımızda ücreti size bildiririz.', 'Оплата курса и другие платежи принимаются наличными в центре в Акрабате. Стоимость мы сообщаем, когда подтверждаем ваше место.'],
   copyrightName: ['As Safinah Centre for Humanitarian Excellence', 'مركز السفينة للتميّز الإنساني', 'As Safinah İnsani Mükemmellik Merkezi', 'Центр гуманитарного совершенства As Safinah'],
   footerLine: [
     'Aqrabat, Syria · as-safinah.org · Empowering Communities | Rebuilding Generations',
@@ -719,10 +719,10 @@ const copy = {
     'Оплата обучения',
   ],
   enrolPaymentIntro: [
-    'This is a paid course. The fee is paid either by your organisation or by you. Sponsorship can cover part or all of the fee through a separate application. Do not enter card or bank details here: the centre will confirm the fee and how to pay.',
-    'هذه دورة مدفوعة. تدفع الرسوم جهةُ عملك أو تدفعها بنفسك. يمكن أن تغطي الكفالة جزءاً من الرسوم أو كلها عبر طلب منفصل. لا تُدخل بيانات البطاقة أو الحساب البنكي هنا، فسيؤكد المركز الرسوم وطريقة الدفع.',
-    'Bu ücretli bir kurstur. Ücreti kurumunuz ya da siz ödersiniz. Sponsorluk, ayrı bir başvuruyla ücretin bir kısmını veya tamamını karşılayabilir. Buraya kart veya banka bilgisi girmeyin: merkez ücreti ve ödeme şeklini size bildirecektir.',
-    'Это платный курс. Его оплачивает ваша организация или вы сами. Спонсорство может покрыть часть или всю стоимость по отдельной заявке. Не вводите здесь данные карты или банковского счёта: центр сам сообщит стоимость и способ оплаты.',
+    'This is a paid course. The fee is paid either by your organisation or by you. Sponsorship can cover part or all of the fee through a separate application. Fees are paid in cash at the centre. Do not enter card or bank details here: the centre will confirm the fee.',
+    'هذه دورة مدفوعة. تدفع الرسوم جهةُ عملك أو تدفعها بنفسك. يمكن أن تغطي الكفالة جزءاً من الرسوم أو كلها عبر طلب منفصل. تُدفع الرسوم نقدًا في المركز. لا تُدخل بيانات البطاقة أو الحساب البنكي هنا، فسيؤكد المركز الرسوم.',
+    'Bu ücretli bir kurstur. Ücreti kurumunuz ya da siz ödersiniz. Sponsorluk, ayrı bir başvuruyla ücretin bir kısmını veya tamamını karşılayabilir. Ücretler merkezde nakit olarak ödenir. Buraya kart veya banka bilgisi girmeyin: merkez ücreti size bildirecektir.',
+    'Это платный курс. Его оплачивает ваша организация или вы сами. Спонсорство может покрыть часть или всю стоимость по отдельной заявке. Оплата принимается наличными в центре. Не вводите здесь данные карты или банковского счёта: центр сам сообщит стоимость.',
   ],
   enrolFunding: [
     'Who pays the course fee?',
@@ -989,10 +989,10 @@ const copy = {
     'Как оплатить?',
   ],
   enqA12: [
-    'By bank transfer or in cash. Once the administrator confirms payment, a personal one-time code unlocks your course.',
-    'بالتحويل المصرفي أو نقداً. بعد أن تؤكد الإدارة الدفع، يفعّل رمز شخصي يُستخدم مرة واحدة الوصول إلى برنامجك.',
-    'Banka havalesi veya nakit ile. Yönetici ödemeyi onayladıktan sonra kişisel, tek kullanımlık bir kod programınızı açar.',
-    'Банковским переводом или наличными. После подтверждения оплаты администратором персональный одноразовый код откроет доступ к курсу.',
+    'In cash at the centre in Aqrabat. Once the administrator confirms payment, a personal one-time code unlocks your course.',
+    'نقدًا في المركز في عقربات. بعد أن تؤكد الإدارة الدفع، يفعّل رمز شخصي يُستخدم مرة واحدة الوصول إلى برنامجك.',
+    'Aqrabat’taki merkezde nakit olarak. Yönetici ödemeyi onayladıktan sonra kişisel, tek kullanımlık bir kod programınızı açar.',
+    'Наличными в центре в Акрабате. После подтверждения оплаты администратором персональный одноразовый код откроет доступ к курсу.',
   ],
   enqQ13: [
     'What happens in a session?',

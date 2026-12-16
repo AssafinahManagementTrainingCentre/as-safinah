@@ -74,7 +74,7 @@ export function contactPage(lang) {
 // Support page: donations go to One Nation; course fees and other payments have their own link.
 function supportRoutes(lang) {
   const external = url => `href="${esc(url)}" target="_blank" rel="noopener noreferrer"`;
-  const fees = config.feesPaymentUrl ? `<a class="outline-button" ${external(config.feesPaymentUrl)}>${t(lang, 'supportFeesButton')}</a>` : `<p class="notice" id="fees-link-soon">${t(lang, 'supportFeesSoon')}</p>`;
+  const fees = config.feesPaymentUrl ? `<a class="outline-button" ${external(config.feesPaymentUrl)}>${t(lang, 'supportFeesButton')}</a>` : `<p class="notice" id="fees-cash">${t(lang, 'supportFeesCash')}</p>`;
   return `<div class="decks-grid support-routes"><article class="deck" id="donate">${icon('heart')}<h2>${t(lang, 'supportDonateTitle')}</h2><p>${t(lang, 'supportDonateText')}</p><a class="button" ${external(config.donateUrl)}>${t(lang, 'supportDonateButton')}</a></article><article class="deck" id="fees">${icon('log')}<h2>${t(lang, 'supportFeesTitle')}</h2><p>${t(lang, 'supportFeesText')}</p>${fees}</article></div>`;
 }
 const involvementCards = { volunteer: 2, partner: 1, support: 3 };
@@ -89,10 +89,13 @@ export function involvementPage(lang, topic) {
       <a class="button" href="#/contact">${t(lang, 'contact')}</a>
     </section>`;
 }
-const choice = (lang, key) => `<option value="" selected disabled>${t(lang, 'enrolChooseOption')}</option>${Object.entries(paymentChoices[key]).map(([value, label]) => `<option value="${value}">${t(lang, label)}</option>`).join('')}`;
+// With a single choice (payment is cash at the centre only, for now) it is selected for the visitor.
+const choice = (lang, key) => { const entries = Object.entries(paymentChoices[key]); const only = entries.length === 1; return `${only ? '' : `<option value="" selected disabled>${t(lang, 'enrolChooseOption')}</option>`}${entries.map(([value, label]) => `<option value="${value}"${only ? ' selected' : ''}>${t(lang, label)}</option>`).join('')}`; };
 export const paymentChoices = {
   funding: { organisation: 'enrolFundingOrganisation', self: 'enrolFundingSelf' },
-  paymentMethod: { 'bank-transfer': 'enrolMethodBank', cash: 'enrolMethodCash', 'card-at-centre': 'enrolMethodCard', other: 'enrolMethodOther' },
+  // Cash at the centre only for now (Bilal, 16 Dec 2026). Bank transfer, card and other stay valid in the database
+  // (earlier registrations use them); add them back here when they are offered again.
+  paymentMethod: { cash: 'enrolMethodCash' },
 };
 // What happens after an enrolment request, shown above the form.
 function enrolmentSteps(lang) {

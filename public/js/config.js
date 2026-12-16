@@ -6,7 +6,8 @@ const defaults = {
   supabaseKey: 'sb_publishable_5kpTcVxiA-bpnmlh_onwZg_1XMy36o_',
   // Donations go straight to One Nation (the same donation form as as-safinah.org).
   donateUrl: 'https://donate.onenationuk.org/donate?formId=1300&start=project&givingType=donation&option=2916&campaign=2917&intention=&location=&theme=',
-  // Course fees and other payments: add the payment link here. While empty, the Support page says it is coming soon.
+  // Course fees and other payments: online payment is on hold. While this is empty, the Support page says
+  // fees are paid in cash at the centre. Add the payment link here when it exists.
   feesPaymentUrl: '',
 };
 

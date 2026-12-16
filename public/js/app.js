@@ -27,8 +27,11 @@ function route() {
   if (parts[0] === 'course' && parts.length === 2) return { page: 'programmes', title: getCourse(parts[1])?.title[lang] || 'notFound', html: coursePage(parts[1], lang), literal: true };
   if (parts[0] === 'course' && parts[2] === 'module' && parts.length === 4) return { page: 'programmes', title: getCourse(parts[1])?.modules?.[Number(parts[3]) - 1]?.[lang] || 'notFound', html: modulePage(parts[1], parts[3], lang), literal: true };
   if (parts[0] === 'course' && parts[2] === 'section' && parts.length === 4) return { page: 'programmes', title: `${t(lang, 'section')} ${Number(parts[3]) || ''}`, html: sectionPage(parts[1], parts[3], lang), literal: true };
-  const pages = { programmes: () => catalogue(lang), voyage: () => emptyPage(lang), about: () => about(lang), contact: () => contactPage(lang), how: () => howPage(lang), key: () => keyPage(lang), account: () => studentAuthEnabled ? studentAccountPage(lang) : emptyPage(lang, true), apply: () => enrolmentPage(lang, onlineApplicationEnabled, studentAuthEnabled, applicationContact), volunteer: () => involvementPage(lang, 'volunteer'), partner: () => involvementPage(lang, 'partner'), support: () => involvementPage(lang, 'support') };
-  return parts.length === 1 && pages[parts[0]] ? { page: parts[0], title: ({ apply: 'enrolTitle', account: 'accountTitle' })[parts[0]] || parts[0], html: pages[parts[0]]() } : { page: '404', title: 'notFound', html: notFound(lang) };
+  if (parts[0] === 'apply' && (parts.length === 1 || (parts.length === 2 && getCourse(parts[1])))) {
+    return { page: 'apply', title: 'enrolTitle', html: enrolmentPage(lang, onlineApplicationEnabled, studentAuthEnabled, applicationContact, parts[1]) };
+  }
+  const pages = { programmes: () => catalogue(lang), voyage: () => emptyPage(lang), about: () => about(lang), contact: () => contactPage(lang), how: () => howPage(lang), key: () => keyPage(lang), account: () => studentAuthEnabled ? studentAccountPage(lang) : emptyPage(lang, true), volunteer: () => involvementPage(lang, 'volunteer'), partner: () => involvementPage(lang, 'partner'), support: () => involvementPage(lang, 'support') };
+  return parts.length === 1 && pages[parts[0]] ? { page: parts[0], title: parts[0] === 'account' ? 'accountTitle' : parts[0], html: pages[parts[0]]() } : { page: '404', title: 'notFound', html: notFound(lang) };
 }
 function render(focusMain = false) {
   unmountApplication?.();

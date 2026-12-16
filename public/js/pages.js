@@ -19,7 +19,8 @@ export function catalogue(lang) {
 function accessPanel(lang) { return `<aside class="access-panel">${icon('lock')}<div><p class="eyebrow">${t(lang, 'access')}</p><h2>${t(lang, 'preview')}</h2><p>${t(lang, 'accessText')}</p><p>${t(lang, 'paymentText')}</p><p class="notice">${t(lang, 'accessLater')}</p></div></aside>`; }
 export function coursePage(id, lang) {
   const c = getCourse(id); if (!c) return notFound(lang);
-  return `${breadcrumb([{ label: t(lang, 'programmes'), href: '#/programmes' }, { label: c.title[lang] }], lang)}<section class="course-hero"><div><p class="eyebrow">${t(lang, c.flagship ? 'flagship' : 'programme')} · ${c.number}</p><h1>${esc(c.title[lang])}</h1><p class="lead italic">${esc(c.description?.[lang] || t(lang, 'noOutline'))}</p>${c.audience ? `<p><strong>${t(lang, 'audience')}</strong><br>${esc(c.audience[lang])}</p>` : ''}${c.modules ? `<div class="badges"><span>6 ${t(lang, 'modules')}</span><span>${c.sections} ${t(lang, 'sections')}</span><span>${c.sessions} ${t(lang, 'sessions')}</span></div><button class="button" data-scroll="outline">${icon('compass')}${t(lang, 'outlineAvailable')}</button>` : `<span class="status-pill">${t(lang, 'preparing')}</span>`}</div><div class="course-wheel">${wheel(c, lang, { large: true, links: true })}<p>${t(lang, c.modules ? 'wheelNote' : 'noOutline')}</p></div></section>
+  const applyLink = `<a class="button" href="#/apply/${esc(c.id)}">${icon('log')}${t(lang, 'apply')}</a>`;
+  return `${breadcrumb([{ label: t(lang, 'programmes'), href: '#/programmes' }, { label: c.title[lang] }], lang)}<section class="course-hero"><div><p class="eyebrow">${t(lang, c.flagship ? 'flagship' : 'programme')} · ${c.number}</p><h1>${esc(c.title[lang])}</h1><p class="lead italic">${esc(c.description?.[lang] || t(lang, 'noOutline'))}</p>${c.audience ? `<p><strong>${t(lang, 'audience')}</strong><br>${esc(c.audience[lang])}</p>` : ''}${c.modules ? `<div class="badges"><span>6 ${t(lang, 'modules')}</span><span>${c.sections} ${t(lang, 'sections')}</span><span>${c.sessions} ${t(lang, 'sessions')}</span></div>` : ''}<div class="actions">${applyLink}${c.modules ? `<button class="outline-button" data-scroll="outline">${icon('compass')}${t(lang, 'outlineAvailable')}</button>` : ''}</div></div><div class="course-wheel">${wheel(c, lang, { large: true, links: true })}<p>${t(lang, c.modules ? 'wheelNote' : 'noOutline')}</p></div></section>
   ${c.modules ? `<section>${sectionLabel(t(lang, 'structure'), 'compass')}<div class="module-grid">${c.modules.map((m, i) => `<a class="module-card" href="#/course/${c.id}/module/${i + 1}"><span class="module-number">${i + 1}</span><div><h2>${esc(m[lang])}</h2><p>${t(lang, 'sectionLabel')} ${c.ranges[i]} · ${t(lang, 'sessionLabel')} ${c.sessionRanges[i]}</p>${i > 3 ? `<span class="eyebrow">${t(lang, 'shared')}</span>` : ''}</div>${icon('compass')}</a>`).join('')}</div></section><section class="parchment outline" id="outline" tabindex="-1"><h2>${icon('book')}${t(lang, 'outline')}</h2><div class="table-scroll" tabindex="0" role="region" aria-label="${t(lang, 'outline')}"><table><thead><tr><th scope="col">${t(lang, 'module')}</th><th scope="col">${t(lang, 'titleColumn')}</th><th scope="col">${t(lang, 'sectionLabel')}</th><th scope="col">${t(lang, 'sessionLabel')}</th></tr></thead><tbody>${c.modules.map((m, i) => `<tr><th scope="row">${i + 1}</th><td><a href="#/course/${c.id}/module/${i + 1}">${esc(m[lang])}</a>${i > 3 ? `<small>${t(lang, 'shared')}</small>` : ''}</td><td>${c.ranges[i]}</td><td>${c.sessionRanges[i]}</td></tr>`).join('')}</tbody></table></div></section>` : ''}${accessPanel(lang)}${faq(lang)}`;
 }
 export function modulePage(id, number, lang) {
@@ -59,7 +60,7 @@ export function involvementPage(lang, topic) {
       <a class="button" href="#/contact">${t(lang, 'contact')}</a>
     </section>`;
 }
-export function enrolmentPage(lang, online = false, accountAvailable = false, applicationContact = '') {
+export function enrolmentPage(lang, online = false, accountAvailable = false, applicationContact = '', selectedCourse = '') {
   if (!online && !applicationContact) {
     return `${breadcrumb([{ label: t(lang, 'enrolTitle') }], lang)}
       <section class="enrolment-page">
@@ -67,11 +68,11 @@ export function enrolmentPage(lang, online = false, accountAvailable = false, ap
         <a class="outline-button" href="#/contact">${t(lang, 'contact')}</a>
       </section>`;
   }
-  const options = courses.map(course => `<option value="${esc(course.id)}">${esc(course.title[lang])}</option>`).join('');
+  const options = courses.map(course => `<option value="${esc(course.id)}"${course.id === selectedCourse ? ' selected' : ''}>${esc(course.title[lang])}</option>`).join('');
   const fields = `
     <label for="enrol-name">${t(lang, 'enrolName')}<input id="enrol-name" name="name" type="text" autocomplete="name" maxlength="120" required></label>
     <label for="enrol-email">${t(lang, 'enrolEmail')}<input id="enrol-email" name="email" type="email" autocomplete="email" maxlength="254" required></label>
-    <label for="enrol-course">${t(lang, 'enrolCourse')}<select id="enrol-course" name="course" required><option value="" selected disabled>${t(lang, 'enrolSelectCourse')}</option>${options}</select></label>
+    <label for="enrol-course">${t(lang, 'enrolCourse')}<select id="enrol-course" name="course" required><option value=""${selectedCourse ? '' : ' selected'} disabled>${t(lang, 'enrolSelectCourse')}</option>${options}</select></label>
     <label for="enrol-message">${t(lang, 'enrolMessage')}<textarea id="enrol-message" name="message" rows="4" maxlength="1000"></textarea></label>
     <p class="enrolment-privacy">${t(lang, online ? 'enrolOnlinePrivacy' : 'enrolPrivacy')}</p>
     <label class="enrolment-consent"><input name="consent" type="checkbox" required><span>${t(lang, 'enrolConsent')}</span></label>`;

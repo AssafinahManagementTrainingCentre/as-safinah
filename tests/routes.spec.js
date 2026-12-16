@@ -132,6 +132,33 @@ test('contact page renders its main reference sections', async ({ page }) => {
   await expect(page.locator('.contact-details')).toBeVisible();
 });
 
+test('all seven course pages use the same online enrolment form', async ({ page }) => {
+  const submissions = [];
+  await page.route(`${enrolmentProject}/functions/v1/submit-application`, async route => {
+    submissions.push(route.request().postDataJSON().programmeId);
+    await route.fulfill({
+      status: 201,
+      headers: { 'Access-Control-Allow-Origin': testOrigin },
+      json: { id: '66ff9547-ae75-4147-ba3e-4eda14ec68dd', reference: 'AS-0001' },
+    });
+  });
+  const courseIds = ['management', 'leadership', 'engineering', 'it-digital', 'education', 'languages', 'research'];
+  for (const courseId of courseIds) {
+    await page.goto(`/#/course/${courseId}`);
+    await page.locator(`.course-hero a[href="#/apply/${courseId}"]`).click();
+    await expect(page.locator('#enrol-course')).toHaveValue(courseId);
+    await page.locator('#enrol-name').fill('Test Student');
+    await page.locator('#enrol-email').fill('student@example.test');
+    await page.locator('[name="consent"]').check();
+    await page.getByRole('button', { name: 'Submit application' }).click();
+    await expect(page.locator('#enrol-status')).toContainText('AS-0001');
+  }
+  expect(submissions).toEqual(courseIds);
+
+  await page.goto('/#/apply/unknown-course');
+  await expect(page.locator('#enrolment-form')).toHaveCount(0);
+});
+
 test('student enrolment form preserves values on failure and confirms only a saved application', async ({ page }) => {
   const submissions = [];
   const id = '66ff9547-ae75-4147-ba3e-4eda14ec68dd';

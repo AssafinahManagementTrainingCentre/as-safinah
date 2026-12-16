@@ -8,12 +8,14 @@ import { mountAdmin } from './admin.js';
 import { mountReplies } from './admin-replies.js';
 import { mountOnlineApplication, onlineApplicationEnabled } from './application-form.js';
 import { config } from './config.js';
+import { mountStudentAccount, studentAccountPage, studentAuthEnabled } from './student-account.js';
 
 const savedLanguage = readPreference('safinah-language', 'en');
 let lang = languages.includes(savedLanguage) ? savedLanguage : 'en';
 let theme = readPreference('safinah-theme', 'dark') === 'light' ? 'light' : 'dark';
 let filter = 'all';
 let unmountApplication;
+let unmountStudentAccount;
 const languageNames = { en: 'English', ar: 'العربية', tr: 'Türkçe', ru: 'Русский' };
 const app = document.querySelector('#app');
 const waveAudio = new Audio(new URL('../assets/wave-deep.wav', import.meta.url));
@@ -30,12 +32,14 @@ function route() {
   if (parts[0] === 'course' && parts[2] === 'section' && parts.length === 4) return { page: 'programmes', title: `${t(lang, 'section')} ${Number(parts[3]) || ''}`, html: sectionPage(parts[1], parts[3], lang), literal: true };
   if (parts[0] === 'apply' && parts.length === 2) return { page: 'apply', title: getCourse(parts[1])?.title[lang] || 'applyTitle', literal: Boolean(getCourse(parts[1])), html: enrolmentPage(lang, parts[1], onlineApplicationEnabled) };
   if (parts[0] === 'sponsorship' && parts.length <= 2) return { page: 'sponsorship', title: 'sponTitle', html: sponsorshipPage(lang, parts[1]) };
-  const pages = { programmes: () => catalogue(lang), voyage: () => emptyPage(lang), about: () => about(lang), contact: () => contactPage(lang), how: () => howPage(lang), key: () => keyPage(lang), account: () => accountPage(lang), admin: () => adminPage(lang), apply: () => enrolmentPage(lang), enquiries: () => enquiriesPage(lang), volunteer: () => involvementPage(lang, 'volunteer'), partner: () => involvementPage(lang, 'partner'), support: () => involvementPage(lang, 'support') };
+  const pages = { programmes: () => catalogue(lang), voyage: () => emptyPage(lang), about: () => about(lang), contact: () => contactPage(lang), how: () => howPage(lang), key: () => keyPage(lang), account: () => studentAuthEnabled ? studentAccountPage(lang) : accountPage(lang), admin: () => adminPage(lang), apply: () => enrolmentPage(lang), enquiries: () => enquiriesPage(lang), volunteer: () => involvementPage(lang, 'volunteer'), partner: () => involvementPage(lang, 'partner'), support: () => involvementPage(lang, 'support') };
   return parts.length === 1 && pages[parts[0]] ? { page: parts[0], title: ({ apply: 'applyTitle', account: 'accountTitle', admin: 'adminTitle', enquiries: 'enqTitle' })[parts[0]] || parts[0], html: pages[parts[0]]() } : { page: '404', title: 'notFound', html: notFound(lang) };
 }
 function render(focusMain = false) {
   unmountApplication?.();
   unmountApplication = undefined;
+  unmountStudentAccount?.();
+  unmountStudentAccount = undefined;
   const current = route();
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
@@ -47,8 +51,11 @@ function render(focusMain = false) {
   if (current.page === 'home') {
     const visualStrip = document.createElement('section');
     visualStrip.className = 'visual-strip';
-    visualStrip.setAttribute('aria-label', 'Learning spaces');
-    visualStrip.innerHTML = '<div class="visual-card visual-card-one"></div><div class="visual-card visual-card-two"></div><div class="visual-card visual-card-three"></div>';
+    visualStrip.setAttribute('aria-label', t(lang, 'visualStripLabel'));
+    visualStrip.innerHTML = `
+      <div class="visual-card visual-card-one"><img src="assets/one.jpg" alt="${t(lang, 'visualBuildingAlt')}" width="1280" height="720" loading="lazy"></div>
+      <div class="visual-card visual-card-two"><img src="assets/three.jpg" alt="${t(lang, 'visualFacadeAlt')}" width="2560" height="1440" loading="lazy"></div>
+      <div class="visual-card visual-card-three"><img src="assets/two.jpg" alt="${t(lang, 'visualTerraceAlt')}" width="960" height="1280" loading="lazy"></div>`;
     const beforeSection = app.querySelector('.before');
     if (beforeSection) beforeSection.before(visualStrip);
   }
@@ -63,6 +70,9 @@ function render(focusMain = false) {
   }
   const enrolmentForm = app.querySelector('#enrolment-form');
   if (enrolmentForm && onlineApplicationEnabled) unmountApplication = mountOnlineApplication(enrolmentForm, lang);
+  if (current.page === 'account' && studentAuthEnabled) {
+    unmountStudentAccount = mountStudentAccount(app.querySelector('#student-account'), lang);
+  }
   mountStudent(lang);
   mountAdmin(lang);
   mountReplies(lang);

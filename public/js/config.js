@@ -1,11 +1,13 @@
-// Public client settings only. The Supabase publishable (anon) key is designed to be public;
-// never put a service role key, password or other secret in this file.
-// Leave url empty to keep sign-in and the handbook reader switched off.
+// Public client settings only. The Supabase publishable key is designed to be public.
+// The same environment-specific project serves applications, sign-in and the reader.
+import { readSiteConfig } from './site-config.js';
+
+const site = readSiteConfig();
 const defaults = {
-  applicationSupabaseUrl: document.querySelector('meta[name=safinah-application-supabase-url]')?.content.trim() || '',
-  applicationTurnstileSiteKey: document.querySelector('meta[name=safinah-turnstile-site-key]')?.content.trim() || '',
-  supabaseUrl: 'https://hzgezvavyjxkoxdoellr.supabase.co',
-  supabaseKey: 'sb_publishable_5kpTcVxiA-bpnmlh_onwZg_1XMy36o_',
+  applicationSupabaseUrl: site.projectUrl,
+  applicationTurnstileSiteKey: site.turnstileSiteKey,
+  supabaseUrl: site.projectUrl,
+  supabaseKey: site.publishableKey,
 };
 
 // Tests may set window.SAFINAH_CONFIG before the app loads.

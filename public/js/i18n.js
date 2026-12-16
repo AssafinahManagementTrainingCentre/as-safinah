@@ -1,4 +1,4 @@
-import {languages} from './catalog.js';
+import { languages, enrolmentStage } from './catalog.js';
 
 // Interface copy and public catalogue labels. Course translations are a separate future import.
 const copy = {
@@ -19,13 +19,13 @@ const copy = {
   contactTitle: ['Come aboard', 'انضموا إلينا', 'Bize katılın', 'Присоединяйтесь'],
   contactSubtitle: ['We train. We build. We serve.', 'نُدرّب. نبني. نخدم.', 'Eğitiyoruz. İnşa ediyoruz. Hizmet ediyoruz.', 'Мы обучаем. Создаём. Служим.'],
   contactIntro: ['We assess our work by the progress it enables, the quality of its delivery and the responsibility with which it is carried out.', 'نقيّم عملنا بالتقدم الذي يحققه، وجودة تنفيذه، والمسؤولية التي يُنجز بها.', 'Çalışmalarımızı sağladığı ilerleme, sunum kalitesi ve yürütüldüğü sorumlulukla değerlendiririz.', 'Мы оцениваем свою работу по достигнутому прогрессу, качеству исполнения и ответственности, с которой она выполняется.'],
-  contactCards: ['Enrol|Join one of our seven programmes. Use the boarding pass below.|Partner|Universities and organisations: develop programmes and projects with us.|Volunteer & teach|Share your expertise as a trainer, in Aqrabat or online.|Support|Back lasting projects through Zakat, Sadaqah or Sadaqah Jariyah.', 'التسجيل|انضم إلى أحد برامجنا السبعة. استخدم بطاقة الصعود أدناه.|الشراكة|الجامعات والمنظمات: طوّروا البرامج والمشاريع معنا.|تطوّع ودرّس|شارك خبرتك كمدرّب في عقربات أو عبر الإنترنت.|الدعم|ساند المشاريع المستدامة من خلال الزكاة والصدقة والصدقة الجارية.', 'Kayıt|Yedi programımızdan birine katılın. Aşağıdaki biniş kartını kullanın.|Ortaklık|Üniversiteler ve kuruluşlar: programları ve projeleri bizimle geliştirin.|Gönüllü olun ve öğretin|Uzmanlığınızı Aqrabat’ta veya çevrim içi eğitmen olarak paylaşın.|Destek|Zekât, sadaka veya sadaka-i câriye ile kalıcı projeleri destekleyin.', 'Запись|Присоединяйтесь к одной из семи программ. Используйте посадочный талон ниже.|Партнёрство|Университеты и организации: разрабатывайте программы и проекты вместе с нами.|Волонтёрство и преподавание|Делитесь опытом преподавателя в Акрабате или онлайн.|Поддержка|Поддерживайте долгосрочные проекты через закят, садака или садака джария.'],
+  contactCards: ['Enrol|Join one of our seven programmes. Use the boarding pass below.|Partner|Universities and organisations: develop programmes and projects with us.|Volunteer & teach|Share your expertise as a trainer at the centre in Aqrabat.|Support|Back lasting projects through Zakat, Sadaqah or Sadaqah Jariyah.', 'التسجيل|انضم إلى أحد برامجنا السبعة. استخدم بطاقة الصعود أدناه.|الشراكة|الجامعات والمنظمات: طوّروا البرامج والمشاريع معنا.|تطوّع ودرّس|شارك خبرتك كمدرّب في المركز في عقربات.|الدعم|ساند المشاريع المستدامة من خلال الزكاة والصدقة والصدقة الجارية.', 'Kayıt|Yedi programımızdan birine katılın. Aşağıdaki biniş kartını kullanın.|Ortaklık|Üniversiteler ve kuruluşlar: programları ve projeleri bizimle geliştirin.|Gönüllü olun ve öğretin|Uzmanlığınızı Aqrabat’taki merkezde eğitmen olarak paylaşın.|Destek|Zekât, sadaka veya sadaka-i câriye ile kalıcı projeleri destekleyin.', 'Запись|Присоединяйтесь к одной из семи программ. Используйте посадочный талон ниже.|Партнёрство|Университеты и организации: разрабатывайте программы и проекты вместе с нами.|Волонтёрство и преподавание|Делитесь опытом преподавателя в центре в Акрабате.|Поддержка|Поддерживайте долгосрочные проекты через закят, садака или садака джария.'],
   contactPassTitle: ['BOARDING PASS · AS SAFINAH', 'بطاقة صعود · السفينة', 'BİNİŞ KARTI · AS SAFINAH', 'ПОСАДОЧНЫЙ ТАЛОН · AS SAFINAH'],
   contactPassenger: ['PASSENGER|You', 'المسافر|أنت', 'YOLCU|Siz', 'ПАССАЖИР|Вы'],
   contactDeparts: ['DEPARTS|Aqrabat', 'المغادرة|عقربات', 'KALKIŞ|Aqrabat', 'ОТПРАВЛЕНИЕ|Акрабат'],
   contactVoyage: ['VOYAGE|16 sessions', 'الرحلة|١٦ جلسة', 'SEFER|16 oturum', 'ПУТЕШЕСТВИЕ|16 занятий'],
   contactDestination: ['DESTINATION|Safe shores', 'الوجهة|شواطئ آمنة', 'VARIŞ|Güvenli kıyılar', 'ПУНКТ НАЗНАЧЕНИЯ|Безопасные берега'],
-  contactPassText: ['Scan to enrol in the app or message us on WhatsApp. First voyages: Management and Leadership, boarding soon.', 'امسح للتسجيل في التطبيق أو راسلنا عبر واتساب. الرحلتان الأوليان: الإدارة والقيادة، قريباً.', 'Uygulamaya kaydolmak veya WhatsApp’tan bize yazmak için tarayın. İlk seferler: Yönetim ve Liderlik, yakında başlıyor.', 'Отсканируйте код, чтобы записаться в приложение, или напишите нам в WhatsApp. Первые путешествия: управление и лидерство, скоро начнутся.'],
+  contactPassText: ['Scan to enrol in the app or message us on WhatsApp. First voyage: Management Development. Enrolment is open.', 'امسح للتسجيل في التطبيق أو راسلنا عبر واتساب. الرحلة الأولى: تطوير الإدارة. التسجيل مفتوح.', 'Uygulamaya kaydolmak veya WhatsApp’tan bize yazmak için tarayın. İlk sefer: Yönetim Gelişimi. Kayıtlar açık.', 'Отсканируйте код, чтобы записаться в приложение, или напишите нам в WhatsApp. Первое путешествие: «Развитие менеджмента». Запись открыта.'],
   contactQuoteArabic: ['إِذَا مَاتَ الإِنسَانُ انقَطَعَ عَنهُ عَمَلُهُ إِلَّا مِن ثَلَاثَةٍ: إِلَّا مِن صَدَقَةٍ جَارِيَةٍ، أَوْ عِلْمٍ يُنتَفَعُ بِهِ، أَوْ وَلَدٍ صَالِحٍ يَدْعُو لَهُ', 'إِذَا مَاتَ الإِنسَانُ انقَطَعَ عَنهُ عَمَلُهُ إِلَّا مِن ثَلَاثَةٍ: إِلَّا مِن صَدَقَةٍ جَارِيَةٍ، أَوْ عِلْمٍ يُنتَفَعُ بِهِ، أَوْ وَلَدٍ صَالِحٍ يَدْعُو لَهُ', 'İnsan öldüğünde ameli üç şey dışında kesilir: sürekli sadaka, faydalanılan ilim veya dua eden salih evlat.', 'Когда человек умирает, его дела прекращаются, кроме трёх: непрерывной милостыни, полезного знания и праведного ребёнка, который молится за него.'],
   contactQuote: ['“When a person dies, his deeds come to an end except three: an ongoing charity, knowledge from which benefit is taken, or a righteous child who prays for him.”', '«إذا مات الإنسان انقطع عنه عمله إلا من ثلاثة: صدقة جارية، أو علم ينتفع به، أو ولد صالح يدعو له.»', '“İnsan öldüğünde ameli üç şey dışında kesilir: sürekli sadaka, faydalanılan ilim veya dua eden salih evlat.”', '«Когда человек умирает, его дела прекращаются, кроме трёх: непрерывной милостыни, полезного знания и праведного ребёнка, который молится за него».'],
   contactQuoteSource: ['ṢAḤĪḤ MUSLIM 1631', 'صحيح مسلم ١٦٣١', 'SAHİH MÜSLİM 1631', 'САХИХ МУСЛИМ 1631'],
@@ -123,10 +123,10 @@ const copy = {
     'Читайте, размышляйте и связывайте изученное с повседневной практикой.',
   ],
   reviewText: [
-    'Ten honest self-tests, questions for discussion, and one practical exercise that produces real work.',
-    'اختبارات ذاتية وأسئلة للنقاش وتمرين عملي.',
-    'Öz değerlendirme, tartışma soruları ve uygulamalı bir alıştırma.',
-    'Самопроверки, вопросы для обсуждения и практическое задание.',
+    'A self-test at the end of every section, questions for discussion, and one practical exercise that produces real work.',
+    'اختبار ذاتي في نهاية كل قسم، وأسئلة للنقاش، وتمرين عملي يُنتج عملًا حقيقيًا.',
+    'Her bölümün sonunda bir öz değerlendirme testi, tartışma soruları ve gerçek bir iş ortaya çıkaran uygulamalı bir alıştırma.',
+    'Самопроверка в конце каждого раздела, вопросы для обсуждения и практическое задание, результатом которого становится реальная работа.',
   ],
   flagships: [
     'Flagship voyages',
@@ -191,8 +191,8 @@ const copy = {
   sections: ['sections', 'أقسام', 'bölüm', 'разделов'],
   sessions: ['taught sessions', 'جلسات تدريبية', 'ders oturumu', 'занятий'],
   decks: ['modules', 'وحدات', 'modül', 'модулей'],
-  stations: ['stations', 'محطات', 'istasyon', 'станций'],
-  briefings: ['briefings', 'إحاطات', 'brifing', 'брифингов'],
+  stations: ['stations', 'محطة', 'istasyon', 'станций'],
+  briefings: ['briefings', 'إحاطة', 'brifing', 'брифингов'],
   sectionLabel: ['Sections', 'الأقسام', 'Bölümler', 'Разделы'],
   section: ['Section', 'القسم', 'Bölüm', 'Раздел'],
   previous: [
@@ -275,10 +275,10 @@ const copy = {
     'План открыт для всех. Полные уроки, самопроверки и упражнения требуют аккаунта и доступа к этому курсу.',
   ],
   paymentText: [
-    'Payment is by bank transfer or cash. After the administrator confirms it, a personal one-time code will activate access to the selected course.',
-    'يتم الدفع بالتحويل أو نقداً. بعد تأكيد الإدارة، يفعّل رمز شخصي يُستخدم مرة واحدة الوصول إلى البرنامج المختار.',
-    'Ödeme havale veya nakit ile yapılır. Yönetici onayından sonra kişiye özel tek kullanımlık kod, seçilen programa erişimi etkinleştirir.',
-    'Оплата — переводом или наличными. После подтверждения администратором персональный одноразовый код активирует доступ к выбранному курсу.',
+    'Payment is in cash at the centre. After the administrator confirms it, a personal one-time code will activate access to the selected course.',
+    'يتم الدفع نقدًا في المركز. بعد تأكيد الإدارة، يفعّل رمز شخصي يُستخدم مرة واحدة الوصول إلى البرنامج المختار.',
+    'Ödeme merkezde nakit olarak yapılır. Yönetici onayından sonra kişiye özel tek kullanımlık kod, seçilen programa erişimi etkinleştirir.',
+    'Оплата — наличными в центре. После подтверждения администратором персональный одноразовый код активирует доступ к выбранному курсу.',
   ],
   accessLater: [
     'Enrolment will open later. Account sign-in and course activation are not available yet.',
@@ -397,7 +397,7 @@ const copy = {
   howSessionEnds: ['EVERY SESSION ENDS WITH', 'تنتهي كل جلسة بـ', 'HER OTURUM ŞUNUNLA BİTER', 'КАЖДОЕ ЗАНЯТИЕ ЗАКАНЧИВАЕТСЯ'],
   howSessionCards: ['1|Self-assessment|2|Group discussion|3|A practical exercise linked to your work, studies or a real-life situation', '١|تقييم ذاتي|٢|نقاش جماعي|٣|تمرين عملي مرتبط بعملك أو دراستك أو موقف من الحياة الواقعية', '1|Öz değerlendirme|2|Grup tartışması|3|İşiniz, çalışmalarınız veya gerçek hayattaki bir durumla bağlantılı pratik bir alıştırma', '1|Самооценка|2|Групповое обсуждение|3|Практическое упражнение, связанное с вашей работой, учёбой или реальной жизненной ситуацией'],
   howSharedModules: ['THE SHARED MODULES', 'الوحدات المشتركة', 'ORTAK MODÜLLER', 'ОБЩИЕ МОДУЛИ'],
-  howSharedCards: ['MODULE 5|Patterns of Renewal|Learn from successful examples and apply those lessons to your own work and your team.|MODULE 6|Obligation and Purpose|How to develop your own system of motivation.', 'الوحدة ٥|أنماط التجدد|تعلّم من الأمثلة الناجحة وطبّق هذه الدروس على عملك وفريقك.|الوحدة ٦|الالتزام والهدف|كيف تطوّر نظامك الخاص للتحفيز.', 'MODÜL 5|Yenilenme Kalıpları|Başarılı örneklerden öğrenin ve bu dersleri kendi işinize ve ekibinize uygulayın.|MODÜL 6|Yükümlülük ve Amaç|Kendi motivasyon sisteminizi nasıl geliştirirsiniz?', 'МОДУЛЬ 5|Модели обновления|Учитесь на успешных примерах и применяйте эти уроки в своей работе и команде.|МОДУЛЬ 6|Обязательство и цель|Как разработать собственную систему мотивации.'],
+  howSharedCards: ['MODULE 5|Patterns of Renewal|Learn from successful examples and apply those lessons to your own work and your team.|MODULE 6|Obligation and Purpose|How to develop your own system of motivation.', 'الوحدة 5|أنماط التجديد|تعلّم من الأمثلة الناجحة وطبّق هذه الدروس على عملك وفريقك.|الوحدة 6|الالتزام والغاية|كيف تطوّر نظامك الخاص للتحفيز.', 'MODÜL 5|Yenilenme Örüntüleri|Başarılı örneklerden öğrenin ve bu dersleri kendi işinize ve ekibinize uygulayın.|MODÜL 6|Yükümlülük ve Amaç|Kendi motivasyon sisteminizi nasıl geliştirirsiniz?', 'МОДУЛЬ 5|Закономерности обновления|Учитесь на успешных примерах и применяйте эти уроки в своей работе и команде.|МОДУЛЬ 6|Обязательство и цель|Как разработать собственную систему мотивации.'],
   howFormulaTitle: ['THE FORMULA OF ULTIMATE SUCCESS', 'معادلة النجاح النهائي', 'NİHAİ BAŞARININ FORMÜLÜ', 'ФОРМУЛА ОКОНЧАТЕЛЬНОГО УСПЕХА'],
   howFormulaText: ['Four principles that guide how we teach and learn across every programme.', 'أربعة مبادئ توجه طريقة التعليم والتعلم في كل برنامج.', 'Her programda nasıl öğrettiğimizi ve öğrendiğimizi yönlendiren dört ilke.', 'Четыре принципа, которые определяют наше обучение и учёбу в каждой программе.'],
   howFormulaCards: ['1|Excellence through uniqueness|Discover and develop what you do distinctively well.|2|Sacrifice and risk|Real progress takes effort and the courage to step forward.|3|Learning and generational stewardship|Keep learning, and pass on what you learn to those who come after you.|4|Collective success|We succeed together, never at one another’s expense.', '١|التميز من خلال التفرد|اكتشف وطوّر ما تجيده بطريقة مميزة.|٢|التضحية والمخاطرة|التقدم الحقيقي يتطلب الجهد والشجاعة للمضي قدماً.|٣|التعلم والرعاية بين الأجيال|واصل التعلم وانقل ما تعلمته إلى من يأتي بعدك.|٤|النجاح الجماعي|ننجح معاً، دون أن يكون ذلك على حساب أحد.', '1|Özgünlükle mükemmellik|Benzersiz biçimde iyi yaptığınız şeyleri keşfedin ve geliştirin.|2|Fedakârlık ve risk|Gerçek ilerleme çaba ve ileri adım atma cesareti ister.|3|Öğrenme ve kuşaklar arası sorumluluk|Öğrenmeye devam edin ve öğrendiklerinizi sizden sonra gelenlere aktarın.|4|Ortak başarı|Birbirimizin pahasına değil, birlikte başarılı oluruz.', '1|Совершенство через уникальность|Откройте и развивайте то, что вы умеете делать особенно хорошо.|2|Жертва и риск|Настоящий прогресс требует усилий и смелости двигаться вперёд.|3|Обучение и забота о будущих поколениях|Продолжайте учиться и передавайте знания тем, кто придёт после вас.|4|Коллективный успех|Мы добиваемся успеха вместе, не за счёт друг друга.'],
@@ -412,10 +412,10 @@ const copy = {
   research: ['Build', 'البناء', 'İnşa', 'Строительство'],
   serve: ['Serve', 'الخدمة', 'Hizmet', 'Помощь'],
   trainText: [
-    'Seven programmes taught at the centre and continued here.',
-    'برامج تربط التدريب في المركز بمواصلة التعلّم عبر الإنترنت.',
-    'Merkezdeki öğrenmeyi çevrim içi çalışmayla birleştiren programlar.',
-    'Программы, связывающие занятия в центре с обучением онлайн.',
+    'Seven programmes taught in person at the centre, with your course handbook here to read between sessions.',
+    'سبعة برامج تُدرَّس حضوريًا في المركز، مع دليل الدورة هنا لتقرأه بين الجلسات.',
+    'Merkezde yüz yüze verilen yedi program; dersler arasında okumanız için kurs el kitabınız burada.',
+    'Семь программ, которые проходят очно в центре; между занятиями учебник курса доступен здесь.',
   ],
   researchText: [
     'The handbooks, study guides and reading behind the courses.',
@@ -438,15 +438,23 @@ const copy = {
   ],
   partOf: [
     'Part of the As Safinah Centre for Humanitarian Excellence',
-    'جزء من مركز السفينة',
-    'As Safinah Merkezi’nin bir parçası',
-    'Часть центра As Safinah',
+    'جزء من مركز السفينة للتميّز الإنساني',
+    'As Safinah İnsani Mükemmellik Merkezi’nin bir parçası',
+    'Часть Центра гуманитарного совершенства As Safinah',
   ],
+  supportDonateTitle: ['Donate', 'تبرّع', 'Bağış yapın', 'Пожертвовать'],
+  supportDonateText: ['Donations go directly to One Nation UK through its secure donation page for As Safinah projects.', 'تذهب التبرعات مباشرة إلى One Nation UK عبر صفحة التبرع الآمنة لمشاريع السفينة.', 'Bağışlar, As Safinah projeleri için güvenli bağış sayfası üzerinden doğrudan One Nation UK’e gider.', 'Пожертвования поступают напрямую в One Nation UK через её защищённую страницу пожертвований для проектов As Safinah.'],
+  supportDonateButton: ['Donate through One Nation', 'تبرّع عبر One Nation', 'One Nation üzerinden bağış yapın', 'Пожертвовать через One Nation'],
+  supportFeesTitle: ['Course fees and other payments', 'رسوم الدورات والمدفوعات الأخرى', 'Kurs ücretleri ve diğer ödemeler', 'Оплата курсов и другие платежи'],
+  supportFeesText: ['Course fees and other payments to the centre are separate from donations.', 'رسوم الدورات والمدفوعات الأخرى للمركز منفصلة عن التبرعات.', 'Kurs ücretleri ve merkeze yapılan diğer ödemeler bağışlardan ayrıdır.', 'Оплата курсов и другие платежи центру не связаны с пожертвованиями.'],
+  supportFeesButton: ['Pay fees and other payments', 'ادفع الرسوم والمدفوعات الأخرى', 'Ücret ve diğer ödemeleri yapın', 'Оплатить курс и другие платежи'],
+  supportFeesCash: ['Fees and other payments are paid in cash at the centre in Aqrabat. We confirm the fee when we confirm your place.', 'تُدفع الرسوم والمدفوعات الأخرى نقدًا في المركز في عقربات. نؤكد لك الرسوم عند تأكيد مقعدك.', 'Ücretler ve diğer ödemeler Aqrabat’taki merkezde nakit olarak ödenir. Yerinizi onayladığımızda ücreti size bildiririz.', 'Оплата курса и другие платежи принимаются наличными в центре в Акрабате. Стоимость мы сообщаем, когда подтверждаем ваше место.'],
+  copyrightName: ['As Safinah Centre for Humanitarian Excellence', 'مركز السفينة للتميّز الإنساني', 'As Safinah İnsani Mükemmellik Merkezi', 'Центр гуманитарного совершенства As Safinah'],
   footerLine: [
     'Aqrabat, Syria · as-safinah.org · Empowering Communities | Rebuilding Generations',
-    'عقربات، سوريا · تمكين المجتمعات | إعادة بناء الأجيال',
-    'Aqrabat, Suriye · Toplulukları güçlendirmek | Nesilleri yeniden inşa etmek',
-    'Акрабат, Сирия · Укрепляем сообщества | Возрождаем поколения',
+    'عقربات، سوريا · as-safinah.org · تمكين المجتمعات | إعادة بناء الأجيال',
+    'Aqrabat, Suriye · as-safinah.org · Toplulukları güçlendirmek | Nesilleri yeniden inşa etmek',
+    'Акрабат, Сирия · as-safinah.org · Укрепляем сообщества | Возрождаем поколения',
   ],
   learn: ['Learn', 'تعلّم', 'Öğren', 'Учиться'],
   volunteer: ['Volunteer', 'تطوّع', 'Gönüllü ol', 'Волонтёрство'],
@@ -609,10 +617,10 @@ const copy = {
     'Мы объявляем дату начала, когда ваша группа будет набрана.',
   ],
   enrolStep4: [
-    '16 in-person sessions of 45 to 90 minutes, once or twice a week. A Certificate of Completion needs 80% attendance and the required coursework.',
-    '16 جلسة حضورية مدة كل منها 45 إلى 90 دقيقة، مرة أو مرتين أسبوعيًا. تتطلب شهادة الإتمام حضور 80% وإنجاز الأعمال المطلوبة.',
-    'Haftada bir veya iki kez, 45-90 dakikalık 16 yüz yüze oturum. Tamamlama Belgesi için %80 devam ve gerekli ödevler şarttır.',
-    '16 очных занятий по 45–90 минут, один-два раза в неделю. Для сертификата об окончании нужны 80% посещаемости и выполненные обязательные задания.',
+    '16 in-person sessions, once or twice a week. Each session runs for about 90 minutes. A Certificate of Completion needs 80% attendance and the required coursework.',
+    '16 جلسة حضورية، مرة أو مرتين أسبوعيًا. تستغرق كل جلسة نحو 90 دقيقة. تتطلب شهادة الإتمام حضور 80% وإنجاز الأعمال المطلوبة.',
+    'Haftada bir veya iki kez, 16 yüz yüze oturum. Her oturum yaklaşık 90 dakika sürer. Tamamlama Belgesi için %80 devam ve gerekli ödevler şarttır.',
+    '16 очных занятий, один-два раза в неделю. Каждое занятие длится около 90 минут. Для сертификата об окончании нужны 80% посещаемости и выполненные обязательные задания.',
   ],
   enrolName: [
     'Full name',
@@ -711,10 +719,10 @@ const copy = {
     'Оплата обучения',
   ],
   enrolPaymentIntro: [
-    'This is a paid course. The fee is paid either by your organisation or by you. Sponsorship can cover part or all of the fee through a separate application. Do not enter card or bank details here: the centre will confirm the fee and how to pay.',
-    'هذه دورة مدفوعة. تدفع الرسوم جهةُ عملك أو تدفعها بنفسك. يمكن أن تغطي الكفالة جزءاً من الرسوم أو كلها عبر طلب منفصل. لا تُدخل بيانات البطاقة أو الحساب البنكي هنا، فسيؤكد المركز الرسوم وطريقة الدفع.',
-    'Bu ücretli bir kurstur. Ücreti kurumunuz ya da siz ödersiniz. Sponsorluk, ayrı bir başvuruyla ücretin bir kısmını veya tamamını karşılayabilir. Buraya kart veya banka bilgisi girmeyin: merkez ücreti ve ödeme şeklini size bildirecektir.',
-    'Это платный курс. Его оплачивает ваша организация или вы сами. Спонсорство может покрыть часть или всю стоимость по отдельной заявке. Не вводите здесь данные карты или банковского счёта: центр сам сообщит стоимость и способ оплаты.',
+    'This is a paid course. The fee is paid either by your organisation or by you. Sponsorship can cover part or all of the fee through a separate application. Fees are paid in cash at the centre. Do not enter card or bank details here: the centre will confirm the fee.',
+    'هذه دورة مدفوعة. تدفع الرسوم جهةُ عملك أو تدفعها بنفسك. يمكن أن تغطي الكفالة جزءاً من الرسوم أو كلها عبر طلب منفصل. تُدفع الرسوم نقدًا في المركز. لا تُدخل بيانات البطاقة أو الحساب البنكي هنا، فسيؤكد المركز الرسوم.',
+    'Bu ücretli bir kurstur. Ücreti kurumunuz ya da siz ödersiniz. Sponsorluk, ayrı bir başvuruyla ücretin bir kısmını veya tamamını karşılayabilir. Ücretler merkezde nakit olarak ödenir. Buraya kart veya banka bilgisi girmeyin: merkez ücreti size bildirecektir.',
+    'Это платный курс. Его оплачивает ваша организация или вы сами. Спонсорство может покрыть часть или всю стоимость по отдельной заявке. Оплата принимается наличными в центре. Не вводите здесь данные карты или банковского счёта: центр сам сообщит стоимость.',
   ],
   enrolFunding: [
     'Who pays the course fee?',
@@ -885,10 +893,10 @@ const copy = {
     'Сколько длится программа?',
   ],
   enqA4: [
-    'Each programme has six modules taught over 16 sessions. A session lasts 45 to 90 minutes, depending on the size of the group, and sessions run once or twice a week to suit the group.',
-    'يتكون كل برنامج من ست وحدات تُدرّس خلال ١٦ جلسة. تستغرق الجلسة من ٤٥ إلى ٩٠ دقيقة حسب حجم المجموعة، وتُعقد مرة أو مرتين في الأسبوع بما يناسب المجموعة.',
-    'Her program 16 oturumda işlenen altı modülden oluşur. Bir oturum, grubun büyüklüğüne göre 45 ile 90 dakika sürer; oturumlar gruba uygun olarak haftada bir veya iki kez yapılır.',
-    'Каждая программа состоит из шести модулей, которые проходят за 16 занятий. Занятие длится от 45 до 90 минут в зависимости от размера группы; занятия проходят один или два раза в неделю, как удобно группе.',
+    'Each programme has six modules taught over 16 sessions. Each session runs for about 90 minutes, and sessions run once or twice a week to suit the group.',
+    'يتكون كل برنامج من ست وحدات تُدرّس خلال 16 جلسة. تستغرق كل جلسة نحو 90 دقيقة، وتُعقد الجلسات مرة أو مرتين في الأسبوع بما يناسب المجموعة.',
+    'Her program 16 oturumda işlenen altı modülden oluşur. Her oturum yaklaşık 90 dakika sürer; oturumlar gruba uygun olarak haftada bir veya iki kez yapılır.',
+    'Каждая программа состоит из шести модулей, которые проходят за 16 занятий. Каждое занятие длится около 90 минут; занятия проходят один или два раза в неделю, как удобно группе.',
   ],
   enqQ5: [
     'Where are classes held? Can I study online?',
@@ -981,10 +989,10 @@ const copy = {
     'Как оплатить?',
   ],
   enqA12: [
-    'By bank transfer or in cash. Once the administrator confirms payment, a personal one-time code unlocks your course.',
-    'بالتحويل المصرفي أو نقداً. بعد أن تؤكد الإدارة الدفع، يفعّل رمز شخصي يُستخدم مرة واحدة الوصول إلى برنامجك.',
-    'Banka havalesi veya nakit ile. Yönetici ödemeyi onayladıktan sonra kişisel, tek kullanımlık bir kod programınızı açar.',
-    'Банковским переводом или наличными. После подтверждения оплаты администратором персональный одноразовый код откроет доступ к курсу.',
+    'In cash at the centre in Aqrabat. Once the administrator confirms payment, a personal one-time code unlocks your course.',
+    'نقدًا في المركز في عقربات. بعد أن تؤكد الإدارة الدفع، يفعّل رمز شخصي يُستخدم مرة واحدة الوصول إلى برنامجك.',
+    'Aqrabat’taki merkezde nakit olarak. Yönetici ödemeyi onayladıktan sonra kişisel, tek kullanımlık bir kod programınızı açar.',
+    'Наличными в центре в Акрабате. После подтверждения оплаты администратором персональный одноразовый код откроет доступ к курсу.',
   ],
   enqQ13: [
     'What happens in a session?',
@@ -1604,6 +1612,8 @@ const copy = {
   courseAfter: ['After the programme, you complete and sign a personal development plan. Three months on, we meet again to review your progress.', 'بعد البرنامج تُكمل خطة تطوير شخصية وتوقّعها. وبعد ثلاثة أشهر نلتقي مجددًا لمراجعة تقدّمك.', 'Program sonunda kişisel gelişim planınızı tamamlayıp imzalarsınız. Üç ay sonra ilerlemenizi gözden geçirmek için yeniden buluşuruz.', 'После программы вы составляете и подписываете личный план развития. Через три месяца мы встречаемся снова, чтобы обсудить ваш прогресс.'],
   courseDatesFees: ['Dates and fees: start dates are announced when groups fill. Contact us for fees.', 'المواعيد والرسوم: تُعلن مواعيد البدء عند اكتمال المجموعات. تواصلوا معنا لمعرفة الرسوم.', 'Tarihler ve ücretler: başlangıç tarihleri gruplar dolunca duyurulur. Ücretler için bize ulaşın.', 'Даты и стоимость: даты начала объявляются, когда группы набраны. О стоимости узнайте у нас.'],
   courseEnrolTitle: ['Enrolment is open', 'التسجيل مفتوح', 'Kayıtlar açık', 'Запись открыта'],
+  enrolmentStatus: ['Enrolment is open', 'التسجيل مفتوح', 'Kayıtlar açık', 'Запись открыта'],
+  accessNote: ['Course materials open to students once their place is confirmed.', 'تُفتح المواد التعليمية للطلاب بعد تأكيد مقاعدهم.', 'Ders materyalleri, yeri onaylanan öğrencilere açılır.', 'Учебные материалы открываются студентам после подтверждения места.'],
   courseEnrolText: ['This programme is taking full enrolments now. Choose how the course is paid for, by your organisation or yourself, and send your enrolment request.', 'هذا البرنامج يقبل التسجيل الكامل الآن. اختر طريقة دفع الرسوم، من مؤسستك أو على نفقتك، وأرسل طلب التسجيل.', 'Bu programa şimdi tam kayıt yapılabilir. Ücretin kurumunuz mu yoksa sizin tarafınızdan mı ödeneceğini seçin ve kayıt talebinizi gönderin.', 'На эту программу уже идёт полная запись. Выберите, кто оплачивает курс — ваша организация или вы сами, — и отправьте заявку.'],
   courseEnrolButton: ['Enrol in this programme', 'سجّل في هذا البرنامج', 'Bu programa kaydol', 'Записаться на программу'],
   interestTitle: ['Register your interest', 'سجّل اهتمامك', 'İlginizi bildirin', 'Сообщите о своём интересе'],
@@ -1659,6 +1669,49 @@ const copy = {
   adminSponApprovedFull: ['Approved: full fee', 'مقبول: الرسوم كاملة', 'Onaylandı: ücretin tamamı', 'Одобрено: вся стоимость'],
   adminSponDeclined: ['Declined', 'مرفوض', 'Reddedildi', 'Отклонено'],
 };
+// "Enrolment opens soon" wording (agreed December 2026). While enrolmentStage in catalog.js is 'soon',
+// these replace the "enrolment is open" wording above. Set enrolmentStage to 'open' to switch every page on the same day.
+const soonCopy = {
+  enrolmentStatus: ['Enrolment opens soon', 'التسجيل يُفتح قريبًا', 'Kayıtlar yakında açılıyor', 'Запись скоро откроется'],
+  courseEnrolTitle: ['Enrolment opens soon', 'التسجيل يُفتح قريبًا', 'Kayıtlar yakında açılıyor', 'Запись скоро откроется'],
+  applyOpenBadge: ['Enrolment opens soon — register your interest', 'التسجيل يُفتح قريبًا — سجّل اهتمامك', 'Kayıtlar yakında açılıyor — ilginizi bildirin', 'Запись скоро откроется — оставьте заявку'],
+  applyRegister: ['Register your interest', 'سجّل اهتمامك', 'İlginizi bildirin', 'Оставить заявку'],
+  courseEnrolButton: ['Register your interest', 'سجّل اهتمامك', 'İlginizi bildirin', 'Оставить заявку'],
+  applyIntro: [
+    'Choose a programme to see what it offers. Enrolment for Management Development opens soon: register your interest now and we will contact you to confirm your place once the first group is confirmed. The other programmes are in development, and you can register your interest so we contact you when a group is forming.',
+    'اختر برنامجًا لتتعرّف على ما يقدّمه. التسجيل في برنامج تطوير الإدارة يُفتح قريبًا: سجّل اهتمامك الآن وسنتواصل معك لتأكيد مقعدك عند تأكيد المجموعة الأولى. البرامج الأخرى قيد التطوير، ويمكنك تسجيل اهتمامك لنتواصل معك عند تشكّل مجموعة.',
+    'Ne sunduğunu görmek için bir program seçin. Yönetim Gelişimi programına kayıtlar yakında açılıyor: ilginizi şimdi bildirin, ilk grup kesinleştiğinde yerinizi onaylamak için sizinle iletişime geçelim. Diğer programlar geliştirme aşamasında; bir grup oluştuğunda sizinle iletişime geçmemiz için ilginizi bildirebilirsiniz.',
+    'Выберите программу, чтобы узнать, что она предлагает. Запись на программу «Развитие менеджмента» скоро откроется: оставьте заявку сейчас, и мы свяжемся с вами, чтобы подтвердить место, когда первая группа будет сформирована. Остальные программы в разработке: оставьте заявку об интересе, и мы свяжемся с вами, когда начнёт формироваться группа.',
+  ],
+  enrolIntro: [
+    'Enrolment opens soon. Register your interest with the form below and we will contact you to confirm your place, the fee and how to pay once the first group is confirmed. Course materials open once your place is confirmed.',
+    'التسجيل يُفتح قريبًا. سجّل اهتمامك عبر النموذج أدناه وسنتواصل معك لتأكيد مقعدك والرسوم وطريقة الدفع عند تأكيد المجموعة الأولى. تُفتح المواد التعليمية بعد تأكيد مقعدك.',
+    'Kayıtlar yakında açılıyor. Aşağıdaki formla ilginizi bildirin; ilk grup kesinleştiğinde yerinizi, ücreti ve ödeme şeklini onaylamak için sizinle iletişime geçeceğiz. Ders materyalleri yeriniz onaylandıktan sonra açılır.',
+    'Запись скоро откроется. Оставьте заявку через форму ниже, и когда первая группа будет сформирована, мы свяжемся с вами, чтобы подтвердить место, стоимость и способ оплаты. Учебные материалы откроются после подтверждения места.',
+  ],
+  courseEnrolText: [
+    'Register your interest now. Tell us how the course would be paid for, by your organisation or yourself, and we will contact you to confirm your place when the first group is confirmed.',
+    'سجّل اهتمامك الآن. أخبرنا كيف ستُدفع رسوم الدورة، من مؤسستك أو على نفقتك، وسنتواصل معك لتأكيد مقعدك عند تأكيد المجموعة الأولى.',
+    'İlginizi şimdi bildirin. Ücretin kurumunuz mu yoksa sizin tarafınızdan mı ödeneceğini belirtin; ilk grup kesinleştiğinde yerinizi onaylamak için sizinle iletişime geçelim.',
+    'Оставьте заявку уже сейчас. Укажите, кто будет оплачивать курс — ваша организация или вы сами, — и мы свяжемся с вами, чтобы подтвердить место, когда первая группа будет сформирована.',
+  ],
+  contactPassText: [
+    'Scan to register in the app or message us on WhatsApp. First voyage: Management Development. Enrolment opens soon.',
+    'امسح للتسجيل في التطبيق أو راسلنا عبر واتساب. الرحلة الأولى: تطوير الإدارة. التسجيل يُفتح قريبًا.',
+    'Uygulamada kaydolmak veya WhatsApp’tan bize yazmak için tarayın. İlk sefer: Yönetim Gelişimi. Kayıtlar yakında açılıyor.',
+    'Отсканируйте код, чтобы записаться в приложении, или напишите нам в WhatsApp. Первое путешествие: «Развитие менеджмента». Запись скоро откроется.',
+  ],
+};
+const soonPhrases = [
+  ['which is open for enrolment now', 'for which enrolment opens soon'],
+  ['المفتوح للتسجيل الآن', 'الذي يُفتح التسجيل فيه قريبًا'],
+  ['Şu anda kayda açık olan', 'Kayıtları yakında açılacak olan'],
+  ['запись на которую уже открыта', 'запись на которую скоро откроется'],
+];
+if (enrolmentStage === 'soon') {
+  Object.assign(copy, soonCopy);
+  copy.enqA1 = copy.enqA1.map((text, index) => text.replace(...soonPhrases[index]));
+}
 export const messages = Object.fromEntries(
   languages.map((lang, index) => [
     lang,

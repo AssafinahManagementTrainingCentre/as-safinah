@@ -4,7 +4,7 @@ export const faq = {
     {
       "id": 1,
       "question": "What programmes do you offer?",
-      "answer": "We have seven programmes. We are starting with <a href=\"#/course/management\">Management Development</a>, which is open for enrolment now, and Leadership Development will follow. Teaching & Learning, Languages, Digital Skills & IT Foundations, Introduction to Technical Drawing & Design, and Research Skills & Applied Inquiry open in later stages. Each programme has its own page with an outline, where you can register your interest."
+      "answer": "We have seven programmes. We are starting with <a href=\"#/course/management\">Management Development</a>, for which enrolment opens soon, and Leadership Development will follow. Teaching & Learning, Languages, Digital Skills & IT Foundations, Introduction to Technical Drawing & Design, and Research Skills & Applied Inquiry open in later stages. Each programme has its own page with an outline, where you can register your interest."
     },
     {
       "id": 2,
@@ -19,7 +19,7 @@ export const faq = {
     {
       "id": 4,
       "question": "How long is a programme?",
-      "answer": "Each programme has six modules taught over 16 sessions. A session lasts 45 to 90 minutes, depending on the size of the group, and sessions run once or twice a week to suit the group."
+      "answer": "Each programme has six modules taught over 16 sessions. Each session runs for about 90 minutes, and sessions run once or twice a week to suit the group."
     },
     {
       "id": 5,
@@ -59,7 +59,7 @@ export const faq = {
     {
       "id": 12,
       "question": "How do I pay?",
-      "answer": "By bank transfer or in cash. Once the administrator confirms payment, a personal one-time code unlocks your course."
+      "answer": "In cash at the centre in Aqrabat. Once the administrator confirms payment, a personal one-time code unlocks your course."
     },
     {
       "id": 13,
@@ -96,7 +96,7 @@ export const faq = {
     {
       "id": 1,
       "question": "ما البرامج التي تقدمونها؟",
-      "answer": "لدينا سبعة برامج. نبدأ ببرنامج <a href=\"#/course/management\">تطوير الإدارة</a> المفتوح للتسجيل الآن، ويليه برنامج تنمية القيادات. أما التعليم والتعلّم، واللغات، والمهارات الرقمية وأساسيات تقنية المعلومات، ومدخل إلى الرسم والتصميم التقني، ومهارات البحث والاستقصاء التطبيقي فتُفتح في مراحل لاحقة. لكل برنامج صفحته الخاصة مع خطته، ويمكنك فيها تسجيل اهتمامك."
+      "answer": "لدينا سبعة برامج. نبدأ ببرنامج <a href=\"#/course/management\">تطوير الإدارة</a> الذي يُفتح التسجيل فيه قريبًا، ويليه برنامج تنمية القيادات. أما التعليم والتعلّم، واللغات، والمهارات الرقمية وأساسيات تقنية المعلومات، ومدخل إلى الرسم والتصميم التقني، ومهارات البحث والاستقصاء التطبيقي فتُفتح في مراحل لاحقة. لكل برنامج صفحته الخاصة مع خطته، ويمكنك فيها تسجيل اهتمامك."
     },
     {
       "id": 2,
@@ -111,7 +111,7 @@ export const faq = {
     {
       "id": 4,
       "question": "ما مدة البرنامج؟",
-      "answer": "يتكون كل برنامج من ست وحدات تُدرّس خلال ١٦ جلسة. تستغرق الجلسة من ٤٥ إلى ٩٠ دقيقة حسب حجم المجموعة، وتُعقد مرة أو مرتين في الأسبوع بما يناسب المجموعة."
+      "answer": "يتكون كل برنامج من ست وحدات تُدرّس خلال 16 جلسة. تستغرق كل جلسة نحو 90 دقيقة، وتُعقد الجلسات مرة أو مرتين في الأسبوع بما يناسب المجموعة."
     },
     {
       "id": 5,
@@ -151,7 +151,7 @@ export const faq = {
     {
       "id": 12,
       "question": "كيف أدفع؟",
-      "answer": "بالتحويل المصرفي أو نقداً. بعد أن تؤكد الإدارة الدفع، يفعّل رمز شخصي يُستخدم مرة واحدة الوصول إلى برنامجك."
+      "answer": "نقدًا في المركز في عقربات. بعد أن تؤكد الإدارة الدفع، يفعّل رمز شخصي يُستخدم مرة واحدة الوصول إلى برنامجك."
     },
     {
       "id": 13,
@@ -188,7 +188,7 @@ export const faq = {
     {
       "id": 1,
       "question": "Hangi programları sunuyorsunuz?",
-      "answer": "Yedi programımız var. Şu anda kayda açık olan <a href=\"#/course/management\">Yönetim Gelişimi</a> ile başlıyoruz; ardından Liderlik Gelişimi gelecek. Öğretme ve Öğrenme, Diller, Dijital Beceriler ve BT Temelleri, Teknik Çizim ve Tasarıma Giriş ile Araştırma Becerileri ve Uygulamalı İnceleme sonraki aşamalarda açılacak. Her programın planını içeren kendi sayfası var; orada ilginizi bildirebilirsiniz."
+      "answer": "Yedi programımız var. Kayıtları yakında açılacak olan <a href=\"#/course/management\">Yönetim Gelişimi</a> ile başlıyoruz; ardından Liderlik Gelişimi gelecek. Öğretme ve Öğrenme, Diller, Dijital Beceriler ve BT Temelleri, Teknik Çizim ve Tasarıma Giriş ile Araştırma Becerileri ve Uygulamalı İnceleme sonraki aşamalarda açılacak. Her programın planını içeren kendi sayfası var; orada ilginizi bildirebilirsiniz."
     },
     {
       "id": 2,
@@ -203,7 +203,7 @@ export const faq = {
     {
       "id": 4,
       "question": "Bir program ne kadar sürer?",
-      "answer": "Her program 16 oturumda işlenen altı modülden oluşur. Bir oturum, grubun büyüklüğüne göre 45 ile 90 dakika sürer; oturumlar gruba uygun olarak haftada bir veya iki kez yapılır."
+      "answer": "Her program 16 oturumda işlenen altı modülden oluşur. Her oturum yaklaşık 90 dakika sürer; oturumlar gruba uygun olarak haftada bir veya iki kez yapılır."
     },
     {
       "id": 5,
@@ -243,7 +243,7 @@ export const faq = {
     {
       "id": 12,
       "question": "Nasıl ödeme yaparım?",
-      "answer": "Banka havalesi veya nakit ile. Yönetici ödemeyi onayladıktan sonra kişisel, tek kullanımlık bir kod programınızı açar."
+      "answer": "Aqrabat’taki merkezde nakit olarak. Yönetici ödemeyi onayladıktan sonra kişisel, tek kullanımlık bir kod programınızı açar."
     },
     {
       "id": 13,
@@ -280,7 +280,7 @@ export const faq = {
     {
       "id": 1,
       "question": "Какие программы вы предлагаете?",
-      "answer": "У нас семь программ. Мы начинаем с программы <a href=\"#/course/management\">«Развитие менеджмента»</a>, запись на которую уже открыта; за ней последует «Развитие лидерства». «Преподавание и обучение», «Языки», «Цифровые навыки и основы ИТ», «Введение в техническое черчение и проектирование» и «Исследовательские навыки и прикладное исследование» откроются на следующих этапах. У каждой программы есть своя страница с планом, где можно сообщить о своём интересе."
+      "answer": "У нас семь программ. Мы начинаем с программы <a href=\"#/course/management\">«Развитие менеджмента»</a>, запись на которую скоро откроется; за ней последует «Развитие лидерства». «Преподавание и обучение», «Языки», «Цифровые навыки и основы ИТ», «Введение в техническое черчение и проектирование» и «Исследовательские навыки и прикладное исследование» откроются на следующих этапах. У каждой программы есть своя страница с планом, где можно сообщить о своём интересе."
     },
     {
       "id": 2,
@@ -295,7 +295,7 @@ export const faq = {
     {
       "id": 4,
       "question": "Сколько длится программа?",
-      "answer": "Каждая программа состоит из шести модулей, которые проходят за 16 занятий. Занятие длится от 45 до 90 минут в зависимости от размера группы; занятия проходят один или два раза в неделю, как удобно группе."
+      "answer": "Каждая программа состоит из шести модулей, которые проходят за 16 занятий. Каждое занятие длится около 90 минут; занятия проходят один или два раза в неделю, как удобно группе."
     },
     {
       "id": 5,
@@ -335,7 +335,7 @@ export const faq = {
     {
       "id": 12,
       "question": "Как оплатить?",
-      "answer": "Банковским переводом или наличными. После подтверждения оплаты администратором персональный одноразовый код откроет доступ к курсу."
+      "answer": "Наличными в центре в Акрабате. После подтверждения оплаты администратором персональный одноразовый код откроет доступ к курсу."
     },
     {
       "id": 13,

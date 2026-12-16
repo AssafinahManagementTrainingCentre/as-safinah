@@ -3444,3 +3444,48 @@ html[lang='ru'] .desktop-nav a {
     max-width: 140px;
   }
 }
+
+/* Laptops and small desktops (761–1080px): keep the main menu visible as a second header row
+   instead of hiding it behind the menu button. */
+@media (min-width: 761px) and (max-width: 1080px) {
+  .header-inner {
+    flex-wrap: wrap;
+    row-gap: 4px;
+    justify-content: space-between;
+  }
+  .site-header .desktop-nav {
+    display: flex;
+    order: 3;
+    flex: 1 0 100%;
+    justify-content: center;
+    gap: 26px;
+  }
+  .site-header .desktop-nav a {
+    padding: 8px 0;
+  }
+  .site-header .menu-button {
+    display: none;
+  }
+}
+
+/* Support page: donate (One Nation) and fees as two separate routes. */
+.support-routes {
+  margin: 28px auto;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  max-width: 760px;
+  text-align: start;
+}
+.support-routes .deck {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+.support-routes .deck .icon {
+  width: 28px;
+  height: 28px;
+  color: var(--gold);
+}
+.support-routes .notice {
+  margin: 0;
+}

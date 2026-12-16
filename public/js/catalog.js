@@ -4,7 +4,7 @@ export const languages = ['en', 'ar', 'tr', 'ru'];
 const labels = (en, ar, tr, ru) => ({ en, ar, tr, ru });
 const shared = [
   labels('Patterns of Renewal', 'أنماط التجديد', 'Yenilenme Örüntüleri', 'Закономерности обновления'),
-  labels('Obligation and Purpose', 'الواجب والغاية', 'Yükümlülük ve Amaç', 'Обязанность и цель'),
+  labels('Obligation and Purpose', 'الالتزام والغاية', 'Yükümlülük ve Amaç', 'Обязательство и цель'),
 ];
 export const sharedModuleText = [
   labels('Learn from successful examples and apply those lessons to your own work and your team.', 'التعلّم من النماذج الناجحة وتطبيق دروسها على عملك وفريقك.', 'Başarılı örneklerden öğrenin ve bu dersleri kendi işinize ve ekibinize uygulayın.', 'Учиться на успешных примерах и применять эти уроки в своей работе и в команде.'),
@@ -19,7 +19,7 @@ const area = {
   sustainable: labels('Sustainable Dev.', 'التنمية المستدامة', 'Sürdürülebilir Kalkınma', 'Устойчивое развитие'),
 };
 export const courses = [
-  { id: 'management', porthole: 'portholes/management.webp', number: '01', flagship: true, icon: 'flag', status: 'open', stage: 1, boardingSoon: true,
+  { id: 'management', porthole: 'portholes/management.webp', number: '01', flagship: true, icon: 'flag', status: 'open', stage: 1,
     title: labels('Management Development', 'تطوير الإدارة', 'Yönetim Gelişimi', 'Развитие менеджмента'),
     audience: labels('Managers, team leaders, and school and NGO administrators.', 'المديرون وقادة الفرق وإداريو المدارس والمنظمات غير الحكومية.', 'Yöneticiler, ekip liderleri, okul ve STK idarecileri.', 'Руководители, лидеры команд, администраторы школ и НКО.'),
     description: labels('Run a team and its systems well: plan, organise, solve problems and keep improving.', 'إدارة الفريق وأنظمته بكفاءة: التخطيط والتنظيم وحلّ المشكلات والتحسين المستمر.', 'Bir ekibi ve sistemlerini iyi yönetmek: planlamak, organize etmek, sorun çözmek ve sürekli iyileştirmek.', 'Умело руководить командой и её системами: планировать, организовывать, решать проблемы и постоянно улучшать работу.'),
@@ -29,7 +29,7 @@ export const courses = [
     ranges: ['1–3', '4–5', '6–7', '8–10', '11', '12'],
     sessionRanges: ['1–3', '4–7', '8–9', '10–12', '13–14', '15–16'],
   },
-  { id: 'leadership', porthole: 'portholes/leadership.webp', number: '02', flagship: true, icon: 'helm', status: 'building', stage: 1, boardingSoon: true,
+  { id: 'leadership', porthole: 'portholes/leadership.webp', number: '02', flagship: true, icon: 'helm', status: 'building', stage: 1,
     title: labels('Leadership Development', 'تنمية القيادات', 'Liderlik Gelişimi', 'Развитие лидерства'),
     audience: labels('Current and emerging leaders in schools, organisations and communities.', 'القادة الحاليون والناشئون في المدارس والمؤسسات والمجتمعات.', 'Okullarda, kurumlarda ve topluluklarda görev yapan mevcut ve yeni yetişen liderler.', 'Действующие и будущие лидеры в школах, организациях и сообществах.'),
     description: labels('Lead people with clear direction, sound character and trust: what systems alone cannot provide.', 'قيادة الناس بتوجّهٍ واضح وشخصيةٍ متينة وثقة: ما لا تستطيع الأنظمة وحدها تقديمه.', 'İnsanlara net bir yön, sağlam bir karakter ve güvenle liderlik etmek: sistemlerin tek başına sağlayamadığı şey.', 'Вести людей с ясным направлением, твёрдым характером и доверием — тем, чего не дадут одни лишь системы.'),
@@ -77,3 +77,6 @@ export const getCourse = id => courses.find(course => course.id === id);
 // Programmes that accept student enrolment now. Keep in step with supabase/functions/submit-application/handler.js.
 // Every other programme takes "register interest" sign-ups on its own page.
 export const enrolmentOpen = ['management'];
+// What the site says about those programmes: 'soon' shows "Enrolment opens soon" on every page (the registration
+// form still works and collects early registrations); 'open' shows "Enrolment is open". Change it on the day enrolment opens.
+export const enrolmentStage = 'soon';

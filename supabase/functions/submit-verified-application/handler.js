@@ -168,4 +168,3 @@ export async function handleApplication(request, config, fetchRequest = fetch) {
     return reply(503, { error: "unavailable" });
   }
 }
-

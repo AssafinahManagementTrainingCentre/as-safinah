@@ -35,10 +35,10 @@ test('home header links to Contact us', async ({ page }) => {
   await expect(page.locator('header a[href="#/contact"]')).toHaveCount(2);
 });
 
-test('header Apply link opens the student enrolment form', async ({ page }) => {
-  test.skip(test.info().project.name !== 'chromium', 'The header Apply button is hidden on mobile.');
+test('Apply stays out of the header and the hero opens the student enrolment form', async ({ page }) => {
   await page.goto('/#/');
-  await page.locator('header a.apply-button').click();
+  await expect(page.locator('header a.apply-button')).toHaveCount(0);
+  await page.locator('.hero a[href="#/apply"]').click();
   await expect(page).toHaveURL(/#\/apply$/);
   await expect(page.locator('.choice-card')).toHaveCount(7);
 });

@@ -170,4 +170,3 @@ test("a verified Sham Cash application returns its saved payment quote and conta
     amountMinor: 10000, currency: "SYP", recipient: "TEST-RECIPIENT", test: true,
   } });
 });
-

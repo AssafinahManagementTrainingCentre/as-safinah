@@ -405,24 +405,28 @@ export const topics = {
 };
 export const methods = {
   "en": {
+    "sham-cash": "Sham Cash",
     "bank-transfer": "Bank transfer",
     "cash": "Cash at the centre",
     "card-at-centre": "Card at the centre",
     "other": "Another arrangement (explain below)"
   },
   "ar": {
+    "sham-cash": "شام كاش",
     "bank-transfer": "تحويل بنكي",
     "cash": "نقداً في المركز",
     "card-at-centre": "بطاقة في المركز",
     "other": "ترتيب آخر (وضّحه أدناه)"
   },
   "tr": {
+    "sham-cash": "Sham Cash",
     "bank-transfer": "Banka havalesi",
     "cash": "Merkezde nakit",
     "card-at-centre": "Merkezde kartla",
     "other": "Başka bir düzenleme (aşağıda açıklayın)"
   },
   "ru": {
+    "sham-cash": "Sham Cash",
     "bank-transfer": "Банковский перевод",
     "cash": "Наличными в центре",
     "card-at-centre": "Картой в центре",

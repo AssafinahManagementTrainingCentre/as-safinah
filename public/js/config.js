@@ -2,6 +2,8 @@
 // never put a service role key, password or other secret in this file.
 // Leave url empty to keep sign-in and the handbook reader switched off.
 const defaults = {
+  applicationSupabaseUrl: document.querySelector('meta[name=safinah-application-supabase-url]')?.content.trim() || '',
+  applicationTurnstileSiteKey: document.querySelector('meta[name=safinah-turnstile-site-key]')?.content.trim() || '',
   supabaseUrl: 'https://hzgezvavyjxkoxdoellr.supabase.co',
   supabaseKey: 'sb_publishable_5kpTcVxiA-bpnmlh_onwZg_1XMy36o_',
 };

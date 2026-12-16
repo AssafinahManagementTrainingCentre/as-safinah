@@ -1,10 +1,19 @@
-// Programmes open for enrolment; keep in step with enrolmentOpen in public/js/catalog.js.
-const programmeIds = new Set(["management"]);
+const programmeIds = new Set(["management", "leadership", "engineering", "it-digital", "education", "languages", "research"]);
+const languages = new Set(["en", "ar", "tr", "ru"]);
 const fundingRoutes = new Set(["organisation", "self"]);
-const paymentMethods = new Set(["bank-transfer", "cash", "card-at-centre", "other"]);
+const paymentMethods = new Set(["bank-transfer", "cash", "card-at-centre", "other", "sham-cash"]);
 const emailPattern = /^[^\s@\u0000-\u001f\u007f]+@[^\s@\u0000-\u001f\u007f]+\.[^\s@\u0000-\u001f\u007f]+$/u;
 const controlPattern = /[\u0000-\u001f\u007f]/u;
-const maxBodyBytes = 8192;
+const maxBodyBytes = 16384;
+
+function paymentInstructions(quote, config) {
+  const recipient = config.shamCashRecipient?.trim();
+  const mode = config.shamCashMode?.trim();
+  if (!recipient || recipient.length > 160 || controlPattern.test(recipient) ||
+      !["test", "live"].includes(mode) || quote?.currency !== "SYP" ||
+      typeof quote.amountMinor !== "string" || !/^[1-9]\d{0,13}$/.test(quote.amountMinor)) return undefined;
+  return { amountMinor: Number(quote.amountMinor), currency: quote.currency, recipient, test: mode === "test" };
+}
 
 async function readBody(request) {
   const reader = request.body?.getReader();
@@ -39,8 +48,11 @@ function validateApplication(data) {
   if (Array.from(message).length > 1000 || message.includes("\0") || !programmeIds.has(data.programmeId)) return null;
   if (!token || token.length > 2048) return null;
   const payment = validatePayment(data);
-  if (!payment) return null;
-  return { fullName, email, message, token, programmeId: data.programmeId, payment };
+  const phone = line(data.phone, 40);
+  const location = line(data.location, 120);
+  const lang = data.lang === undefined ? "en" : data.lang;
+  if (!payment || phone === undefined || location === undefined || !languages.has(lang)) return null;
+  return { fullName, email, message, token, programmeId: data.programmeId, payment, phone, location, lang };
 }
 
 // One line of optional text: absent or empty becomes null; too long or with control characters is invalid.
@@ -119,7 +131,7 @@ export async function handleApplication(request, config, fetchRequest = fetch) {
 
     const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(application.token));
     const challengeHash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
-    const stored = await fetchRequest(new URL("/rest/v1/rpc/record_application", config.supabaseUrl), {
+    const stored = await fetchRequest(new URL("/rest/v1/rpc/submit_verified_enrolment", config.supabaseUrl), {
       method: "POST",
       headers: {
         apikey: config.serviceRoleKey,
@@ -140,14 +152,18 @@ export async function handleApplication(request, config, fetchRequest = fetch) {
         p_sponsorship_requested: application.payment.sponsorship,
         p_payment_method: application.payment.paymentMethod,
         p_payment_note: application.payment.paymentNote,
+        p_lang: application.lang,
+        p_phone: application.phone,
+        p_location: application.location,
       }),
       signal: AbortSignal.timeout(5000),
     });
     if (!stored.ok) return reply(503, { error: "unavailable" });
-    const id = await stored.json();
-    if (id === null) return reply(429, { error: "submission_limited" });
-    if (typeof id !== "string" || !id) return reply(503, { error: "unavailable" });
-    return reply(201, { id });
+    const saved = await stored.json();
+    if (saved === null) return reply(429, { error: "submission_limited" });
+    if (typeof saved.id !== "string" || !saved.id || typeof saved.reference !== "string" ||
+        !/^AS-\d{4,}$/.test(saved.reference)) return reply(503, { error: "unavailable" });
+    return reply(201, { id: saved.id, reference: saved.reference, payment: paymentInstructions(saved.payment_quote, config) });
   } catch {
     return reply(503, { error: "unavailable" });
   }

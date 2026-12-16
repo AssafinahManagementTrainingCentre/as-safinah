@@ -1187,7 +1187,8 @@ tbody tr:last-child > * {
   border: 1px solid var(--line);
   background: var(--surface);
 }
-.enrolment-form > label:not(.enrolment-consent) {
+.enrolment-form > label:not(.enrolment-consent),
+.enrolment-fields > label:not(.enrolment-consent) {
   display: grid;
   gap: 8px;
   color: var(--text);
@@ -1216,6 +1217,17 @@ tbody tr:last-child > * {
 }
 .enrolment-form fieldset[hidden] {
   display: none;
+}
+#enrol-payment {
+  border-top: 1px solid var(--line);
+  padding-block-start: 20px;
+}
+#enrol-payment dt {
+  font-weight: 600;
+}
+#enrol-payment dd {
+  margin-inline-start: 0;
+  margin-block-end: 12px;
 }
 .enrolment-form .enrolment-payment {
   padding-top: 20px;

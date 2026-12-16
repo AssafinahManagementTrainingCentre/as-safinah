@@ -74,6 +74,5 @@ export const courses = [
   },
 ];
 export const getCourse = id => courses.find(course => course.id === id);
-// Programmes that accept student enrolment now. Keep in step with supabase/functions/submit-application/handler.js.
-// Every other programme takes "register interest" sign-ups on its own page.
-export const enrolmentOpen = ['management'];
+// Keep programme IDs in step with the server-side enrolment allowlist.
+export const enrolmentOpen = courses.map(course => course.id);

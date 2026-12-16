@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { courses, enrolmentOpen } from "../../public/js/catalog.js";
+import { courses } from "../../public/js/catalog.js";
 import { handleApplication } from "../functions/submit-application/handler.js";
 
 const config = {
@@ -35,7 +35,7 @@ async function savedFields(body) {
   const response = await handleApplication(submit(body), config, async (url, options) => {
     if (String(url).includes("siteverify")) return Response.json(verifiedChallenge);
     saved = JSON.parse(options.body);
-    return Response.json("test-application-id");
+    return Response.json({ id: "test-application-id", reference: "AS-0001" });
   });
   return { status: response.status, saved };
 }
@@ -51,7 +51,7 @@ function submit(body, origin = config.origin) {
 const verifiedChallenge = { success: true, hostname: "training.example", action: "student-application" };
 
 test("the endpoint confirms a saved application for every programme open for enrolment", async () => {
-  for (const course of courses.filter(c => enrolmentOpen.includes(c.id))) {
+  for (const course of courses) {
     const destinations = [];
     const response = await handleApplication(submit({ ...application, programmeId: course.id }), config, async (url, options) => {
       destinations.push(String(url));
@@ -68,16 +68,17 @@ test("the endpoint confirms a saved application for every programme open for enr
         p_programme_id: course.id,
         p_challenge_hash: null,
         ...noPayment,
+        p_lang: "en", p_phone: null, p_location: null,
       });
       assert.match(saved.p_challenge_hash, /^[0-9a-f]{64}$/);
-      return Response.json("test-application-id");
+      return Response.json({ id: "test-application-id", reference: "AS-0001" });
     });
     assert.deepEqual(destinations, [
       "https://challenges.cloudflare.com/turnstile/v0/siteverify",
-      "https://database.example/rest/v1/rpc/record_application",
+      "https://database.example/rest/v1/rpc/submit_verified_enrolment",
     ]);
     assert.equal(response.status, 201);
-    assert.deepEqual(await response.json(), { id: "test-application-id" });
+    assert.deepEqual(await response.json(), { id: "test-application-id", reference: "AS-0001" });
   }
 });
 
@@ -88,7 +89,6 @@ test("bad origin, missing consent, unknown programme and oversized bodies never 
     [submit(application, "https://other.example"), 403],
     [submit({ ...application, consent: false }), 400],
     [submit({ ...application, programmeId: "unknown" }), 400],
-    [submit({ ...application, programmeId: "education" }), 400],
     [submit({ ...application, funding: undefined }), 400],
     [submit({ ...application, funding: "card" }), 400],
     [submit({ ...application, paymentMethod: undefined }), 400],
@@ -100,7 +100,7 @@ test("bad origin, missing consent, unknown programme and oversized bodies never 
     [submit({ ...application, funding: "organisation", paymentMethod: undefined, organisationName: "Trust", billingContact: "Finance", billingEmail: "not-an-email" }), 400],
     [submit({ ...application, paymentNote: "a".repeat(501) }), 400],
     [submit({ ...application, paymentNote: 42 }), 400],
-    [submit({ ...application, message: "a".repeat(8192) }), 400],
+    [submit({ ...application, message: "a".repeat(16384) }), 400],
   ]) {
     assert.equal((await handleApplication(request, config, upstream)).status, status);
   }
@@ -142,6 +142,7 @@ test("each fee route saves only its own payment fields", async () => {
     p_programme_id: "management", p_challenge_hash: null, p_funding_route: "organisation",
     p_organisation_name: "Example Trust", p_billing_contact: "Finance Team", p_billing_email: "billing@example.com",
     p_billing_reference: null, p_sponsorship_requested: true, p_payment_method: null, p_payment_note: "Invoice in January",
+    p_lang: "en", p_phone: null, p_location: null,
   });
 
   const sponsored = await savedFields({ ...application, paymentMethod: "cash", sponsorship: true });
@@ -150,4 +151,22 @@ test("each fee route saves only its own payment fields", async () => {
   assert.equal(sponsored.saved.p_sponsorship_requested, true);
   assert.equal(sponsored.saved.p_payment_method, "cash");
   assert.equal(sponsored.saved.p_organisation_name, null);
+});
+
+test("a verified Sham Cash application returns its saved payment quote and contact fields", async () => {
+  const response = await handleApplication(submit({ ...application, programmeId: "engineering",
+    lang: "ar", phone: " +123 ", location: "Aqrabat", paymentMethod: "sham-cash" }),
+    { ...config, shamCashMode: "test", shamCashRecipient: "TEST-RECIPIENT" }, async (url, options) => {
+      if (String(url).includes("siteverify")) return Response.json(verifiedChallenge);
+      const fields = JSON.parse(options.body);
+      assert.equal(fields.p_programme_id, "engineering");
+      assert.equal(fields.p_lang, "ar");
+      assert.equal(fields.p_phone, "+123");
+      assert.equal(fields.p_location, "Aqrabat");
+      return Response.json({ id: "test-application-id", reference: "AS-0002", payment_quote: { amountMinor: "10000", currency: "SYP" } });
+    });
+  assert.equal(response.status, 201);
+  assert.deepEqual(await response.json(), { id: "test-application-id", reference: "AS-0002", payment: {
+    amountMinor: 10000, currency: "SYP", recipient: "TEST-RECIPIENT", test: true,
+  } });
 });

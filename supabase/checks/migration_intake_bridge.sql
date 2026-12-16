@@ -39,6 +39,33 @@ begin
       where kind = 'registration' and source_id = application_id::text) <> 1 then
     raise exception 'Expected one queued delivery per channel';
   end if;
+
+  application := public.submit_verified_enrolment(
+    'Verified fixture', 'migration-verified@example.test', 'engineering', '', repeat('b', 64),
+    'self', null, null, null, null, false, 'sham-cash', null, 'ar', '+9000', 'Aqrabat'
+  );
+  if application->'payment_quote' is distinct from '{"amountMinor":"10000","currency":"SYP"}'::jsonb or
+    not exists (
+      select 1 from public.applications a join public.contacts c on c.id = a.contact_id
+      where a.id = (application->>'id')::uuid and a.lang = 'ar'
+        and a.phone = '+9000' and a.location = 'Aqrabat' and c.location = a.location
+    ) then
+    raise exception 'The verified intake did not save contact fields and the Sham Cash quote';
+  end if;
+
+  application := public.submit_verified_enrolment(
+    'Sponsored fixture', 'migration-sponsored@example.test', 'engineering', '', repeat('c', 64),
+    'self', null, null, null, null, true, 'sham-cash', null, 'en', null, null
+  );
+  if application->>'reference' is null or application->'payment_quote' is distinct from 'null'::jsonb then
+    raise exception 'A sponsorship request returned immediate payment instructions';
+  end if;
+
+  if has_function_privilege('anon',
+    'public.submit_verified_enrolment(text,text,text,text,text,text,text,text,text,text,boolean,text,text,text,text,text)',
+    'execute') then
+    raise exception 'Anonymous clients can bypass application verification';
+  end if;
 end;
 $$;
 

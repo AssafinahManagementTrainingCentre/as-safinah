@@ -1,17 +1,19 @@
 import { courses, languages, getCourse } from './catalog.js';
 import { translate as t, readPreference, savePreference } from './i18n.js';
 import { icon, shipMark, courseCard } from './components.js';
-import { home, catalogue, coursePage, modulePage, sectionPage, about, contactPage, howPage, keyPage, emptyPage, enrolmentPage, enquiriesPage, enquiryEmail, involvementPage, accountPage, adminPage, notFound, paymentChoices, interestClassLanguages } from './pages.js';
+import { home, catalogue, coursePage, modulePage, sectionPage, about, contactPage, howPage, keyPage, emptyPage, enrolmentPage, enquiriesPage, enquiryEmail, involvementPage, accountPage, adminPage, notFound } from './pages.js';
 import { sponsorshipPage, sponsorshipDraft } from './sponsorship.js';
 import { mountStudent } from './student.js';
 import { mountAdmin } from './admin.js';
 import { mountReplies } from './admin-replies.js';
+import { mountOnlineApplication, onlineApplicationEnabled } from './application-form.js';
 import { config } from './config.js';
 
 const savedLanguage = readPreference('safinah-language', 'en');
 let lang = languages.includes(savedLanguage) ? savedLanguage : 'en';
 let theme = readPreference('safinah-theme', 'dark') === 'light' ? 'light' : 'dark';
 let filter = 'all';
+let unmountApplication;
 const languageNames = { en: 'English', ar: 'العربية', tr: 'Türkçe', ru: 'Русский' };
 const app = document.querySelector('#app');
 const waveAudio = new Audio(new URL('../assets/wave-deep.wav', import.meta.url));
@@ -26,12 +28,14 @@ function route() {
   if (parts[0] === 'course' && parts.length === 2) return { page: 'programmes', title: getCourse(parts[1])?.title[lang] || 'notFound', html: coursePage(parts[1], lang), literal: true };
   if (parts[0] === 'course' && parts[2] === 'module' && parts.length === 4) return { page: 'programmes', title: getCourse(parts[1])?.modules?.[Number(parts[3]) - 1]?.[lang] || 'notFound', html: modulePage(parts[1], parts[3], lang), literal: true };
   if (parts[0] === 'course' && parts[2] === 'section' && parts.length === 4) return { page: 'programmes', title: `${t(lang, 'section')} ${Number(parts[3]) || ''}`, html: sectionPage(parts[1], parts[3], lang), literal: true };
-  if (parts[0] === 'apply' && parts.length === 2) return { page: 'apply', title: getCourse(parts[1])?.title[lang] || 'applyTitle', literal: Boolean(getCourse(parts[1])), html: enrolmentPage(lang, parts[1]) };
+  if (parts[0] === 'apply' && parts.length === 2) return { page: 'apply', title: getCourse(parts[1])?.title[lang] || 'applyTitle', literal: Boolean(getCourse(parts[1])), html: enrolmentPage(lang, parts[1], onlineApplicationEnabled) };
   if (parts[0] === 'sponsorship' && parts.length <= 2) return { page: 'sponsorship', title: 'sponTitle', html: sponsorshipPage(lang, parts[1]) };
   const pages = { programmes: () => catalogue(lang), voyage: () => emptyPage(lang), about: () => about(lang), contact: () => contactPage(lang), how: () => howPage(lang), key: () => keyPage(lang), account: () => accountPage(lang), admin: () => adminPage(lang), apply: () => enrolmentPage(lang), enquiries: () => enquiriesPage(lang), volunteer: () => involvementPage(lang, 'volunteer'), partner: () => involvementPage(lang, 'partner'), support: () => involvementPage(lang, 'support') };
   return parts.length === 1 && pages[parts[0]] ? { page: parts[0], title: ({ apply: 'applyTitle', account: 'accountTitle', admin: 'adminTitle', enquiries: 'enqTitle' })[parts[0]] || parts[0], html: pages[parts[0]]() } : { page: '404', title: 'notFound', html: notFound(lang) };
 }
 function render(focusMain = false) {
+  unmountApplication?.();
+  unmountApplication = undefined;
   const current = route();
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
@@ -57,6 +61,8 @@ function render(focusMain = false) {
     choiceSection.innerHTML = `<div class="how-choose-heading"><p class="eyebrow">${t(lang, 'howChooseVoyage')}</p><em>${t(lang, 'howChooseText')}</em></div><div class="how-choose-grid">${courseIds.map((id, index) => `<a href="#/course/${id}"><span>${choiceValues[index * 2]}</span><strong>→ ${choiceValues[index * 2 + 1]}</strong></a>`).join('')}<div class="how-choose-help"><strong>${lang === 'en' ? 'Not sure? Talk to us.' : t(lang, 'howChooseHelp')}</strong><span>${lang === 'en' ? 'Contact details on the back page.' : t(lang, 'howChooseHelpText')}</span></div></div>`;
     app.querySelector('.how-page')?.append(choiceSection);
   }
+  const enrolmentForm = app.querySelector('#enrolment-form');
+  if (enrolmentForm && onlineApplicationEnabled) unmountApplication = mountOnlineApplication(enrolmentForm, lang);
   mountStudent(lang);
   mountAdmin(lang);
   mountReplies(lang);
@@ -80,6 +86,9 @@ document.addEventListener('click', event => {
 });
 app.addEventListener('input', event => {
   if (event.target.id === 'course-search') updateResults();
+  if (event.target.id === 'enrol-course' && getCourse(event.target.value)) {
+    event.target.form.querySelector('#enrol-sponsorship-note a').href = `#/sponsorship/${event.target.value}`;
+  }
   if (event.target.name === 'funding' || event.target.name === 'amount') {
     const key = event.target.name;
     event.target.form.querySelectorAll(`.enrolment-route[data-${key}]`).forEach(route => {
@@ -88,7 +97,7 @@ app.addEventListener('input', event => {
       route.disabled = !selected;
     });
   }
-  const draft = event.target.closest('#enrolment-form')?.querySelector('#enrol-draft') || event.target.closest('#enquiry-form')?.querySelector('#enq-draft') || event.target.closest('#interest-form')?.querySelector('#interest-draft') || event.target.closest('#sponsorship-form')?.querySelector('#spon-draft');
+  const draft = event.target.closest('#enquiry-form')?.querySelector('#enq-draft') || event.target.closest('#sponsorship-form')?.querySelector('#spon-draft');
   if (draft) draft.hidden = true;
 });
 // Save a form submission to Supabase through a public intake function; the email draft is still shown.
@@ -119,39 +128,7 @@ async function submitWithStatus(form, status, fn, params) {
   status.textContent = t(lang, result === 'saved' ? 'formSaved' : result === 'limited' ? 'formSaveLimited' : 'formSaveFailed');
   button.disabled = false;
 }
-// Register-interest sign-ups (every programme not yet open for enrolment) are saved as an enquiry with the
-// topic "Course interest: <programme>", and the email draft to the enquiries inbox is still shown.
-// Labels stay in English so the inbox and the reports can be sorted; the visitor's language is recorded too.
-function interestDraft(form) {
-  const data = new FormData(form);
-  const course = getCourse(form.dataset.course);
-  const classLanguage = Object.fromEntries(interestClassLanguages)[data.get('classLanguage')];
-  const learn = form.querySelector('[name="learnLanguage"]');
-  const subject = `[Interest] ${course.title.en}`;
-  const body = [
-    `Programme: ${course.number} ${course.title.en}`,
-    `${t('en', 'enrolName')}: ${data.get('name')}`,
-    `${t('en', 'enrolEmail')}: ${data.get('email')}`,
-    `${t('en', 'enqPhone')}: ${data.get('phone') || '-'}`,
-    ...(learn ? [`${t('en', 'interestWhichLanguage')} ${learn.selectedOptions[0].text}`] : []),
-    `${t('en', 'interestClassLang')}: ${t('en', classLanguage)}`,
-    `Site language: ${lang}`,
-    `Message: ${data.get('message') || '-'}`,
-  ].join('\n');
-  const draft = form.querySelector('#interest-draft');
-  const draftText = draft.querySelector('#interest-draft-text');
-  draftText.value = body;
-  draft.querySelector('#interest-open-email').href = `mailto:${enquiryEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-  draft.hidden = false;
-  draftText.focus();
-  submitWithStatus(form, draft.querySelector('#interest-status'), 'submit_enquiry', {
-    p_full_name: data.get('name'), p_email: data.get('email'), p_phone: (data.get('phone') || '').trim() || null,
-    p_topic: `Course interest: ${course.title.en}`, p_message: body, p_lang: lang,
-  });
-}
 app.addEventListener('submit', event => {
-  const interest = event.target.closest('#interest-form');
-  if (interest) { event.preventDefault(); interestDraft(interest); return; }
   const sponsorship = event.target.closest('#sponsorship-form');
   if (sponsorship) {
     event.preventDefault();
@@ -183,40 +160,6 @@ app.addEventListener('submit', event => {
     });
     return;
   }
-  const form = event.target.closest('#enrolment-form');
-  if (!form) return;
-  event.preventDefault();
-  const data = new FormData(form);
-  const course = form.querySelector('[name="course"]');
-  const subject = `[Student enrolment] ${course.selectedOptions[0].text}`;
-  const body = [
-    `${t(lang, 'enrolName')}: ${data.get('name')}`,
-    `${t(lang, 'enrolEmail')}: ${data.get('email')}`,
-    ...['phone', 'location'].filter(name => data.get(name)?.trim()).map(name => `${t(lang, name === 'phone' ? 'enqPhone' : 'enrolLocation')}: ${data.get(name).trim()}`),
-    `${t(lang, 'enrolCourse')}: ${course.selectedOptions[0].text}`,
-    `${t(lang, 'enrolMessage')}: ${data.get('message') || '-'}`,
-    '',
-    `${t(lang, 'enrolFunding')} ${t(lang, paymentChoices.funding[data.get('funding')])}`,
-    ...[['organisationName', 'enrolOrgName'], ['billingContact', 'enrolOrgContact'], ['billingEmail', 'enrolOrgEmail'], ['billingReference', 'enrolOrgReference']]
-      .filter(([name]) => data.get(name)).map(([name, label]) => `${t(lang, label)}: ${data.get(name)}`),
-    ...(data.get('paymentMethod') ? [`${t(lang, 'enrolPaymentMethod')}: ${t(lang, paymentChoices.paymentMethod[data.get('paymentMethod')])}`] : []),
-    ...(data.get('sponsorship') ? [t(lang, 'enrolSponsorshipYes')] : []),
-    ...(data.get('paymentNote') ? [`${t(lang, 'enrolPaymentNote')}: ${data.get('paymentNote')}`] : []),
-  ].join('\n');
-  const draft = form.querySelector('#enrol-draft');
-  const draftText = draft.querySelector('#enrol-draft-text');
-  draftText.value = body;
-  draft.querySelector('#enrol-open-email').href = `mailto:b.sadik.projects1448@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-  draft.hidden = false;
-  draftText.focus();
-  const text = name => (data.get(name) || '').trim() || null;
-  submitWithStatus(form, draft.querySelector('#enrol-status'), 'submit_enrolment', {
-    p_full_name: data.get('name'), p_email: data.get('email'), p_programme_id: data.get('course'), p_message: text('message'),
-    p_funding_route: data.get('funding'), p_organisation_name: text('organisationName'), p_billing_contact: text('billingContact'),
-    p_billing_email: text('billingEmail'), p_billing_reference: text('billingReference'), p_sponsorship_requested: data.get('sponsorship') === 'yes',
-    p_payment_method: data.get('funding') === 'self' ? data.get('paymentMethod') : null, p_payment_note: text('paymentNote'), p_lang: lang,
-    p_phone: text('phone'), p_location: text('location'),
-  });
 });
 app.addEventListener('click', event => {
   if (event.target.closest('#sound-toggle')) { waveEnabled = !waveEnabled; render(); return; }

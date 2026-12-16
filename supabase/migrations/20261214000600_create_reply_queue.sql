@@ -255,26 +255,8 @@ grant execute on function public.admin_mark_reply_answered(uuid) to authenticate
 grant execute on function public.admin_set_replies_live(boolean) to authenticated;
 grant execute on function public.admin_retry_reply(uuid) to authenticated;
 
--- Every minute, wake the sender, but only when something is waiting.
--- The function URL is this project's; the function itself only sends what is already queued.
+-- The sender schedule is configured separately for each environment after its
+-- Edge Function URL and delivery settings have been verified. A migration must
+-- not install a job that calls another project's function.
 create extension if not exists pg_net;
 create extension if not exists pg_cron;
-
-select cron.schedule(
-  'send-replies',
-  '* * * * *',
-  $cron$
-  select net.http_post(
-    url := 'https://hzgezvavyjxkoxdoellr.supabase.co/functions/v1/send-replies',
-    headers := '{"Content-Type": "application/json"}'::jsonb,
-    body := '{}'::jsonb,
-    timeout_milliseconds := 30000
-  )
-  where exists (
-    select 1 from public.reply_queue w
-    where w.send_status = 'new'
-      or (w.send_status = 'failed' and w.attempts < 3 and w.claimed_at < now() - interval '10 minutes')
-      or (w.send_status = 'sending' and w.attempts < 3 and w.claimed_at < now() - interval '30 minutes')
-  );
-  $cron$
-);

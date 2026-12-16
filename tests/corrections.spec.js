@@ -78,3 +78,17 @@ test('Arabic footer gives the full centre name and website link', async ({ page 
   await expect(footer.locator('a[href="https://as-safinah.org/"]')).toBeVisible();
   await expect(footer).not.toContainText('As Safinah Centre for Humanitarian Excellence');
 });
+
+test('Support page sends donations to One Nation and keeps fees separate', async ({ page }) => {
+  await page.goto('/#/support');
+  const donate = page.locator('#donate a');
+  await expect(donate).toHaveAttribute('href', /^https:\/\/donate\.onenationuk\.org\/donate\?formId=1300/);
+  await expect(donate).toHaveAttribute('target', '_blank');
+  await expect(page.locator('#fees')).toContainText('Course fees and other payments');
+  await expect(page.locator('#fees-link-soon')).toBeVisible();
+  for (const lang of ['ar', 'tr', 'ru']) {
+    await page.evaluate(value => localStorage.setItem('safinah-language', value), lang);
+    await page.reload();
+    expect(await page.locator('#main').innerText()).not.toMatch(/\bsupport[A-Z]\w+/);
+  }
+});

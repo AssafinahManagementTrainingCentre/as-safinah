@@ -3467,3 +3467,25 @@ html[lang='ru'] .desktop-nav a {
     display: none;
   }
 }
+
+/* Support page: donate (One Nation) and fees as two separate routes. */
+.support-routes {
+  margin: 28px auto;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  max-width: 760px;
+  text-align: start;
+}
+.support-routes .deck {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+.support-routes .deck .icon {
+  width: 28px;
+  height: 28px;
+  color: var(--gold);
+}
+.support-routes .notice {
+  margin: 0;
+}

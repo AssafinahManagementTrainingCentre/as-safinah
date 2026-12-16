@@ -442,6 +442,13 @@ const copy = {
     'As Safinah İnsani Mükemmellik Merkezi’nin bir parçası',
     'Часть Центра гуманитарного совершенства As Safinah',
   ],
+  supportDonateTitle: ['Donate', 'تبرّع', 'Bağış yapın', 'Пожертвовать'],
+  supportDonateText: ['Donations go directly to One Nation UK through its secure donation page for As Safinah projects.', 'تذهب التبرعات مباشرة إلى One Nation UK عبر صفحة التبرع الآمنة لمشاريع السفينة.', 'Bağışlar, As Safinah projeleri için güvenli bağış sayfası üzerinden doğrudan One Nation UK’e gider.', 'Пожертвования поступают напрямую в One Nation UK через её защищённую страницу пожертвований для проектов As Safinah.'],
+  supportDonateButton: ['Donate through One Nation', 'تبرّع عبر One Nation', 'One Nation üzerinden bağış yapın', 'Пожертвовать через One Nation'],
+  supportFeesTitle: ['Course fees and other payments', 'رسوم الدورات والمدفوعات الأخرى', 'Kurs ücretleri ve diğer ödemeler', 'Оплата курсов и другие платежи'],
+  supportFeesText: ['Course fees and other payments to the centre are separate from donations.', 'رسوم الدورات والمدفوعات الأخرى للمركز منفصلة عن التبرعات.', 'Kurs ücretleri ve merkeze yapılan diğer ödemeler bağışlardan ayrıdır.', 'Оплата курсов и другие платежи центру не связаны с пожертвованиями.'],
+  supportFeesButton: ['Pay fees and other payments', 'ادفع الرسوم والمدفوعات الأخرى', 'Ücret ve diğer ödemeleri yapın', 'Оплатить курс и другие платежи'],
+  supportFeesSoon: ['The payment link is coming soon. Until then, we confirm the fee and how to pay when we confirm your place.', 'رابط الدفع سيتوفر قريبًا. حتى ذلك الحين، نؤكد لك الرسوم وطريقة الدفع عند تأكيد مقعدك.', 'Ödeme bağlantısı yakında eklenecek. O zamana kadar, yerinizi onayladığımızda ücreti ve ödeme şeklini size bildiririz.', 'Ссылка для оплаты скоро появится. До тех пор мы сообщаем стоимость и способ оплаты, когда подтверждаем ваше место.'],
   copyrightName: ['As Safinah Centre for Humanitarian Excellence', 'مركز السفينة للتميّز الإنساني', 'As Safinah İnsani Mükemmellik Merkezi', 'Центр гуманитарного совершенства As Safinah'],
   footerLine: [
     'Aqrabat, Syria · as-safinah.org · Empowering Communities | Rebuilding Generations',

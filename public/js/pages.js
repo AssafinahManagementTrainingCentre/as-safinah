@@ -1,6 +1,6 @@
 import { courses, getCourse, enrolmentOpen, sharedModuleText } from './catalog.js';
 import { translate as t } from './i18n.js';
-import { readerEnabled } from './config.js';
+import { readerEnabled, config } from './config.js';
 import { icon, shipMark, wheel, courseCard, sectionLabel, breadcrumb, escapeHTML as esc, faq } from './components.js';
 
 const aboutDecks = lang => `<div class="decks-grid">${['train', 'research', 'serve'].map((deck, index) => `<article class="deck"><span class="eyebrow">0${index + 1}${index === 0 ? ` · ${t(lang, 'here')}` : ''}</span><h3>${t(lang, deck)}</h3><p>${t(lang, `${deck}Text`)}</p></article>`).join('')}</div>`;
@@ -71,6 +71,12 @@ export function contactPage(lang) {
   const mottoEnglish = t(lang, 'contactMottoEnglish').split('|');
   return `<section class="contact-page"><div class="contact-frame"><div class="contact-hero"><div class="contact-compass" aria-hidden="true">${icon('compass')}</div><span class="contact-star" aria-hidden="true">✦</span><div class="contact-hero-copy"><p class="eyebrow">${t(lang, 'contactEyebrow')}</p><h1>${t(lang, 'contactTitle')}</h1><h2>${t(lang, 'contactSubtitle')}</h2><p>${t(lang, 'contactIntro')}</p></div></div><div class="contact-pillars">${pillars}</div><section class="contact-pass"><div class="contact-pass-copy"><p class="eyebrow">${t(lang, 'contactPassTitle')}</p><div class="contact-pass-fields">${passField(passenger)}${passField(departs)}${passField(voyage)}${passField(destination)}</div><p>${t(lang, 'contactPassText')}</p></div><div class="contact-pass-qr">${passQr}</div></section><section class="contact-quote"><p class="contact-quote-arabic">${t(lang, 'contactQuoteArabic')}</p><p>${t(lang, 'contactQuote')}</p><strong>${t(lang, 'contactQuoteSource')}</strong></section><div class="contact-divider" aria-hidden="true"><span></span><i></i><span></span></div><section class="contact-details"><div><p class="eyebrow">${details[0]}</p><h2>${details[1]}</h2><p>${details[2]}</p><a href="mailto:${details[3]}">${details[3]}</a><a href="https://${details[4]}" target="_blank" rel="noopener noreferrer">${details[4]}</a></div><div><p class="eyebrow">${details[5]}</p><p class="contact-detail-accent">${details[6]} ${icon('phone')}</p><p>${details[7]}</p><p class="contact-detail-accent">${details[8]} ${icon('phone')}</p><p>${details[9]}</p><p class="contact-detail-accent">${details[10]} ${icon('message')}</p><p>${details[11]}</p></div><div><p class="eyebrow">${details[12]}</p><h2>${details[13]}</h2><p>${details[14]}</p></div></section><div class="contact-qr-bottom"><div class="contact-qr-group">${bottomQrItems[0]}${bottomQrItems[1]}</div><div class="contact-motto"><p>${t(lang, 'contactMottoArabic')}</p><span>${mottoEnglish[0]}</span><span>${mottoEnglish[1]}</span></div><div class="contact-qr-group">${bottomQrItems[2]}${bottomQrItems[3]}</div></div></div></section>`;
 }
+// Support page: donations go to One Nation; course fees and other payments have their own link.
+function supportRoutes(lang) {
+  const external = url => `href="${esc(url)}" target="_blank" rel="noopener noreferrer"`;
+  const fees = config.feesPaymentUrl ? `<a class="outline-button" ${external(config.feesPaymentUrl)}>${t(lang, 'supportFeesButton')}</a>` : `<p class="notice" id="fees-link-soon">${t(lang, 'supportFeesSoon')}</p>`;
+  return `<div class="decks-grid support-routes"><article class="deck" id="donate">${icon('heart')}<h2>${t(lang, 'supportDonateTitle')}</h2><p>${t(lang, 'supportDonateText')}</p><a class="button" ${external(config.donateUrl)}>${t(lang, 'supportDonateButton')}</a></article><article class="deck" id="fees">${icon('log')}<h2>${t(lang, 'supportFeesTitle')}</h2><p>${t(lang, 'supportFeesText')}</p>${fees}</article></div>`;
+}
 const involvementCards = { volunteer: 2, partner: 1, support: 3 };
 export function involvementPage(lang, topic) {
   const index = involvementCards[topic] * 2;
@@ -79,6 +85,7 @@ export function involvementPage(lang, topic) {
     <section class="empty-state">
       <h1>${cards[index]}</h1>
       <p class="lead">${cards[index + 1]}</p>
+      ${topic === 'support' ? supportRoutes(lang) : ''}
       <a class="button" href="#/contact">${t(lang, 'contact')}</a>
     </section>`;
 }

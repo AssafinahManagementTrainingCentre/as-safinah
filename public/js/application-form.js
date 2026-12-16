@@ -2,7 +2,7 @@ import { translate as t } from './i18n.js';
 import { config } from './config.js';
 
 const { applicationSupabaseUrl, applicationTurnstileSiteKey } = config;
-const endpoint = applicationSupabaseUrl + '/functions/v1/submit-application';
+const endpoint = applicationSupabaseUrl + '/functions/v1/submit-verified-application';
 export const onlineApplicationEnabled = /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(applicationSupabaseUrl) &&
   Boolean(applicationTurnstileSiteKey);
 

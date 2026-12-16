@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 // Supabase is replaced with route mocks: nothing is sent to the real project.
 const supabaseUrl = 'https://intake-test.supabase.co';
-const applicationEndpoint = supabaseUrl + '/functions/v1/submit-application';
+const applicationEndpoint = supabaseUrl + '/functions/v1/submit-verified-application';
 
 async function mockIntake(page, result) {
   const calls = [];

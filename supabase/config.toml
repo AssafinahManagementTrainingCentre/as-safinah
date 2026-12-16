@@ -4,5 +4,9 @@ project_id = "as-safinah"
 # Visitors can apply before creating an account. The handler verifies Turnstile.
 verify_jwt = false
 
+[functions.submit-verified-application]
+# New intake can be tested and released without replacing the existing endpoint.
+verify_jwt = false
+
 [functions.send-replies]
 verify_jwt = false

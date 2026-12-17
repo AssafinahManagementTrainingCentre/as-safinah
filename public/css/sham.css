@@ -1,0 +1,750 @@
+/* Voyage of Return (#/sham): light ivory with olive and Damascene patterns, in every site theme. */
+body.sham-mode {
+  --sham-ivory: #f8f2e4;
+  --sham-parchment: #efe5cd;
+  --sham-card: #fffaf0;
+  --sham-olive: #56662f;
+  --sham-olive-deep: #36441c;
+  --sham-gold: #9c7424;
+  --sham-gold-soft: #d8bd7c;
+  --sham-ink: #23301b;
+  --sham-muted: #55584a;
+  --sham-line: #d9ccae;
+  --sham-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%2356662f' stroke-width='1' opacity='.16'%3E%3Cpath d='M32 6l7.5 18.5L58 32l-18.5 7.5L32 58l-7.5-18.5L6 32l18.5-7.5z'/%3E%3Cpath d='M13.6 13.6h36.8v36.8H13.6z' transform='rotate(45 32 32)'/%3E%3Ccircle cx='32' cy='32' r='6'/%3E%3Cpath d='M0 0l6 6M64 0l-6 6M0 64l6-6M64 64l-6-6'/%3E%3C/g%3E%3C/svg%3E");
+  background: var(--sham-ivory) var(--sham-pattern);
+}
+body.sham-mode main {
+  --text: var(--sham-ink);
+  --muted: var(--sham-muted);
+  --gold: var(--sham-gold);
+  --gold-deep: var(--sham-gold);
+  --line: var(--sham-line);
+  --surface: var(--sham-parchment);
+  --surface-2: var(--sham-card);
+  color: var(--sham-ink);
+  color-scheme: light;
+  padding-bottom: 60px;
+}
+body.sham-mode main .button {
+  background: var(--sham-olive);
+  border-color: var(--sham-olive-deep);
+  color: #fdf8ea;
+}
+body.sham-mode main .button:hover {
+  background: var(--sham-olive-deep);
+}
+body.sham-mode main .outline-button {
+  border-color: var(--sham-olive);
+  color: var(--sham-olive-deep);
+  background: transparent;
+}
+body.sham-mode main .outline-button:hover {
+  background: var(--sham-parchment);
+}
+body.sham-mode main .text-link {
+  color: var(--sham-olive-deep);
+}
+.sham {
+  display: grid;
+  gap: 64px;
+}
+.sham h1,
+.sham h2,
+.sham h3 {
+  color: var(--sham-olive-deep);
+  margin: 0;
+}
+.sham p {
+  margin: 0;
+}
+
+/* Hero: a Damascene arch with the As Safinah ship and the voyage route. */
+.sham-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 40px;
+  align-items: center;
+  padding: 56px 52px 0;
+  background: linear-gradient(180deg, var(--sham-card), var(--sham-parchment));
+  border: 1px solid var(--sham-line);
+  border-top: 4px solid var(--sham-olive);
+  overflow: hidden;
+}
+.sham-hero:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--sham-pattern);
+  background-size: 48px;
+  mask-image: linear-gradient(90deg, transparent 30%, #000);
+  pointer-events: none;
+}
+[dir='rtl'] .sham-hero:before {
+  mask-image: linear-gradient(270deg, transparent 30%, #000);
+}
+.sham-hero-copy {
+  position: relative;
+  display: grid;
+  gap: 16px;
+}
+.sham-hero .eyebrow {
+  margin: 0;
+  color: var(--sham-gold);
+}
+.sham-hero h1 {
+  font-size: clamp(2.6rem, 6vw, 4.6rem);
+  font-weight: 500;
+  line-height: 1.05;
+}
+.sham-subtitle {
+  font-size: 1.35rem;
+  font-style: italic;
+  color: var(--sham-gold);
+}
+.sham-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+}
+.sham-hero-art {
+  position: relative;
+  justify-self: center;
+  width: min(280px, 100%);
+  aspect-ratio: 3 / 4;
+  border: 2px solid var(--sham-gold-soft);
+  border-radius: 140px 140px 6px 6px;
+  background: radial-gradient(circle at 50% 35%, #fffdf6, var(--sham-parchment) 70%);
+  display: grid;
+  place-items: center;
+  box-shadow: inset 0 0 0 10px var(--sham-card), inset 0 0 0 11px var(--sham-line);
+}
+.sham-hero-art img {
+  width: 54%;
+  filter: sepia(0.4) hue-rotate(35deg) saturate(0.8) brightness(0.55);
+}
+.sham-star {
+  position: absolute;
+  top: 18px;
+  color: var(--sham-gold);
+  font-size: 1.4rem;
+}
+.sham-route {
+  position: relative;
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 12px -52px 0;
+  background: var(--sham-olive-deep);
+  color: #f6efdc;
+}
+.sham-route div {
+  padding: 16px 24px;
+  border-inline-start: 1px dashed #8a965e;
+}
+.sham-route div:first-child {
+  border-inline-start: 0;
+}
+.sham-route dt {
+  font: 400 0.75rem/1.3 var(--label);
+  letter-spacing: 0.14em;
+  color: var(--sham-gold-soft);
+}
+.sham-route dd {
+  margin: 2px 0 0;
+  font-size: 1.05rem;
+}
+
+/* Quick navigation to each part of the page. */
+.sham-quick {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-top: -40px;
+}
+.sham-quick button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 10px 16px;
+  background: var(--sham-card);
+  border: 1px solid var(--sham-line);
+  color: var(--sham-olive-deep);
+  font: 400 0.85rem/1.3 var(--label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: start;
+}
+.sham-quick button:hover {
+  border-color: var(--sham-olive);
+}
+.sham-quick span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--sham-gold);
+  color: var(--sham-gold);
+}
+
+/* Two purposes. */
+.sham .section-label {
+  color: var(--sham-olive-deep);
+}
+.sham-purposes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.sham-purpose {
+  position: relative;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  padding: 32px;
+  background: var(--sham-card);
+  border: 1px solid var(--sham-line);
+  border-top: 3px solid var(--sham-olive);
+}
+.sham-purpose-vip {
+  border-top-color: var(--sham-gold);
+}
+.sham-purpose .icon {
+  width: 34px;
+  height: 34px;
+  color: var(--sham-olive);
+}
+.sham-purpose-vip .icon {
+  color: var(--sham-gold);
+}
+.sham-purpose-number {
+  position: absolute;
+  inset-inline-end: 24px;
+  top: 16px;
+  font-size: 3rem;
+  line-height: 1;
+  color: var(--sham-line);
+}
+.sham-purpose h3 {
+  font-size: 1.45rem;
+  font-weight: 500;
+  padding-inline-end: 40px;
+}
+.sham-purpose p {
+  color: var(--sham-muted);
+}
+
+/* The VIP Lounge. */
+.sham-lounge {
+  display: grid;
+  gap: 28px;
+  padding: 48px;
+  background: var(--sham-olive-deep) var(--sham-pattern);
+  background-blend-mode: soft-light;
+  color: #f6efdc;
+  border: 1px solid var(--sham-gold);
+  outline: 1px solid var(--sham-gold);
+  outline-offset: -10px;
+}
+.sham-lounge h2,
+.sham-lounge h3 {
+  color: #fbf3df;
+}
+.sham-lounge .eyebrow {
+  color: var(--sham-gold-soft);
+  margin-bottom: 10px;
+}
+.sham-lounge-head {
+  max-width: 760px;
+  display: grid;
+  gap: 10px;
+}
+.sham-lounge-head h2 {
+  font-size: clamp(1.8rem, 3.6vw, 2.6rem);
+  font-weight: 500;
+}
+.sham-lounge-head p:last-child {
+  color: #ddd6bf;
+}
+.sham-dua {
+  margin: 0;
+  padding: 22px 26px;
+  border-inline-start: 3px solid var(--sham-gold-soft);
+  background: rgba(255, 250, 235, 0.06);
+  display: grid;
+  gap: 6px;
+}
+.sham-dua p[lang='ar'] {
+  font: 700 1.9rem/1.6 'Amiri', serif;
+  color: var(--sham-gold-soft);
+}
+.sham-dua cite {
+  font: normal 400 0.75rem/1.3 var(--label);
+  letter-spacing: 0.14em;
+  color: #c8c1a8;
+}
+.sham-lounge-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.sham-lounge-cards article {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  padding: 22px;
+  border: 1px solid rgba(216, 189, 124, 0.45);
+}
+.sham-lounge-cards .icon {
+  width: 28px;
+  height: 28px;
+  color: var(--sham-gold-soft);
+}
+.sham-lounge-cards h3 {
+  font-size: 1.2rem;
+  font-weight: 500;
+}
+.sham-lounge-cards p {
+  font-size: 1rem;
+  color: #ddd6bf;
+}
+body.sham-mode main .sham-lounge .text-link {
+  color: var(--sham-gold-soft);
+  justify-self: start;
+}
+
+/* Ports: fund, project, boarding desk. */
+.sham-form {
+  display: grid;
+  gap: 48px;
+}
+.sham-port {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.sham-port-heading {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 22px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--sham-line);
+}
+.sham-port-heading h2 {
+  font-size: 1.8rem;
+  font-weight: 500;
+}
+.sham-port-heading p {
+  color: var(--sham-muted);
+}
+.sham-port-number {
+  flex: none;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  border: 2px solid var(--sham-gold);
+  box-shadow: inset 0 0 0 4px var(--sham-card), inset 0 0 0 5px var(--sham-gold-soft);
+  background: var(--sham-card);
+  color: var(--sham-olive-deep);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+.sham-port-number small {
+  font: 400 0.55rem/1 var(--label);
+  letter-spacing: 0.12em;
+  color: var(--sham-gold);
+  margin-bottom: 2px;
+}
+.sham-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 14px;
+}
+.sham-choices-funds {
+  grid-template-columns: repeat(4, 1fr);
+}
+.sham-choice {
+  position: relative;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 18px;
+  background: var(--sham-card);
+  border: 1px solid var(--sham-line);
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+}
+.sham-choice:hover {
+  border-color: var(--sham-olive);
+  transform: translateY(-1px);
+}
+.sham-choice input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  cursor: pointer;
+}
+.sham-choice:has(input:checked) {
+  border-color: var(--sham-olive);
+  box-shadow: 0 0 0 2px var(--sham-olive), 0 10px 22px rgba(54, 68, 28, 0.12);
+  background: #fbf8ec;
+}
+.sham-choice:has(input:focus-visible) {
+  outline: 3px solid var(--sham-gold);
+  outline-offset: 3px;
+}
+.sham-choice:has(input:checked):after {
+  content: '✓';
+  position: absolute;
+  top: 10px;
+  inset-inline-end: 12px;
+  color: var(--sham-olive);
+  font-weight: 700;
+}
+.sham-porthole {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2px solid var(--sham-gold);
+  box-shadow: inset 0 0 0 3px var(--sham-card), inset 0 0 0 4px var(--sham-line);
+  color: var(--sham-olive);
+  background: var(--sham-ivory);
+}
+.sham-porthole .icon {
+  width: 24px;
+  height: 24px;
+}
+.sham-choice-text {
+  display: grid;
+  gap: 4px;
+}
+.sham-choice-text strong {
+  font-weight: 600;
+  color: var(--sham-olive-deep);
+  font-size: 1.1rem;
+}
+.sham-choice-text small,
+.sham-unit-text small {
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: var(--sham-muted);
+}
+
+/* Boarding desk. */
+.sham-desk-grid {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+.sham-desk-main {
+  display: grid;
+  gap: 20px;
+  padding: 26px;
+  background: var(--sham-card);
+  border: 1px solid var(--sham-line);
+}
+.sham-modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1px solid var(--sham-olive);
+}
+.sham-modes label {
+  position: relative;
+  cursor: pointer;
+}
+.sham-modes input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  cursor: pointer;
+}
+.sham-modes span {
+  display: block;
+  padding: 13px 10px;
+  text-align: center;
+  font: 400 0.85rem/1.3 var(--label);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--sham-olive-deep);
+}
+.sham-modes input:checked + span {
+  background: var(--sham-olive);
+  color: #fdf8ea;
+}
+.sham-modes input:focus-visible + span {
+  outline: 3px solid var(--sham-gold);
+  outline-offset: -3px;
+}
+.sham-mode-panel label {
+  display: grid;
+  gap: 8px;
+  font-weight: 500;
+}
+.sham-mode-panel label + label {
+  margin-top: 16px;
+}
+.sham-mode-panel select,
+.sham-other-input {
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 14px;
+  border: 1px solid var(--sham-line);
+  background: var(--sham-ivory);
+  color: var(--sham-ink);
+  font-size: 1.15rem;
+}
+.sham-other-input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sham-other-input input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 1.15rem;
+}
+.sham-other-input:focus-within,
+.sham-mode-panel select:focus {
+  outline: 2px solid var(--sham-olive);
+}
+.sham-other-input input:focus {
+  outline: none;
+}
+.sham-units {
+  display: grid;
+  gap: 10px;
+}
+.sham-unit {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--sham-line);
+  background: var(--sham-ivory);
+}
+.sham-unit-text {
+  flex: 1;
+  display: grid;
+  gap: 2px;
+}
+.sham-unit-text strong {
+  color: var(--sham-olive-deep);
+}
+.sham-stepper {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--sham-olive);
+}
+.sham-stepper button {
+  width: 40px;
+  height: 42px;
+  border: 0;
+  background: transparent;
+  color: var(--sham-olive-deep);
+  font-size: 1.3rem;
+}
+.sham-stepper button:hover {
+  background: var(--sham-parchment);
+}
+.sham-stepper input {
+  width: 64px;
+  height: 42px;
+  border: 0;
+  border-inline: 1px solid var(--sham-line);
+  text-align: center;
+  background: var(--sham-card);
+  color: var(--sham-ink);
+  font-size: 1.05rem;
+  -moz-appearance: textfield;
+}
+.sham-stepper input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+}
+
+/* Boarding pass summary. */
+.sham-pass {
+  position: sticky;
+  top: 20px;
+  display: grid;
+  gap: 16px;
+  padding: 26px;
+  background: var(--sham-card);
+  border: 1px solid var(--sham-gold);
+  border-top: 10px solid var(--sham-olive);
+  box-shadow: 0 14px 30px rgba(54, 68, 28, 0.12);
+}
+.sham-pass-title {
+  font: 400 0.78rem/1.3 var(--label);
+  letter-spacing: 0.16em;
+  color: var(--sham-gold);
+}
+.sham-pass dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 16px;
+  margin: 0;
+  padding-bottom: 16px;
+  border-bottom: 2px dashed var(--sham-line);
+}
+.sham-pass dt {
+  font: 400 0.7rem/1.3 var(--label);
+  letter-spacing: 0.14em;
+  color: var(--sham-muted);
+}
+.sham-pass dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+  color: var(--sham-olive-deep);
+}
+.sham-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.sham-total span {
+  font: 400 0.8rem/1.3 var(--label);
+  letter-spacing: 0.14em;
+  color: var(--sham-muted);
+}
+.sham-total strong {
+  font-size: 2rem;
+  font-weight: 600;
+  color: var(--sham-olive-deep);
+  overflow-wrap: anywhere;
+}
+.sham-error {
+  color: #8f2d1f;
+  font-size: 0.95rem;
+}
+.sham-continue {
+  width: 100%;
+}
+.sham-continue.is-disabled {
+  opacity: 0.55;
+}
+.sham-handoff {
+  font-size: 0.92rem;
+  color: var(--sham-muted);
+}
+.sham-reference {
+  display: grid;
+  gap: 8px;
+}
+.sham-reference output {
+  display: block;
+  min-height: 46px;
+  padding: 11px 12px;
+  background: var(--sham-ivory);
+  border: 1px dashed var(--sham-gold);
+  font: 400 0.9rem/1.4 ui-monospace, Menlo, Consolas, monospace;
+  color: var(--sham-ink);
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.sham-copied {
+  min-height: 1.2em;
+  font-size: 0.9rem;
+  color: var(--sham-olive);
+}
+.sham-questions {
+  text-align: center;
+}
+.support-sham {
+  margin-block: 0 24px;
+}
+
+@media (max-width: 980px) {
+  .sham-hero {
+    grid-template-columns: 1fr;
+    padding: 36px 24px 0;
+  }
+  .sham-hero-art {
+    display: none;
+  }
+  .sham-route {
+    margin-inline: -24px;
+  }
+  .sham-quick,
+  .sham-choices-funds {
+    grid-template-columns: 1fr 1fr;
+  }
+  .sham-quick {
+    margin-top: -40px;
+  }
+  .sham-purposes,
+  .sham-lounge-cards,
+  .sham-desk-grid {
+    grid-template-columns: 1fr;
+  }
+  .sham-pass {
+    position: static;
+  }
+  .sham-lounge {
+    padding: 32px 24px;
+  }
+}
+@media (max-width: 560px) {
+  .sham {
+    gap: 48px;
+  }
+  .sham-route {
+    grid-template-columns: 1fr;
+  }
+  .sham-route div {
+    border-inline-start: 0;
+    border-top: 1px dashed #8a965e;
+    padding: 10px 24px;
+  }
+  .sham-route div:first-child {
+    border-top: 0;
+  }
+  .sham-quick {
+    margin-top: -30px;
+  }
+  .sham-choices-funds {
+    grid-template-columns: 1fr;
+  }
+  .sham-purpose,
+  .sham-desk-main,
+  .sham-pass {
+    padding: 20px;
+  }
+  .sham-unit {
+    display: grid;
+    grid-template-columns: 48px 1fr;
+  }
+  .sham-stepper {
+    grid-column: 1 / -1;
+    justify-self: end;
+  }
+  .sham-port-heading {
+    gap: 14px;
+  }
+  .sham-port-number {
+    width: 54px;
+    height: 54px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sham-choice {
+    transition: none;
+  }
+}

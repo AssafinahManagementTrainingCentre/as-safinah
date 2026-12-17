@@ -2,6 +2,7 @@ import { courses, getCourse, enrolmentOpen, sharedModuleText } from './catalog.j
 import { translate as t } from './i18n.js';
 import { readerEnabled, config } from './config.js';
 import { icon, shipMark, wheel, courseCard, sectionLabel, breadcrumb, escapeHTML as esc, faq } from './components.js';
+import { s as sham } from './sham.js';
 
 const aboutDecks = lang => `<div class="decks-grid">${['train', 'research', 'serve'].map((deck, index) => `<article class="deck"><span class="eyebrow">0${index + 1}${index === 0 ? ` · ${t(lang, 'here')}` : ''}</span><h3>${t(lang, deck)}</h3><p>${t(lang, `${deck}Text`)}</p></article>`).join('')}</div>`;
 export function home(lang) {
@@ -85,7 +86,7 @@ export function involvementPage(lang, topic) {
     <section class="empty-state">
       <h1>${cards[index]}</h1>
       <p class="lead">${cards[index + 1]}</p>
-      ${topic === 'support' ? supportRoutes(lang) : ''}
+      ${topic === 'support' ? `${supportRoutes(lang)}<p class="support-sham"><a class="outline-button" href="#/sham">${sham(lang, 'shamTitle')}: ${sham(lang, 'shamSubtitle')} <span aria-hidden="true">→</span></a></p>` : ''}
       <a class="button" href="#/contact">${t(lang, 'contact')}</a>
     </section>`;
 }

@@ -130,7 +130,8 @@ test('student enrolment form lists courses and requires email consent', async ({
   await page.getByLabel('Myself (self-funded)').check();
   await expect(page.locator('#enrol-org-name')).toBeHidden();
   await expect(page.locator('#enrol-payment-method')).toBeVisible();
-  await page.locator('#enrol-payment-method').selectOption('bank-transfer');
+  await expect(page.locator('#enrol-payment-method option:not([disabled])')).toHaveCount(2);
+  await page.locator('#enrol-payment-method').selectOption('cash');
   await expect(page.locator('#enrolment-form button[type=submit]')).toBeDisabled();
   await expect(page.locator('#enrol-status')).toContainText('Online enrolment is unavailable');
 });

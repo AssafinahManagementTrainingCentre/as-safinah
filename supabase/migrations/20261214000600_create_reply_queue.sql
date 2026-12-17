@@ -4,15 +4,16 @@
 -- by pg_cron, writes the reply in the person's language and sends it from the centre's mailbox.
 -- Enquiries that match the questions page get those answers; the rest are marked as needing a
 -- personal reply and the centre gets an alert email. Staff see everything on the admin page.
--- While reply_settings.live is false (the default), every email goes to the test address instead.
+-- While reply_settings.live is false (the default), replies require an explicitly
+-- configured test recipient. The sender refuses to send when it is empty.
 -- Additive only: nothing here drops or deletes.
 
 create table public.reply_settings (
   id boolean primary key default true check (id),
   live boolean not null default false,
-  test_recipient text not null default 'bilalsadik@as-safinah.org',
-  alert_email text not null default 'bilalsadik@as-safinah.org',
-  reply_to text not null default 'bilalsadik@as-safinah.org',
+  test_recipient text not null default '',
+  alert_email text not null default '',
+  reply_to text not null default '',
   updated_at timestamptz not null default now(),
   updated_by text
 );

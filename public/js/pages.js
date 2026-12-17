@@ -1,4 +1,4 @@
-import { courses, getCourse, enrolmentOpen, sharedModuleText } from './catalog.js';
+import { courses, getCourse, sharedModuleText, enrolmentOpen } from './catalog.js';
 import { translate as t } from './i18n.js';
 import { readerEnabled, config } from './config.js';
 import { icon, shipMark, wheel, courseCard, sectionLabel, breadcrumb, escapeHTML as esc, faq } from './components.js';
@@ -22,26 +22,13 @@ function courseVisual(c, lang) {
   if (!c.porthole) return `<div class="course-wheel">${wheel(c, lang, { large: true, links: true })}<p>${t(lang, 'wheelNote')}</p></div>`;
   return `<figure class="course-wheel course-porthole"><a href="assets/${c.porthole}" target="_blank" rel="noopener"><img src="assets/${c.porthole}" width="1400" height="1400" alt="${esc(`${c.title[lang]} — ${t(lang, 'wheelLabel')}`)}" loading="eager"></a><figcaption>${t(lang, 'wheelNote')}</figcaption></figure>`;
 }
-function interestForm(c, lang) {
-  const learn = c.id === 'languages' ? `<label for="interest-learn">${t(lang, 'interestWhichLanguage')}<select id="interest-learn" name="learnLanguage" required><option value="" selected disabled>${t(lang, 'enrolChooseOption')}</option>${t(lang, 'interestLearnOptions').split('|').map((name, index) => `<option value="${['arabic', 'english', 'turkish', 'hebrew'][index]}">${name}</option>`).join('')}</select></label>` : '';
-  return `<section class="course-cta" id="interest" tabindex="-1" aria-labelledby="interest-title"><h2 id="interest-title" class="section-label">${icon('bell')}<span>${t(lang, 'interestTitle')}</span></h2><p class="lead">${t(lang, 'interestIntro')}</p><form class="enrolment-form" id="interest-form" data-course="${esc(c.id)}"><label for="interest-name">${t(lang, 'enrolName')}<input id="interest-name" name="name" type="text" autocomplete="name" maxlength="120" required></label><label for="interest-email">${t(lang, 'enrolEmail')}<input id="interest-email" name="email" type="email" autocomplete="email" maxlength="254" required></label><label for="interest-phone">${t(lang, 'enqPhone')}<input id="interest-phone" name="phone" type="tel" autocomplete="tel" maxlength="40"></label>${learn}<label for="interest-class-lang">${t(lang, 'interestClassLang')}<select id="interest-class-lang" name="classLanguage" required><option value="" selected disabled>${t(lang, 'enrolChooseOption')}</option>${interestClassLanguages.map(([value, key]) => `<option value="${value}">${t(lang, key)}</option>`).join('')}</select></label><label for="interest-message">${t(lang, 'interestMessage')}<textarea id="interest-message" name="message" rows="3" maxlength="1000"></textarea></label><p class="enrolment-privacy">${t(lang, 'enrolPrivacy')}</p><label class="enrolment-consent"><input name="consent" type="checkbox" required><span>${t(lang, 'interestConsent')}</span></label><button class="button" type="submit">${t(lang, 'interestSubmit')}</button>
-    <div id="interest-draft" class="email-draft" hidden>
-      <p class="form-status" id="interest-status" role="status"></p>
-      <label for="interest-draft-text">${t(lang, 'enrolDraft')}</label>
-      <textarea id="interest-draft-text" rows="7" readonly></textarea>
-      <a id="interest-open-email" class="outline-button">${t(lang, 'enrolOpenEmail')}</a>
-      <p class="enrolment-fallback">${t(lang, 'enrolEmailFallback')} <a href="mailto:${enquiryEmail}">${enquiryEmail}</a></p>
-    </div></form></section>`;
-}
-export const interestClassLanguages = [['arabic', 'interestLangArabic'], ['english', 'interestLangEnglish'], ['either', 'interestLangEither']];
 export function coursePage(id, lang) {
   const c = getCourse(id); if (!c) return notFound(lang);
-  const open = enrolmentOpen.includes(c.id);
   const ranged = Boolean(c.ranges);
-  const primary = open ? `<a class="button" href="#/apply/${c.id}">${icon('log')}${t(lang, 'courseEnrolButton')}</a>` : `<button class="button" type="button" data-scroll="interest">${icon('bell')}${t(lang, 'interestButton')}</button>`;
+  const primary = `<a class="button" href="#/apply/${c.id}">${icon('log')}${t(lang, 'courseEnrolButton')}</a>`;
   const moduleLine = i => ranged ? `<p>${t(lang, 'sectionLabel')} ${c.ranges[i]} · ${t(lang, 'sessionLabel')} ${c.sessionRanges[i]}</p>` : i > 3 ? `<p>${esc(sharedModuleText[i - 4][lang])}</p>` : '';
-  const cta = open ? `<section class="course-cta parchment course-enrol" id="enrol"><h2>${icon('log')}${t(lang, 'courseEnrolTitle')}</h2><p>${t(lang, 'courseEnrolText')}</p><a class="button" href="#/apply/${c.id}">${t(lang, 'courseEnrolButton')} <span aria-hidden="true">→</span></a><p class="course-sponsorship">${t(lang, 'sponCourseNote')} <a href="#/sponsorship/${c.id}">${t(lang, 'sponLink')}</a></p></section>` : interestForm(c, lang);
-  return `${breadcrumb([{ label: t(lang, 'programmes'), href: '#/programmes' }, { label: c.title[lang] }], lang)}<section class="course-hero"><div><p class="eyebrow">${t(lang, c.flagship ? 'flagship' : 'programme')} · ${c.number} · ${t(lang, 'courseStage')} ${c.stage}</p>${open ? `<span class="status-pill boarding-pill">${t(lang, 'enrolmentStatus')}</span>` : ''}<h1>${esc(c.title[lang])}</h1><p class="lead italic"><span class="sr-only">${t(lang, 'courseOutcome')}: </span>${esc(c.description[lang])}</p><dl class="course-facts"><div><dt>${t(lang, 'audience')}</dt><dd>${esc(c.audience[lang])}</dd></div><div><dt>${t(lang, 'courseSupports')}</dt><dd>${c.supports.map(s => esc(s[lang])).join(' · ')}</dd></div></dl><div class="badges">${facts(c, lang).map(f => `<span>${esc(f)}</span>`).join('')}</div><div class="actions">${primary}<button class="outline-button" type="button" data-scroll="outline">${icon('compass')}${t(lang, 'outlineAvailable')}</button></div></div>${courseVisual(c, lang)}</section>
+  const cta = `<section class="course-cta parchment course-enrol" id="enrol"><h2>${icon('log')}${t(lang, 'courseEnrolTitle')}</h2><p>${t(lang, 'courseEnrolText')}</p><a class="button" href="#/apply/${c.id}">${t(lang, 'courseEnrolButton')} <span aria-hidden="true">→</span></a><p class="course-sponsorship">${t(lang, 'sponCourseNote')} <a href="#/sponsorship/${c.id}">${t(lang, 'sponLink')}</a></p></section>`;
+  return `${breadcrumb([{ label: t(lang, 'programmes'), href: '#/programmes' }, { label: c.title[lang] }], lang)}<section class="course-hero"><div><p class="eyebrow">${t(lang, c.flagship ? 'flagship' : 'programme')} · ${c.number} · ${t(lang, 'courseStage')} ${c.stage}</p>${enrolmentOpen.includes(c.id) ? `<span class="status-pill boarding-pill">${t(lang, 'enrolmentStatus')}</span>` : ''}<h1>${esc(c.title[lang])}</h1><p class="lead italic"><span class="sr-only">${t(lang, 'courseOutcome')}: </span>${esc(c.description[lang])}</p><dl class="course-facts"><div><dt>${t(lang, 'audience')}</dt><dd>${esc(c.audience[lang])}</dd></div><div><dt>${t(lang, 'courseSupports')}</dt><dd>${c.supports.map(s => esc(s[lang])).join(' · ')}</dd></div></dl><div class="badges">${facts(c, lang).map(f => `<span>${esc(f)}</span>`).join('')}</div><div class="actions">${primary}<button class="outline-button" type="button" data-scroll="outline">${icon('compass')}${t(lang, 'outlineAvailable')}</button></div></div>${courseVisual(c, lang)}</section>
   <section>${sectionLabel(t(lang, 'structure'), 'compass')}<div class="module-grid">${c.modules.map((m, i) => `<a class="module-card" href="#/course/${c.id}/module/${i + 1}"><span class="module-number">${i + 1}</span><div><h2>${esc(m[lang])}</h2>${moduleLine(i)}${i > 3 ? `<span class="eyebrow">${t(lang, 'shared')}</span>` : ''}</div>${icon('compass')}</a>`).join('')}</div>${c.note ? `<p class="course-note">${esc(c.note[lang])}</p>` : ''}</section><section class="parchment outline" id="outline" tabindex="-1"><h2>${icon('book')}${t(lang, 'outline')}</h2><div class="table-scroll" tabindex="0" role="region" aria-label="${t(lang, 'outline')}"><table><thead><tr><th scope="col">${t(lang, 'module')}</th><th scope="col">${t(lang, 'titleColumn')}</th>${ranged ? `<th scope="col">${t(lang, 'sectionLabel')}</th><th scope="col">${t(lang, 'sessionLabel')}</th>` : ''}</tr></thead><tbody>${c.modules.map((m, i) => `<tr><th scope="row">${i + 1}</th><td><a href="#/course/${c.id}/module/${i + 1}">${esc(m[lang])}</a>${i > 3 ? `<small>${t(lang, 'shared')}</small>` : ''}</td>${ranged ? `<td>${c.ranges[i]}</td><td>${c.sessionRanges[i]}</td>` : ''}</tr>`).join('')}</tbody></table></div><p class="outline-note">${t(lang, 'courseOutcome')}: ${esc(c.description[lang])}</p><p class="outline-note">${t(lang, 'courseSessionEnds')}</p><p class="outline-note">${t(lang, 'courseAfter')}</p><p class="outline-note">${t(lang, 'courseDatesFees')} <a href="#/contact">${t(lang, 'contact')}</a></p></section>${c.extraGraphic ? `<figure class="course-extra-graphic"><a href="assets/${c.extraGraphic}" target="_blank" rel="noopener"><img src="assets/${c.extraGraphic}" width="1400" height="1400" alt="Four languages · أربع لغات — English, العربية, Türkçe, עברית" loading="lazy"></a></figure>` : ''}${cta}<div class="course-faq">${faq(lang)}</div>`;
 }
 export function modulePage(id, number, lang) {
@@ -93,51 +80,52 @@ export function involvementPage(lang, topic) {
 const choice = (lang, key) => { const entries = Object.entries(paymentChoices[key]); const only = entries.length === 1; return `${only ? '' : `<option value="" selected disabled>${t(lang, 'enrolChooseOption')}</option>`}${entries.map(([value, label]) => `<option value="${value}"${only ? ' selected' : ''}>${t(lang, label)}</option>`).join('')}`; };
 export const paymentChoices = {
   funding: { organisation: 'enrolFundingOrganisation', self: 'enrolFundingSelf' },
-  // Cash at the centre only for now (Bilal, 16 Dec 2026). Bank transfer, card and other stay valid in the database
-  // (earlier registrations use them); add them back here when they are offered again.
-  paymentMethod: { cash: 'enrolMethodCash' },
+  paymentMethod: { 'sham-cash': 'enrolMethodShamCash', cash: 'enrolMethodCash' },
 };
 // What happens after an enrolment request, shown above the form.
 function enrolmentSteps(lang) {
   return `<section class="enrolment-steps" aria-labelledby="enrol-steps-title"><h2 id="enrol-steps-title" class="section-label">${icon('compass')}<span>${t(lang, 'enrolStepsTitle')}</span></h2><ol>${[1, 2, 3, 4].map(n => `<li>${t(lang, `enrolStep${n}`)}</li>`).join('')}</ol></section>`;
 }
 // Each route's fields sit in a disabled fieldset until that route is chosen, so hidden required fields never block sending.
-function paymentFields(lang) {
+function paymentFields(lang, selected) {
   const field = (id, name, label, attrs) => `<label for="${id}">${t(lang, label)}<input id="${id}" name="${name}" ${attrs}></label>`;
   return `<fieldset class="enrolment-payment"><legend>${t(lang, 'enrolPaymentTitle')}</legend><p class="enrolment-privacy">${t(lang, 'enrolPaymentIntro')}</p><fieldset class="enrolment-funding"><legend>${t(lang, 'enrolFunding')}</legend>${Object.entries(paymentChoices.funding).map(([value, label]) => `<label class="enrolment-choice"><input type="radio" name="funding" value="${value}" required><span>${t(lang, label)}</span></label>`).join('')}</fieldset>
     <fieldset class="enrolment-route" data-funding="organisation" hidden disabled>${field('enrol-org-name', 'organisationName', 'enrolOrgName', 'type="text" autocomplete="organization" maxlength="160" required')}${field('enrol-org-contact', 'billingContact', 'enrolOrgContact', 'type="text" maxlength="120" required')}${field('enrol-org-email', 'billingEmail', 'enrolOrgEmail', 'type="email" maxlength="254" required')}${field('enrol-org-reference', 'billingReference', 'enrolOrgReference', 'type="text" maxlength="80"')}</fieldset>
     <fieldset class="enrolment-route" data-funding="self" hidden disabled><label for="enrol-payment-method">${t(lang, 'enrolPaymentMethod')}<select id="enrol-payment-method" name="paymentMethod" required>${choice(lang, 'paymentMethod')}</select></label></fieldset>
-    <div class="enrolment-sponsorship"><label class="enrolment-choice"><input type="checkbox" name="sponsorship" value="yes" aria-describedby="enrol-sponsorship-note"><span>${t(lang, 'enrolSponsorship')}</span></label><p class="enrolment-privacy" id="enrol-sponsorship-note">${t(lang, 'enrolSponsorshipNote')} <a href="#/sponsorship">${t(lang, 'sponLink')}</a></p></div>
+    <div class="enrolment-sponsorship"><label class="enrolment-choice"><input type="checkbox" name="sponsorship" value="yes" aria-describedby="enrol-sponsorship-note"><span>${t(lang, 'enrolSponsorship')}</span></label><p class="enrolment-privacy" id="enrol-sponsorship-note">${t(lang, 'enrolSponsorshipNote')} <a href="#/sponsorship/${esc(selected)}">${t(lang, 'sponLink')}</a></p></div>
     <label for="enrol-payment-note">${t(lang, 'enrolPaymentNote')}<textarea id="enrol-payment-note" name="paymentNote" rows="2" maxlength="500"></textarea></label></fieldset>`;
 }
-// #/apply shows every programme to choose from. #/apply/<course> shows the enrolment form for an open
-// programme, or the register-interest form for one still in development.
+// The chooser and programme pages open the same application form.
 const courseLinks = (c, lang) => `<p class="choice-links"><a href="#/course/${esc(c.id)}">${t(lang, 'applyDetails')}</a><a href="#/apply">${t(lang, 'applyChange')}</a></p>`;
-const courseBadge = (c, lang) => enrolmentOpen.includes(c.id) ? `<span class="choice-badge open">${t(lang, 'applyOpenBadge')}</span>` : `<span class="choice-badge">${t(lang, 'openModules')}</span>`;
+const courseBadge = lang => `<span class="choice-badge open">${t(lang, 'applyOpenBadge')}</span>`;
 function courseChooser(lang) {
   const cards = courses.map(c => {
-    const open = enrolmentOpen.includes(c.id);
     const media = c.porthole ? `<img src="assets/${esc(c.porthole)}" alt="" width="1400" height="1400" loading="lazy">` : icon(c.icon);
-    return `<article class="choice-card${open ? ' is-open' : ''}"><a class="choice-media" href="#/apply/${esc(c.id)}" tabindex="-1" aria-hidden="true">${media}</a><div class="choice-body"><p class="choice-meta"><span>${t(lang, 'programme')} ${c.number}</span>${courseBadge(c, lang)}</p><h2><a href="#/apply/${esc(c.id)}">${esc(c.title[lang])}</a></h2>${c.description ? `<p>${esc(c.description[lang])}</p>` : ''}<a class="${open ? 'button' : 'outline-button'} choice-action" href="#/apply/${esc(c.id)}">${t(lang, open ? 'applyRegister' : 'interestButton')} <span aria-hidden="true">→</span></a></div></article>`;
+    return `<article class="choice-card is-open"><a class="choice-media" href="#/apply/${esc(c.id)}" tabindex="-1" aria-hidden="true">${media}</a><div class="choice-body"><p class="choice-meta"><span>${t(lang, 'programme')} ${c.number}</span>${courseBadge(lang)}</p><h2><a href="#/apply/${esc(c.id)}">${esc(c.title[lang])}</a></h2>${c.description ? `<p>${esc(c.description[lang])}</p>` : ''}<a class="button choice-action" href="#/apply/${esc(c.id)}">${t(lang, 'applyRegister')} <span aria-hidden="true">→</span></a></div></article>`;
   }).join('');
   return `${breadcrumb([{ label: t(lang, 'applyTitle') }], lang)}<section class="enrolment-page course-chooser"><header class="page-heading"><p class="eyebrow">${t(lang, 'contactPassTitle')}</p><h1>${t(lang, 'applyTitle')}</h1><p class="lead">${t(lang, 'applyIntro')}</p></header><div class="choice-grid">${cards}</div></section>`;
 }
 function courseHeading(c, lang, lead) {
-  return `${breadcrumb([{ label: t(lang, 'applyTitle'), href: '#/apply' }, { label: c.title[lang] }], lang)}<header class="page-heading"><p class="eyebrow choice-meta"><span>${t(lang, 'programme')} ${c.number}</span>${courseBadge(c, lang)}</p><h1>${esc(c.title[lang])}</h1><p class="lead">${lead}</p>${courseLinks(c, lang)}</header>`;
+  return `${breadcrumb([{ label: t(lang, 'applyTitle'), href: '#/apply' }, { label: c.title[lang] }], lang)}<header class="page-heading"><p class="eyebrow choice-meta"><span>${t(lang, 'programme')} ${c.number}</span>${courseBadge(lang)}</p><h1>${esc(c.title[lang])}</h1><p class="lead">${lead}</p>${courseLinks(c, lang)}</header>`;
 }
-export function enrolmentPage(lang, selected = '') {
+export function enrolmentPage(lang, selected = '', online = false) {
   const chosen = getCourse(selected);
   if (!chosen) return courseChooser(lang);
-  if (!enrolmentOpen.includes(chosen.id)) return `<section class="enrolment-page">${courseHeading(chosen, lang, esc(chosen.description?.[lang] || ''))}${interestForm(chosen, lang)}</section>`;
-  const options = courses.map(course => enrolmentOpen.includes(course.id) ? `<option value="${esc(course.id)}"${course.id === selected ? ' selected' : ''}>${esc(course.title[lang])}</option>` : `<option value="${esc(course.id)}" disabled>${esc(course.title[lang])} · ${t(lang, 'preparing')}</option>`).join('');
-  return `<section class="enrolment-page">${courseHeading(chosen, lang, t(lang, 'enrolIntro'))}${enrolmentSteps(lang)}<form class="enrolment-form" id="enrolment-form"><label for="enrol-name">${t(lang, 'enrolName')}<input id="enrol-name" name="name" type="text" autocomplete="name" maxlength="120" required></label><label for="enrol-email">${t(lang, 'enrolEmail')}<input id="enrol-email" name="email" type="email" autocomplete="email" maxlength="254" required></label><label for="enrol-phone">${t(lang, 'enqPhone')}<input id="enrol-phone" name="phone" type="tel" autocomplete="tel" maxlength="40"></label><label for="enrol-location">${t(lang, 'enrolLocation')}<input id="enrol-location" name="location" type="text" autocomplete="address-level2" maxlength="120"></label><label for="enrol-course">${t(lang, 'enrolCourse')}<select id="enrol-course" name="course" required><option value=""${enrolmentOpen.includes(selected) ? '' : ' selected'} disabled>${t(lang, 'enrolSelectCourse')}</option>${options}</select></label><label for="enrol-message">${t(lang, 'enrolMessage')}<textarea id="enrol-message" name="message" rows="4" maxlength="1000"></textarea></label>${paymentFields(lang)}<p class="enrolment-privacy">${t(lang, 'enrolPrivacy')}</p><label class="enrolment-consent"><input name="consent" type="checkbox" required><span>${t(lang, 'enrolConsent')}</span></label><button class="button" type="submit">${t(lang, 'enrolSubmit')}</button>
-    <div id="enrol-draft" hidden>
-      <p class="form-status" id="enrol-status" role="status"></p>
-      <label for="enrol-draft-text">${t(lang, 'enrolDraft')}</label>
-      <textarea id="enrol-draft-text" rows="6" readonly></textarea>
-      <a id="enrol-open-email" class="outline-button">${t(lang, 'enrolOpenEmail')}</a>
-      <p class="enrolment-fallback">${t(lang, 'enrolEmailFallback')} <a href="mailto:b.sadik.projects1448@gmail.com">b.sadik.projects1448@gmail.com</a></p>
-    </div></form></section>`;
+  const options = courses.map(course => `<option value="${esc(course.id)}"${course.id === selected ? ' selected' : ''}>${esc(course.title[lang])}</option>`).join('');
+  return `<section class="enrolment-page">${courseHeading(chosen, lang, t(lang, 'enrolIntro'))}${enrolmentSteps(lang)}<form class="enrolment-form" id="enrolment-form"><fieldset class="enrolment-fields"><label for="enrol-name">${t(lang, 'enrolName')}<input id="enrol-name" name="name" type="text" autocomplete="name" maxlength="120" required></label><label for="enrol-email">${t(lang, 'enrolEmail')}<input id="enrol-email" name="email" type="email" autocomplete="email" maxlength="254" required></label><label for="enrol-phone">${t(lang, 'enqPhone')}<input id="enrol-phone" name="phone" type="tel" autocomplete="tel" maxlength="40"></label><label for="enrol-location">${t(lang, 'enrolLocation')}<input id="enrol-location" name="location" type="text" autocomplete="address-level2" maxlength="120"></label><label for="enrol-course">${t(lang, 'enrolCourse')}<select id="enrol-course" name="course" required><option value=""${selected ? '' : ' selected'} disabled>${t(lang, 'enrolSelectCourse')}</option>${options}</select></label><label for="enrol-message">${t(lang, 'enrolMessage')}<textarea id="enrol-message" name="message" rows="4" maxlength="1000"></textarea></label>${paymentFields(lang, selected)}<p class="enrolment-privacy">${t(lang, 'enrolPrivacy')}</p><label class="enrolment-consent"><input name="consent" type="checkbox" required><span>${t(lang, 'enrolConsent')}</span></label><div id="enrol-turnstile"></div><button class="button" type="submit" disabled>${t(lang, 'enrolSubmit')}</button></fieldset>
+    <p id="enrol-status" role="status" aria-atomic="true">${online ? '' : t(lang, 'enrolUnavailable')}</p>
+       <section id="enrol-payment" aria-labelledby="enrol-payment-title" hidden>
+         <h2 id="enrol-payment-title">${t(lang, 'enrolShamCashTitle')}</h2>
+         <p class="notice" id="enrol-payment-test" hidden>${t(lang, 'enrolPaymentTest')}</p>
+         <dl>
+           <dt>${t(lang, 'enrolPaymentAmount')}</dt><dd id="enrol-payment-amount"></dd>
+           <dt>${t(lang, 'enrolPaymentRecipient')}</dt><dd><bdi id="enrol-payment-recipient"></bdi></dd>
+           <dt>${t(lang, 'enrolPaymentComment')}</dt><dd><bdi dir="ltr" id="enrol-payment-comment"></bdi></dd>
+         </dl>
+         <button type="button" class="outline-button" id="enrol-payment-copy" hidden>${t(lang, 'enrolPaymentCopy')}</button>
+         <span id="enrol-payment-copy-status" role="status"></span>
+         <p>${t(lang, 'enrolPaymentReview')}</p>
+       </section></form></section>`;
 }
 const enquiryGroups = [[1, 8], [9, 12], [13, 16], [17, 18]];
 export const enquiryEmail = 'bilalsadik@as-safinah.org';

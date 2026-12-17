@@ -20,13 +20,8 @@ for (const lang of ['en', 'ar', 'tr', 'ru']) {
       await expect(main.locator('#outline tbody tr')).toHaveCount(6);
       await expect(main).not.toContainText('undefined');
       expect(await main.innerText()).not.toMatch(keyLike);
-      if (id === 'management') {
-        await expect(main.locator('a[href="#/apply/management"]')).toHaveCount(2);
-        await expect(main.locator('#interest-form')).toHaveCount(0);
-      } else {
-        await expect(main.locator('#interest-form')).toBeVisible();
-        await expect(main.locator('a[href^="#/apply"]')).toHaveCount(0);
-      }
+      await expect(main.locator(`a[href="#/apply/${id}"]`)).toHaveCount(2);
+      await expect(main.locator('#interest-form')).toHaveCount(0);
     });
   }
 }
@@ -43,39 +38,10 @@ test('course pages use the brochure names and porthole graphics', async ({ page 
   await expect(page.locator('.course-extra-graphic img')).toHaveAttribute('src', 'assets/portholes/four-languages.webp');
 });
 
-test('register interest saves an enquiry and builds an email draft for the programme', async ({ page }) => {
-  const calls = [];
-  await page.addInitScript(() => { window.SAFINAH_CONFIG = { supabaseUrl: 'https://intake-test.supabase.co', supabaseKey: 'publishable-test-key' }; });
-  await page.route('https://intake-test.supabase.co/rest/v1/rpc/*', route => {
-    calls.push({ fn: route.request().url().split('/').pop(), body: route.request().postDataJSON() });
-    return route.fulfill({ json: '11111111-1111-4111-8111-111111111111' });
-  });
-  await page.goto('/#/course/languages');
-  await page.getByRole('button', { name: 'Register interest' }).first().click();
-  await expect(page.locator('#interest')).toBeFocused();
-  await page.locator('#interest-name').fill('Test Learner');
-  await page.locator('#interest-email').fill('learner@example.com');
-  await page.locator('#interest-learn').selectOption('turkish');
-  await page.locator('#interest-class-lang').selectOption('arabic');
-  await page.locator('#interest-form button[type="submit"]').click();
-  await expect(page.locator('#interest-draft')).toBeHidden();
-  await page.locator('#interest-form [name="consent"]').check();
-  await page.locator('#interest-form button[type="submit"]').click();
-  await expect(page.locator('#interest-draft-text')).toHaveValue(/04 Languages[\s\S]*Test Learner[\s\S]*learner@example\.com[\s\S]*Turkish[\s\S]*Arabic/);
-  const href = await page.locator('#interest-open-email').getAttribute('href');
-  expect(href).toContain('mailto:bilalsadik@as-safinah.org');
-  expect(decodeURIComponent(href)).toContain('[Interest] Languages');
-  await expect(page.locator('#interest-status')).toHaveAttribute('data-state', 'saved');
-  expect(calls).toHaveLength(1);
-  expect(calls[0].fn).toBe('submit_enquiry');
-  expect(calls[0].body).toMatchObject({ p_full_name: 'Test Learner', p_email: 'learner@example.com', p_phone: null, p_topic: 'Course interest: Languages', p_lang: 'en' });
-  expect(calls[0].body.p_message).toMatch(/Turkish[\s\S]*Arabic/);
-});
-
 test('Management enrol button opens the enrolment form with the course chosen', async ({ page }) => {
   await page.goto('/#/course/management');
   await page.locator('.course-hero a[href="#/apply/management"]').click();
   await expect(page.locator('#enrol-course')).toHaveValue('management');
   await page.goto('/#/apply/leadership');
-  await expect(page.locator('#interest-form')).toHaveAttribute('data-course', 'leadership');
+  await expect(page.locator('#enrol-course')).toHaveValue('leadership');
 });

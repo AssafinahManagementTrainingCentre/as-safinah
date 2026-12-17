@@ -53,9 +53,13 @@ test('Turkish keeps the brand as AS SAFINAH without a dotted capital I', async (
   }
 });
 
-test('home has no blank picture tiles and sound starts off', async ({ page }) => {
+test('home shows the supplied photos and sound starts off', async ({ page }) => {
   await page.goto('/#/');
-  await expect(page.locator('.visual-strip')).toHaveCount(0);
+  await expect(page.locator('.visual-strip img')).toHaveCount(3);
+  for (const image of await page.locator('.visual-strip img').all()) {
+    await expect(image).toHaveJSProperty('complete', true);
+    expect(await image.evaluate(element => element.naturalWidth)).toBeGreaterThan(0);
+  }
   await expect(page.locator('#sound-toggle')).toHaveAttribute('aria-pressed', 'false');
   await page.locator('#sound-toggle').click();
   await expect(page.locator('#sound-toggle')).toHaveAttribute('aria-pressed', 'true');

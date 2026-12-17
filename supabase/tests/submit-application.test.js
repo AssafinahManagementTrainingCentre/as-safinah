@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { courses, enrolmentOpen } from "../../public/js/catalog.js";
+import { courses } from "../../public/js/catalog.js";
 import { handleApplication } from "../functions/submit-application/handler.js";
 
 const config = {
@@ -50,8 +50,8 @@ function submit(body, origin = config.origin) {
 
 const verifiedChallenge = { success: true, hostname: "training.example", action: "student-application" };
 
-test("the endpoint confirms a saved application for every programme open for enrolment", async () => {
-  for (const course of courses.filter(c => enrolmentOpen.includes(c.id))) {
+test("the legacy endpoint still accepts Management applications", async () => {
+  for (const course of courses.filter(c => c.id === "management")) {
     const destinations = [];
     const response = await handleApplication(submit({ ...application, programmeId: course.id }), config, async (url, options) => {
       destinations.push(String(url));

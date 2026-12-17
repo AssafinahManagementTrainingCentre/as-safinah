@@ -4,5 +4,21 @@ project_id = "as-safinah"
 # Visitors can apply before creating an account. The handler verifies Turnstile.
 verify_jwt = false
 
+[functions.submit-verified-application]
+# New intake can be tested and released without replacing the existing endpoint.
+verify_jwt = false
+
 [functions.send-replies]
 verify_jwt = false
+
+[functions.deliver-applications]
+# The worker requires its own server-only secret.
+verify_jwt = false
+
+[functions.confirm-telegram-payment]
+# Telegram sends the configured webhook secret instead of a Supabase JWT.
+verify_jwt = false
+
+[functions.course-material]
+# The endpoint checks a student JWT and the current entitlement through PostgREST.
+verify_jwt = true

@@ -12,7 +12,7 @@ export const sponsorshipChoices = {
 };
 
 export function sponsorshipPage(lang, selected = '') {
-  if (!enrolmentOpen.includes(selected)) selected = enrolmentOpen.length === 1 ? enrolmentOpen[0] : '';
+  if (!enrolmentOpen.includes(selected)) selected = enrolmentOpen[0];
   const options = courses.map(course => enrolmentOpen.includes(course.id) ? `<option value="${esc(course.id)}"${course.id === selected ? ' selected' : ''}>${esc(course.title[lang])}</option>` : `<option value="${esc(course.id)}" disabled>${esc(course.title[lang])} · ${t(lang, 'preparing')}</option>`).join('');
   const field = (id, name, label, attrs) => `<label for="${id}">${t(lang, label)}<input id="${id}" name="${name}" ${attrs}></label>`;
   const area = (id, name, label, hint, attrs) => `<label for="${id}">${t(lang, label)}${hint ? `<small class="field-hint" id="${id}-hint">${t(lang, hint)}</small>` : ''}<textarea id="${id}" name="${name}" ${hint ? `aria-describedby="${id}-hint" ` : ''}${attrs}></textarea></label>`;

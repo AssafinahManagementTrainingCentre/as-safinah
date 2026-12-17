@@ -69,7 +69,7 @@ test('required answers block sending', async ({ page }) => {
 
 test('the form is linked from enrolment, the Management page and the footer', async ({ page }) => {
   await page.goto('/#/apply/management');
-  await page.locator('#enrol-sponsorship-note a[href="#/sponsorship"]').click();
+  await page.locator('#enrol-sponsorship-note a[href="#/sponsorship/management"]').click();
   await expect(page.locator('h1')).toHaveText('Sponsorship application');
   await page.goto('/#/course/management');
   await expect(page.locator('.course-sponsorship a')).toHaveAttribute('href', '#/sponsorship/management');

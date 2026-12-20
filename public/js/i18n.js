@@ -651,23 +651,35 @@ const copy = {
     'WhatsApp numarası (ülke koduyla)',
     'Номер WhatsApp (с кодом страны)',
   ],
+  enrolMessengerChoice: [
+    'How should we contact you?',
+    'كيف تفضّل أن نتواصل معك؟',
+    'Sizinle nasıl iletişim kuralım?',
+    'Как с вами связаться?',
+  ],
+  enrolMessengerSelect: [
+    'Choose WhatsApp or Telegram',
+    'اختر واتساب أو تيليغرام',
+    'WhatsApp veya Telegram seçin',
+    'Выберите WhatsApp или Telegram',
+  ],
+  enrolWhatsappRequired: [
+    'Enter your WhatsApp number.',
+    'أدخل رقم واتساب الخاص بك.',
+    'WhatsApp numaranızı girin.',
+    'Укажите номер WhatsApp.',
+  ],
+  enrolTelegramRequired: [
+    'Enter your Telegram username or link.',
+    'أدخل اسم مستخدم تيليغرام أو الرابط.',
+    'Telegram kullanıcı adınızı veya bağlantınızı girin.',
+    'Укажите имя пользователя Telegram или ссылку.',
+  ],
   enrolTelegram: [
     'Telegram username or link',
     'اسم مستخدم تيليغرام أو الرابط',
     'Telegram kullanıcı adı veya bağlantısı',
     'Имя пользователя Telegram или ссылка',
-  ],
-  enrolMessengerHint: [
-    'Enter at least one messenger contact so we can reach you.',
-    'أدخل وسيلة تواصل واحدة على الأقل عبر واتساب أو تيليغرام لنتمكن من التواصل معك.',
-    'Size ulaşabilmemiz için en az bir WhatsApp veya Telegram iletişim bilgisi girin.',
-    'Укажите хотя бы один контакт в WhatsApp или Telegram, чтобы мы могли с вами связаться.',
-  ],
-  enrolMessengerRequired: [
-    'Enter a WhatsApp number or Telegram contact.',
-    'أدخل رقم واتساب أو وسيلة تواصل عبر تيليغرام.',
-    'WhatsApp numarası veya Telegram iletişim bilgisi girin.',
-    'Укажите номер WhatsApp или контакт Telegram.',
   ],
   enrolStepsTitle: [
     'WHAT HAPPENS NEXT',

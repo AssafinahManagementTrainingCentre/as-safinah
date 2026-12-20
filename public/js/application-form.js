@@ -52,6 +52,7 @@ export function mountOnlineApplication(form, lang) {
   const status = form.querySelector('#enrol-status');
   const button = form.querySelector('button[type="submit"]');
   const host = form.querySelector('#enrol-turnstile');
+  const messenger = form.querySelector('#enrol-messenger');
   const whatsapp = form.querySelector('#enrol-phone');
   const telegram = form.querySelector('#enrol-telegram');
   let turnstile;
@@ -62,9 +63,17 @@ export function mountOnlineApplication(form, lang) {
 
   const setStatus = key => { status.textContent = key ? t(lang, key) : ''; };
   const updateButton = () => { button.disabled = !token || sending || complete; };
-  const updateMessengerValidity = () => whatsapp.setCustomValidity(
-    whatsapp.value.trim() || telegram.value.trim() ? '' : t(lang, 'enrolMessengerRequired')
-  );
+  const updateMessengerValidity = () => {
+    const isWhatsapp = messenger.value === 'whatsapp';
+    const isTelegram = messenger.value === 'telegram';
+    whatsapp.disabled = !isWhatsapp;
+    telegram.disabled = !isTelegram;
+    whatsapp.closest('label').hidden = !isWhatsapp;
+    telegram.closest('label').hidden = !isTelegram;
+    whatsapp.setCustomValidity(isWhatsapp && !whatsapp.value.trim() ? t(lang, 'enrolWhatsappRequired') : '');
+    telegram.setCustomValidity(isTelegram && !telegram.value.trim() ? t(lang, 'enrolTelegramRequired') : '');
+  };
+  messenger.addEventListener('change', updateMessengerValidity);
   whatsapp.addEventListener('input', updateMessengerValidity);
   telegram.addEventListener('input', updateMessengerValidity);
   updateMessengerValidity();

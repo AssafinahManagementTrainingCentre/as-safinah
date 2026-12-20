@@ -103,8 +103,7 @@ function courseHeading(c, lang, lead) {
 }
 function messengerFields(lang) {
   return `<label for="enrol-messenger">${t(lang, 'enrolMessengerChoice')}<select id="enrol-messenger" name="messenger" required><option value="" selected disabled>${t(lang, 'enrolMessengerSelect')}</option><option value="whatsapp">WhatsApp</option><option value="telegram">Telegram</option></select></label>
-    <label for="enrol-phone" id="enrol-phone-label" hidden>${t(lang, 'enrolWhatsapp')}<input id="enrol-phone" name="phone" type="tel" autocomplete="tel" dir="ltr" maxlength="40" placeholder="+963 …" disabled></label>
-    <label for="enrol-telegram" id="enrol-telegram-label" hidden>${t(lang, 'enrolTelegram')}<input id="enrol-telegram" name="telegramContact" type="text" dir="ltr" maxlength="120" placeholder="@username" disabled></label>`;
+    <label for="enrol-contact" id="enrol-contact-label" hidden>${t(lang, 'enrolContact')}<input id="enrol-contact" type="text" dir="ltr" disabled></label>`;
 }
 export function enrolmentPage(lang, selected = '', online = false) {
   const chosen = getCourse(selected);

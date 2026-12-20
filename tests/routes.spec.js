@@ -40,7 +40,7 @@ test('Apply stays out of the header and the hero opens the student enrolment for
   await expect(page.locator('header a.apply-button')).toHaveCount(0);
   await page.locator('.hero a[href="#/apply"]').click();
   await expect(page).toHaveURL(/#\/apply$/);
-  await expect(page.locator('.choice-card')).toHaveCount(7);
+  await expect(page.locator('#enrolment-form')).toBeVisible();
 });
 
 test('mobile menu Apply link opens the student enrolment form', async ({ page }) => {
@@ -49,7 +49,7 @@ test('mobile menu Apply link opens the student enrolment form', async ({ page })
   await page.locator('#menu-toggle').click();
   await page.locator('#mobile-menu a[href="#/apply"]').click();
   await expect(page).toHaveURL(/#\/apply$/);
-  await expect(page.locator('.choice-card')).toHaveCount(7);
+  await expect(page.locator('#enrolment-form')).toBeVisible();
 });
 
 test('footer links open their own information pages', async ({ page }) => {
@@ -76,7 +76,7 @@ test('account page has no enrolment form', async ({ page }) => {
 test('legacy welcome link opens Apply', async ({ page }) => {
   await page.goto('/welcome.html');
   await expect(page).toHaveURL(/#\/apply$/);
-  await expect(page.locator('.choice-card')).toHaveCount(7);
+  await expect(page.locator('#enrolment-form')).toBeVisible();
 });
 
 test('contact page renders its main reference sections', async ({ page }) => {
@@ -87,25 +87,26 @@ test('contact page renders its main reference sections', async ({ page }) => {
   await expect(page.locator('.contact-details')).toBeVisible();
 });
 
-test('Apply page offers enrolment for all seven programmes', async ({ page }) => {
+test('Apply page shows the enrolment form with all seven programmes', async ({ page }) => {
   await page.goto('/#/apply');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Courses on offer');
-  await expect(page.locator('.choice-card')).toHaveCount(7);
-  await expect(page.locator('.choice-card.is-open')).toHaveCount(7);
-  await expect(page.locator('.choice-card.is-open h2').first()).toHaveText('Management Development');
-  await page.locator('.choice-card.is-open .choice-action').first().click();
-  await expect(page).toHaveURL(/#\/apply\/management$/);
   await expect(page.locator('#enrolment-form')).toBeVisible();
-  await page.getByRole('link', { name: 'Choose another programme' }).click();
-  await page.locator('.choice-card', { hasText: 'Leadership Development' }).locator('.choice-action').click();
-  await expect(page).toHaveURL(/#\/apply\/leadership$/);
+  await expect(page.locator('#enrol-course')).toHaveValue('');
+  await expect(page.locator('#enrol-course option:not([disabled])')).toHaveCount(7);
+  await page.locator('#enrol-course').selectOption('leadership');
   await expect(page.locator('#enrol-course')).toHaveValue('leadership');
+  await page.goto('/#/apply/management');
+  await expect(page.locator('#enrol-course')).toHaveValue('management');
+  await page.getByRole('link', { name: 'Choose another programme' }).click();
+  await expect(page).toHaveURL(/#\/apply$/);
+  await expect(page.locator('#enrol-course')).toHaveValue('');
   for (const code of ['ar', 'tr', 'ru']) {
     await page.evaluate(lang => localStorage.setItem('safinah-language', lang), code);
     await page.goto('/#/apply');
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('lang', code);
-    await expect(page.locator('.course-chooser')).not.toContainText(/apply[A-Z]|openModules|interestButton/);
+    await expect(page.locator('#enrolment-form')).toBeVisible();
+    await expect(page.locator('.enrolment-page')).not.toContainText(/apply[A-Z]|enrol[A-Z]/);
   }
 });
 

@@ -67,8 +67,9 @@ test('all seven programmes submit through the same verified application route', 
   }));
   const ids = ['management', 'leadership', 'education', 'languages', 'it-digital', 'engineering', 'research'];
   for (const id of ids) {
-    await page.goto('/#/apply');
-    await page.locator('.choice-action[href="#/apply/' + id + '"]').click();
+    await page.goto('/#/');
+    await page.goto('/#/apply', { waitUntil: 'domcontentloaded' });
+    await page.locator('#enrol-course').selectOption(id);
     await expect(page.locator('#enrol-course')).toHaveValue(id);
     await page.locator('#enrol-name').fill('Test Student');
     await page.locator('#enrol-email').fill('student@example.test');

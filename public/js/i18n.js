@@ -772,10 +772,10 @@ const copy = {
     'Оплата обучения',
   ],
   enrolPaymentIntro: [
-    'This is a paid course. The fee is paid either by your organisation or by you. Sponsorship can cover part or all of the fee through a separate application. Fees are paid in cash at the centre. Do not enter card or bank details here: the centre will confirm the fee.',
-    'هذه دورة مدفوعة. تدفع الرسوم جهةُ عملك أو تدفعها بنفسك. يمكن أن تغطي الكفالة جزءاً من الرسوم أو كلها عبر طلب منفصل. تُدفع الرسوم نقدًا في المركز. لا تُدخل بيانات البطاقة أو الحساب البنكي هنا، فسيؤكد المركز الرسوم.',
-    'Bu ücretli bir kurstur. Ücreti kurumunuz ya da siz ödersiniz. Sponsorluk, ayrı bir başvuruyla ücretin bir kısmını veya tamamını karşılayabilir. Ücretler merkezde nakit olarak ödenir. Buraya kart veya banka bilgisi girmeyin: merkez ücreti size bildirecektir.',
-    'Это платный курс. Его оплачивает ваша организация или вы сами. Спонсорство может покрыть часть или всю стоимость по отдельной заявке. Оплата принимается наличными в центре. Не вводите здесь данные карты или банковского счёта: центр сам сообщит стоимость.',
+    'This is a paid course. The fee is paid either by your organisation or by you. Sponsorship can cover part or all of the fee through a separate application. You can pay in cash at the centre or through Sham Cash. Do not enter card or bank details here: the centre will confirm the fee and payment instructions.',
+    'هذه دورة مدفوعة. تدفع الرسوم جهةُ عملك أو تدفعها بنفسك. يمكن أن تغطي الكفالة جزءاً من الرسوم أو كلها عبر طلب منفصل. يمكنك الدفع نقدًا في المركز أو عبر شام كاش. لا تُدخل بيانات البطاقة أو الحساب البنكي هنا، فسيؤكد المركز الرسوم وتعليمات الدفع.',
+    'Bu ücretli bir kurstur. Ücreti kurumunuz ya da siz ödersiniz. Sponsorluk, ayrı bir başvuruyla ücretin bir kısmını veya tamamını karşılayabilir. Merkezde nakit olarak veya Sham Cash üzerinden ödeme yapabilirsiniz. Buraya kart veya banka bilgisi girmeyin: merkez ücreti ve ödeme talimatlarını size bildirecektir.',
+    'Это платный курс. Его оплачивает ваша организация или вы сами. Спонсорство может покрыть часть или всю стоимость по отдельной заявке. Оплатить можно наличными в центре или через Sham Cash. Не вводите здесь данные карты или банковского счёта: центр сообщит стоимость и инструкции по оплате.',
   ],
   enrolFunding: [
     'Who pays the course fee?',

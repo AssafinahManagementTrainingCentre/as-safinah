@@ -57,7 +57,7 @@ node --env-file=.env.release.local scripts/prepare-pages.mjs tmp/pages-release
 
 ### Публикация GitHub Pages после отдельного разрешения
 
-Сейчас GitHub Pages использует источник `main` / `/`, поэтому слияние в `main` само публикует исходные файлы. В исходном `public/index.html` настройки Supabase и Turnstile пусты: он не предназначен для прямой публикации. Файл `.github/workflows/publish-pages.yml` готовит настроенный артефакт и запускается только вручную из `main`; добавление этого файла не меняет текущий сайт.
+Сейчас GitHub Pages использует источник `main` / `/`, поэтому слияние в `main` само публикует исходные файлы. В исходном `public/index.html` настройки Supabase и Turnstile пусты: он не предназначен для прямой публикации. Файл `.github/workflows/publish-pages.yml` проверяет сборку в PR без публикации сайта. Развёртывание запускается только вручную из `main` после отдельного разрешения.
 
 1. Завершить настройку и проверку серверных функций, Auth, Turnstile и интеграций центра. Получить отдельное разрешение владельца на переход рабочего сайта.
 2. В репозитории центра открыть **Settings → Secrets and variables → Actions → Variables** и задать `SAFINAH_PUBLIC_SUPABASE_URL`, `SAFINAH_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SAFINAH_PUBLIC_TURNSTILE_SITE_KEY`. При необходимости задать `SAFINAH_PUBLIC_APPLICATION_CONTACT`. Это публичные параметры; серверные секреты сюда не помещать.

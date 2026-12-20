@@ -1,4 +1,4 @@
-const headers = ["Application ID", "Submitted at", "Full name", "Email", "Course", "Assignee", "Status", "Reference", "Payment status"];
+const headers = ["Application ID", "Submitted at", "Full name", "Email", "Course", "Assignee", "Status", "Reference", "Payment status", "WhatsApp", "Telegram", "Message"];
 const referenceColumn = headers.indexOf("Reference") + 1;
 const paymentColumn = headers.indexOf("Payment status") + 1;
 const statuses = ["New", "In progress", "Contacted", "Closed"];
@@ -12,28 +12,27 @@ function setupApplicationsSheet() {
     sheet.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight("bold");
   } else if (!hasHeaders(sheet)) {
     const existing = sheet.getRange(1, 1, 1, headers.length).getValues()[0];
-    const configured = existing.slice(0, referenceColumn - 1).every((value, index) => value === headers[index]) &&
-      (existing[referenceColumn - 1] === headers[referenceColumn - 1] || existing[referenceColumn - 1] === "") &&
-      existing[paymentColumn - 1] === "";
+    const firstBlank = existing.findIndex(value => value === "");
+    const configured = firstBlank >= 0 && existing.slice(0, firstBlank).every((value, index) => value === headers[index]) &&
+      existing.slice(firstBlank).every(value => value === "");
     if (!configured) throw new Error("The Applications sheet already contains different columns");
-    const firstBlank = existing[referenceColumn - 1] === "" ? referenceColumn : paymentColumn;
-    const missingHeaders = headers.slice(firstBlank - 1);
+    const missingHeaders = headers.slice(firstBlank);
     const rows = sheet.getLastRow() - 1;
-    if (rows > 0 && !sheet.getRange(2, firstBlank, rows, missingHeaders.length).isBlank()) {
+    if (rows > 0 && !sheet.getRange(2, firstBlank + 1, rows, missingHeaders.length).isBlank()) {
       throw new Error("The Applications sheet already contains different columns");
     }
-    sheet.getRange(1, firstBlank, 1, missingHeaders.length).setValues([missingHeaders]).setFontWeight("bold");
+    sheet.getRange(1, firstBlank + 1, 1, missingHeaders.length).setValues([missingHeaders]).setFontWeight("bold");
   }
 
   sheet.setFrozenRows(1);
   const filter = sheet.getFilter();
   if (!filter) {
-    sheet.getRange("A:I").createFilter();
+    sheet.getRange("A:L").createFilter();
   } else if (filter.getRange().getColumn() === 1 && filter.getRange().getLastColumn() < headers.length) {
     const columns = filter.getRange().getNumColumns();
     const criteria = Array.from({ length: columns }, (_, index) => filter.getColumnFilterCriteria(index + 1));
     filter.remove();
-    const expanded = sheet.getRange("A:I").createFilter();
+    const expanded = sheet.getRange("A:L").createFilter();
     criteria.forEach((criterion, index) => {
       if (criterion) expanded.setColumnFilterCriteria(index + 1, criterion);
     });
@@ -91,6 +90,12 @@ function doPost(event) {
   if (input.paymentStatus !== undefined && (input.paymentStatus !== "Paid" || input.reference === undefined)) return reply(false);
   const fields = [[input.fullName, 240], [input.email, 254], [input.course, 120]];
   if (fields.some(([value, max]) => typeof value !== "string" || !value.trim() || value.length > max)) return reply(false);
+  const contacts = [input.whatsapp, input.telegram, input.message].map((value, index) => {
+    const max = [40, 120, 1000][index];
+    return value === undefined || value === null ? "" :
+      typeof value === "string" && value.length <= max && !value.includes("\0") ? value.trim() : null;
+  });
+  if (contacts.includes(null)) return reply(false);
   const submitted = new Date(typeof input.createdAt === "string" ? input.createdAt : "");
   if (Number.isNaN(submitted.getTime())) return reply(false);
 
@@ -110,9 +115,15 @@ function doPost(event) {
         if (stored === "") cell.setValue(input.reference);
       }
       if (input.paymentStatus) sheet.getRange(existing.getRow(), paymentColumn).setValue(input.paymentStatus);
+      contacts.forEach((value, index) => {
+        if (!value) return;
+        const cell = sheet.getRange(existing.getRow(), paymentColumn + index + 1);
+        if (cell.isBlank()) cell.setValue(textCell(value));
+      });
     } else {
       sheet.appendRow([input.id, submitted, textCell(input.fullName), textCell(input.email),
-        textCell(input.course), "", statuses[0], input.reference || "", input.paymentStatus || ""]);
+        textCell(input.course), "", statuses[0], input.reference || "", input.paymentStatus || "",
+        ...contacts.map(textCell)]);
     }
     SpreadsheetApp.flush();
     return reply(true, input.reference, input.paymentStatus);

@@ -49,10 +49,13 @@ function validateApplication(data) {
   if (!token || token.length > 2048) return null;
   const payment = validatePayment(data);
   const phone = line(data.phone, 40);
+  const telegramContact = line(data.telegramContact, 120);
   const location = line(data.location, 120);
   const lang = data.lang === undefined ? "en" : data.lang;
-  if (!payment || phone === undefined || location === undefined || !languages.has(lang)) return null;
-  return { fullName, email, message, token, programmeId: data.programmeId, payment, phone, location, lang };
+  if (!payment || phone === undefined || telegramContact === undefined || location === undefined || !languages.has(lang)) return null;
+  // Requests from an already-open older form may omit this field during rollout.
+  if (Object.hasOwn(data, "telegramContact") && !phone && !telegramContact) return null;
+  return { fullName, email, message, token, programmeId: data.programmeId, payment, phone, telegramContact, location, lang };
 }
 
 // One line of optional text: absent or empty becomes null; too long or with control characters is invalid.
@@ -131,7 +134,7 @@ export async function handleApplication(request, config, fetchRequest = fetch) {
 
     const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(application.token));
     const challengeHash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
-    const stored = await fetchRequest(new URL("/rest/v1/rpc/submit_verified_enrolment", config.supabaseUrl), {
+    const stored = await fetchRequest(new URL("/rest/v1/rpc/submit_verified_enrolment_with_contacts", config.supabaseUrl), {
       method: "POST",
       headers: {
         apikey: config.serviceRoleKey,
@@ -154,6 +157,7 @@ export async function handleApplication(request, config, fetchRequest = fetch) {
         p_payment_note: application.payment.paymentNote,
         p_lang: application.lang,
         p_phone: application.phone,
+        p_telegram_contact: application.telegramContact,
         p_location: application.location,
       }),
       signal: AbortSignal.timeout(5000),

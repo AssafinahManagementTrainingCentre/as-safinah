@@ -22,6 +22,13 @@ async function sendDelivery(job, config, fetchRequest) {
   }
   const course = programmeNames[job.programme_id] ?? job.programme_id;
   if (job.channel === "telegram") {
+    const text = [
+      "New course application", `Reference: ${job.reference_code}`,
+      `Full name: ${job.full_name}`, `Email: ${job.email}`, `Course: ${course}`,
+      job.phone ? `WhatsApp: ${job.phone}` : null,
+      job.telegram_contact ? `Telegram: ${job.telegram_contact}` : null,
+      job.message ? `Message: ${job.message}` : null,
+    ].filter(Boolean).join("\n");
     const buttons = [];
     if (/^\d+$/.test(config.telegramChatId)) {
       if (job.payment_available === true) buttons.push([{ text: "Confirm payment", callback_data: `payment:${job.reference_code}` }]);
@@ -32,7 +39,7 @@ async function sendDelivery(job, config, fetchRequest) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         chat_id: config.telegramChatId,
-        text: `New course application\nReference: ${job.reference_code}\nFull name: ${job.full_name}\nEmail: ${job.email}\nCourse: ${course}`,
+        text,
         link_preview_options: { is_disabled: true },
         reply_markup: buttons.length ? { inline_keyboard: buttons } : undefined,
       }),
@@ -54,6 +61,7 @@ async function sendDelivery(job, config, fetchRequest) {
     body: JSON.stringify({
       secret: config.sheetsSecret, id: job.application_id, reference: job.reference_code, createdAt: job.created_at,
       fullName: job.full_name, email: job.email, course, paymentStatus,
+      whatsapp: job.phone, telegram: job.telegram_contact, message: job.message,
     }),
     signal: AbortSignal.timeout(10000),
   });

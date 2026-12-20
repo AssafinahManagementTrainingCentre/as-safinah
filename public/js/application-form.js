@@ -52,6 +52,8 @@ export function mountOnlineApplication(form, lang) {
   const status = form.querySelector('#enrol-status');
   const button = form.querySelector('button[type="submit"]');
   const host = form.querySelector('#enrol-turnstile');
+  const whatsapp = form.querySelector('#enrol-phone');
+  const telegram = form.querySelector('#enrol-telegram');
   let turnstile;
   let widgetId;
   let token = '';
@@ -60,6 +62,12 @@ export function mountOnlineApplication(form, lang) {
 
   const setStatus = key => { status.textContent = key ? t(lang, key) : ''; };
   const updateButton = () => { button.disabled = !token || sending || complete; };
+  const updateMessengerValidity = () => whatsapp.setCustomValidity(
+    whatsapp.value.trim() || telegram.value.trim() ? '' : t(lang, 'enrolMessengerRequired')
+  );
+  whatsapp.addEventListener('input', updateMessengerValidity);
+  telegram.addEventListener('input', updateMessengerValidity);
+  updateMessengerValidity();
   setStatus('enrolCheckLoading');
 
   loadTurnstile().then(api => {
@@ -108,7 +116,7 @@ export function mountOnlineApplication(form, lang) {
         body: JSON.stringify({
           fullName: data.get('name'), email: data.get('email'), programmeId: data.get('course'),
           message: data.get('message'), consent: data.get('consent') === 'on', turnstileToken: token,
-          lang, phone: optional('phone'), location: optional('location'),
+          lang, phone: optional('phone'), telegramContact: optional('telegramContact'), location: optional('location'),
           funding: data.get('funding'), organisationName: optional('organisationName'),
           billingContact: optional('billingContact'), billingEmail: optional('billingEmail'),
           billingReference: optional('billingReference'), paymentMethod: optional('paymentMethod'),

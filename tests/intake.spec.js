@@ -35,6 +35,7 @@ async function fillEnrolment(page) {
   await page.locator('#enrol-name').fill('Test Student');
   await page.locator('#enrol-email').fill('student@example.com');
   await page.locator('#enrol-phone').fill(' +90 555 000 0000 ');
+  await page.locator('#enrol-telegram').fill(' @teststudent ');
   await page.locator('#enrol-location').fill('Istanbul, Türkiye');
   await expect(page.locator('#enrol-course')).toHaveValue('management');
   await page.getByLabel('My organisation').check();
@@ -53,7 +54,7 @@ test('the verified form preserves billing and contact details and returns a refe
   await expect(page.locator('#enrol-payment')).toBeHidden();
   expect(calls).toEqual([{
     fullName: 'Test Student', email: 'student@example.com', programmeId: 'management', message: '',
-    lang: 'en', phone: '+90 555 000 0000', location: 'Istanbul, Türkiye',
+    lang: 'en', phone: '+90 555 000 0000', telegramContact: '@teststudent', location: 'Istanbul, Türkiye',
     funding: 'organisation', organisationName: 'Example Trust', billingContact: 'Finance Team',
     billingEmail: 'billing@example.com', billingReference: null, sponsorship: true,
     paymentMethod: null, paymentNote: null, consent: true, turnstileToken: 'test-token-1',
@@ -73,6 +74,7 @@ test('all seven programmes submit through the same verified application route', 
     await expect(page.locator('#enrol-course')).toHaveValue(id);
     await page.locator('#enrol-name').fill('Test Student');
     await page.locator('#enrol-email').fill('student@example.test');
+    await page.locator('#enrol-telegram').fill('@teststudent');
     await page.getByLabel('Myself (self-funded)').check();
     await page.locator('#enrol-payment-method').selectOption('sham-cash');
     await page.locator('#enrolment-form [name=consent]').check();
@@ -81,6 +83,25 @@ test('all seven programmes submit through the same verified application route', 
     await expect(page.locator('#enrol-payment-comment')).toHaveText('AS-0001');
   }
   expect(calls.map(call => call.programmeId)).toEqual(ids);
+  expect(calls.every(call => call.telegramContact === '@teststudent')).toBe(true);
+});
+
+test('Apply requires WhatsApp or Telegram in addition to email', async ({ page }) => {
+  const calls = await mockApplication(page, () => ({ status: 201, json: { id: 'saved', reference: 'AS-0001' } }));
+  await page.goto('/#/apply');
+  await page.locator('#enrol-name').fill('Test Student');
+  await page.locator('#enrol-email').fill('student@example.test');
+  await page.locator('#enrol-course').selectOption('management');
+  await page.getByLabel('Myself (self-funded)').check();
+  await page.locator('#enrol-payment-method').selectOption('cash');
+  await page.locator('[name="consent"]').check();
+  await page.locator('#enrolment-form button[type="submit"]').click();
+  expect(calls).toHaveLength(0);
+  await expect(page.locator('#enrol-phone')).toHaveJSProperty('validationMessage', 'Enter a WhatsApp number or Telegram contact.');
+  await page.locator('#enrol-telegram').fill('@teststudent');
+  await page.locator('#enrolment-form button[type="submit"]').click();
+  await expect(page.locator('#enrol-status')).toContainText('AS-0001');
+  expect(calls).toHaveLength(1);
 });
 
 test('enrolment page explains what happens next in every language', async ({ page }) => {

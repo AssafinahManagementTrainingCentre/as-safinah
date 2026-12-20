@@ -74,9 +74,7 @@ export const courses = [
   },
 ];
 export const getCourse = id => courses.find(course => course.id === id);
-// Programmes that accept student enrolment now. Keep in step with supabase/functions/submit-application/handler.js.
-// Every other programme takes "register interest" sign-ups on its own page.
-export const enrolmentOpen = ['management'];
-// What the site says about those programmes: 'soon' shows "Enrolment opens soon" on every page (the registration
-// form still works and collects early registrations); 'open' shows "Enrolment is open". Change it on the day enrolment opens.
+// All seven programmes accept early applications through the verified intake.
+export const enrolmentOpen = courses.map(course => course.id);
+// The first groups are still being assembled; application does not imply a confirmed place.
 export const enrolmentStage = 'soon';

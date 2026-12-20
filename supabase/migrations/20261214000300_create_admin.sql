@@ -160,5 +160,5 @@ grant execute on function public.admin_set_status(text, text, text) to authentic
 grant execute on function public.admin_reset_devices(text) to authenticated;
 grant execute on function public.admin_save_section(text, integer, text, text, text) to authenticated;
 
--- The first admin. Add more staff with: insert into public.admins (email) values ('name@example.org');
-insert into public.admins (email) values ('bilalsadik@as-safinah.org');
+-- Bootstrap administrators only after the centre verifies their Auth accounts.
+-- Do not grant any administrator access during a schema migration.

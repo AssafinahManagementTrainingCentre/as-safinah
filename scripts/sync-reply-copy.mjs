@@ -22,6 +22,7 @@ export function buildReplyCopy() {
     }));
     topics[lang] = copy.enqTopics.split('|');
     methods[lang] = {
+      'sham-cash': copy.enrolMethodShamCash,
       'bank-transfer': copy.enrolMethodBank,
       cash: copy.enrolMethodCash,
       'card-at-centre': copy.enrolMethodCard,

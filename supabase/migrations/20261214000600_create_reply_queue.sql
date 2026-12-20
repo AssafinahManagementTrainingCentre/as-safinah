@@ -4,15 +4,16 @@
 -- by pg_cron, writes the reply in the person's language and sends it from the centre's mailbox.
 -- Enquiries that match the questions page get those answers; the rest are marked as needing a
 -- personal reply and the centre gets an alert email. Staff see everything on the admin page.
--- While reply_settings.live is false (the default), every email goes to the test address instead.
+-- While reply_settings.live is false (the default), replies require an explicitly
+-- configured test recipient. The sender refuses to send when it is empty.
 -- Additive only: nothing here drops or deletes.
 
 create table public.reply_settings (
   id boolean primary key default true check (id),
   live boolean not null default false,
-  test_recipient text not null default 'bilalsadik@as-safinah.org',
-  alert_email text not null default 'bilalsadik@as-safinah.org',
-  reply_to text not null default 'bilalsadik@as-safinah.org',
+  test_recipient text not null default '',
+  alert_email text not null default '',
+  reply_to text not null default '',
   updated_at timestamptz not null default now(),
   updated_by text
 );
@@ -255,26 +256,8 @@ grant execute on function public.admin_mark_reply_answered(uuid) to authenticate
 grant execute on function public.admin_set_replies_live(boolean) to authenticated;
 grant execute on function public.admin_retry_reply(uuid) to authenticated;
 
--- Every minute, wake the sender, but only when something is waiting.
--- The function URL is this project's; the function itself only sends what is already queued.
+-- The sender schedule is configured separately for each environment after its
+-- Edge Function URL and delivery settings have been verified. A migration must
+-- not install a job that calls another project's function.
 create extension if not exists pg_net;
 create extension if not exists pg_cron;
-
-select cron.schedule(
-  'send-replies',
-  '* * * * *',
-  $cron$
-  select net.http_post(
-    url := 'https://hzgezvavyjxkoxdoellr.supabase.co/functions/v1/send-replies',
-    headers := '{"Content-Type": "application/json"}'::jsonb,
-    body := '{}'::jsonb,
-    timeout_milliseconds := 30000
-  )
-  where exists (
-    select 1 from public.reply_queue w
-    where w.send_status = 'new'
-      or (w.send_status = 'failed' and w.attempts < 3 and w.claimed_at < now() - interval '10 minutes')
-      or (w.send_status = 'sending' and w.attempts < 3 and w.claimed_at < now() - interval '30 minutes')
-  );
-  $cron$
-);

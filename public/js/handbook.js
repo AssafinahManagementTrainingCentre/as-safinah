@@ -3,6 +3,7 @@
 // which checks enrolment, the device limit and blocks, and records every request.
 import { config } from './config.js';
 import { escapeHTML as esc } from './components.js';
+import { studentAuthEnabled, studentSessionAvailable, getStudentAccessToken } from './student-account.js';
 
 const SESSION_KEY = 'safinah-session';
 const DEVICE_KEY = 'safinah-device';
@@ -43,9 +44,14 @@ function saveSession(data) {
   return session;
 }
 
-export function currentSession() { const session = readJSON(SESSION_KEY); return session?.access_token ? session : null; }
+export function currentSession() {
+  if (studentAuthEnabled) return studentSessionAvailable() ? { access_token: 'managed' } : null;
+  const session = readJSON(SESSION_KEY);
+  return session?.access_token ? session : null;
+}
 
 async function freshToken() {
+  if (studentAuthEnabled) return getStudentAccessToken();
   const session = currentSession();
   if (!session) return null;
   if (session.expires_at - 60 > Date.now() / 1000) return session.access_token;

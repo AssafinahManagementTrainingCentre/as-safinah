@@ -1,13 +1,15 @@
-// Public client settings only. The Supabase publishable (anon) key is designed to be public;
-// never put a service role key, password or other secret in this file.
-// Leave url empty to keep sign-in and the handbook reader switched off.
+// Public client settings only. The Supabase publishable key is designed to be public.
+// The same environment-specific project serves applications, sign-in and the reader.
+import { readSiteConfig } from './site-config.js';
+
+const site = readSiteConfig();
 const defaults = {
-  supabaseUrl: 'https://hzgezvavyjxkoxdoellr.supabase.co',
-  supabaseKey: 'sb_publishable_5kpTcVxiA-bpnmlh_onwZg_1XMy36o_',
-  // Donations go straight to One Nation (the same donation form as as-safinah.org).
+  applicationSupabaseUrl: site.projectUrl,
+  applicationTurnstileSiteKey: site.turnstileSiteKey,
+  supabaseUrl: site.projectUrl,
+  supabaseKey: site.publishableKey,
+  // Public destinations for optional support links. Payments stay outside this client.
   donateUrl: 'https://donate.onenationuk.org/donate?formId=1300&start=project&givingType=donation&option=2916&campaign=2917&intention=&location=&theme=',
-  // Course fees and other payments: online payment is on hold. While this is empty, the Support page says
-  // fees are paid in cash at the centre. Add the payment link here when it exists.
   feesPaymentUrl: '',
 };
 

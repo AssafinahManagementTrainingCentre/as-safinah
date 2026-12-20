@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 
 // Supabase is replaced with route mocks: nothing is sent to the real project.
 const supabaseUrl = 'https://intake-test.supabase.co';
+const applicationEndpoint = supabaseUrl + '/functions/v1/submit-verified-application';
 
 async function mockIntake(page, result) {
   const calls = [];
@@ -14,6 +15,21 @@ async function mockIntake(page, result) {
   return calls;
 }
 
+async function mockApplication(page, respond) {
+  const calls = [];
+  await page.addInitScript(url => {
+    window.SAFINAH_CONFIG = { applicationSupabaseUrl: url, applicationTurnstileSiteKey: 'test-sitekey' };
+  }, supabaseUrl);
+  await page.route('https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit', route => route.fulfill({
+    contentType: 'application/javascript',
+    body: 'let verify, count = 0; window.turnstile = { render(_, options) { verify = options.callback; verify("test-token-" + ++count); return "widget"; }, reset() { verify("test-token-" + ++count); }, remove() {} };',
+  }));
+  await page.route(applicationEndpoint, route => {
+    calls.push(route.request().postDataJSON());
+    return route.fulfill({ headers: { 'Access-Control-Allow-Origin': '*' }, ...respond(calls.length) });
+  });
+  return calls;
+}
 async function fillEnrolment(page) {
   await page.goto('/#/apply/management');
   await page.locator('#enrol-name').fill('Test Student');
@@ -30,22 +46,41 @@ async function fillEnrolment(page) {
   await page.getByRole('button', { name: 'Send enrolment request' }).click();
 }
 
-test('enrolment is saved to Supabase and the email draft is still shown', async ({ page }) => {
-  const calls = await mockIntake(page, '11111111-1111-4111-8111-111111111111');
+test('the verified form preserves billing and contact details and returns a reference', async ({ page }) => {
+  const calls = await mockApplication(page, () => ({ status: 201, json: { id: 'saved', reference: 'AS-0001' } }));
   await fillEnrolment(page);
-  await expect(page.locator('#enrol-status')).toHaveText(/we have received this/);
-  await expect(page.locator('#enrol-open-email')).toHaveAttribute('href', /^mailto:/);
-  expect(calls).toHaveLength(1);
-  expect(calls[0].fn).toBe('submit_enrolment');
-  expect(calls[0].headers.apikey).toBe('publishable-test-key');
-  expect(calls[0].body).toEqual({
-    p_full_name: 'Test Student', p_email: 'student@example.com', p_programme_id: 'management', p_message: null,
-    p_funding_route: 'organisation', p_organisation_name: 'Example Trust', p_billing_contact: 'Finance Team',
-    p_billing_email: 'billing@example.com', p_billing_reference: null, p_sponsorship_requested: true,
-    p_payment_method: null, p_payment_note: null, p_lang: 'en',
-    p_phone: '+90 555 000 0000', p_location: 'Istanbul, Türkiye',
-  });
-  await expect(page.locator('#enrol-draft-text')).toHaveValue(/Phone or WhatsApp \(optional\): \+90 555[\s\S]*City and country \(optional\): Istanbul/);
+  await expect(page.locator('#enrol-status')).toContainText('AS-0001');
+  await expect(page.locator('#enrol-payment')).toBeHidden();
+  expect(calls).toEqual([{
+    fullName: 'Test Student', email: 'student@example.com', programmeId: 'management', message: '',
+    lang: 'en', phone: '+90 555 000 0000', location: 'Istanbul, Türkiye',
+    funding: 'organisation', organisationName: 'Example Trust', billingContact: 'Finance Team',
+    billingEmail: 'billing@example.com', billingReference: null, sponsorship: true,
+    paymentMethod: null, paymentNote: null, consent: true, turnstileToken: 'test-token-1',
+  }]);
+});
+
+test('all seven programmes submit through the same verified application route', async ({ page }) => {
+  const calls = await mockApplication(page, () => ({
+    status: 201, json: { id: 'saved', reference: 'AS-0001',
+      payment: { amountMinor: 10000, currency: 'SYP', recipient: 'TEST-RECIPIENT', test: true } },
+  }));
+  const ids = ['management', 'leadership', 'education', 'languages', 'it-digital', 'engineering', 'research'];
+  for (const id of ids) {
+    await page.goto('/#/');
+    await page.goto('/#/apply', { waitUntil: 'domcontentloaded' });
+    await page.locator('#enrol-course').selectOption(id);
+    await expect(page.locator('#enrol-course')).toHaveValue(id);
+    await page.locator('#enrol-name').fill('Test Student');
+    await page.locator('#enrol-email').fill('student@example.test');
+    await page.getByLabel('Myself (self-funded)').check();
+    await page.locator('#enrol-payment-method').selectOption('sham-cash');
+    await page.locator('#enrolment-form [name=consent]').check();
+    await page.locator('#enrolment-form button[type=submit]').click();
+    await expect(page.locator('#enrol-payment-test')).toBeVisible();
+    await expect(page.locator('#enrol-payment-comment')).toHaveText('AS-0001');
+  }
+  expect(calls.map(call => call.programmeId)).toEqual(ids);
 });
 
 test('enrolment page explains what happens next in every language', async ({ page }) => {
@@ -61,11 +96,16 @@ test('enrolment page explains what happens next in every language', async ({ pag
   }
 });
 
-test('enrolment falls back to email when saving fails or is limited', async ({ page }) => {
-  await mockIntake(page, 'error');
+test('failed verification preserves the form and can be retried', async ({ page }) => {
+  const calls = await mockApplication(page, attempt => attempt === 1
+    ? { status: 403, json: { error: 'challenge_failed' } }
+    : { status: 201, json: { id: 'saved', reference: 'AS-0002' } });
   await fillEnrolment(page);
-  await expect(page.locator('#enrol-status')).toHaveText(/could not save this online/);
-  await expect(page.locator('#enrol-draft-text')).toHaveValue(/Example Trust/);
+  await expect(page.locator('#enrol-status')).toContainText(/verification/i);
+  await expect(page.locator('#enrol-org-name')).toHaveValue('Example Trust');
+  await page.getByRole('button', { name: 'Send enrolment request' }).click();
+  await expect(page.locator('#enrol-status')).toContainText('AS-0002');
+  expect(calls.map(call => call.turnstileToken)).toEqual(['test-token-1', 'test-token-2']);
 });
 
 test('enquiry is saved with its English topic and the visitor language', async ({ page }) => {

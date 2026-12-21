@@ -1,7 +1,7 @@
 // Sends the automatic replies waiting in public.reply_queue.
 // Called every minute by pg_cron (see migration 20261214000600_create_reply_queue.sql) and safe to call more often:
 // rows are claimed in the database, so two runs never send the same reply.
-import { composeAlert, composeEnquiry, composeRegistration, defaultSiteUrl } from "./compose.js";
+import { composeAlert, composeApprovalAlert, composeBooking, composeBookingAlert, composeEnquiry, composeRegistration, defaultSiteUrl, isBooking } from "./compose.js";
 import { topics } from "../_shared/faq-copy.js";
 
 const batchSize = 10;
@@ -37,6 +37,12 @@ export function readPayload(kind, payload) {
       organisationName: text(p.organisation_name ?? p.organisationName, 160),
       paymentMethod: text(p.payment_method ?? p.paymentMethod, 20),
       sponsorship: p.sponsorship_requested === true || p.sponsorship === true,
+      id: text(p.id, 64),
+      referenceCode: text(p.reference_code ?? p.referenceCode, 32),
+      createdAt: text(p.created_at ?? p.createdAt, 40),
+      phone: text(p.phone, 40),
+      waitlisted: p.waitlisted === true,
+      group: text(p.session_group ?? p.intro_group ?? p.booking_group ?? p.group ?? p.time_slot, 20),
     };
   }
   return {
@@ -56,25 +62,52 @@ export async function handleSendReplies(request, config, deps) {
   const siteUrl = config.siteUrl || defaultSiteUrl;
   const settings = await deps.rpc("reply_settings_for_sender", {});
   const rows = await deps.rpc("claim_replies", { p_limit: batchSize });
-  const results = { sent: 0, failed: 0, needsReply: 0 };
+  const results = { sent: 0, held: 0, failed: 0, needsReply: 0 };
 
   for (const row of rows ?? []) {
     const record = readPayload(row.kind, row.payload);
     let composed = null;
     try {
       if (!emailPattern.test(record.email)) throw new Error("invalid_email");
-      composed = row.kind === "registration" ? composeRegistration(record, siteUrl) : composeEnquiry(record, siteUrl);
+      const booking = row.kind === "registration" && isBooking(record);
+      composed = booking ? composeBooking(record, siteUrl)
+        : row.kind === "registration" ? composeRegistration(record, siteUrl) : composeEnquiry(record, siteUrl);
+      const adminUrl = `${siteUrl}#/admin`;
+      // Bilal approves every reply before it goes to a student (21 Dec 2026). A new reply is kept as a draft
+      // and the centre gets an email with the draft; "Approve and send" on the admin page releases it.
+      if (settings?.require_approval !== false && row.approval !== "approved") {
+        await deps.rpc("hold_reply", {
+          p_id: row.id, p_subject: composed.subject, p_body: composed.text,
+          p_faq_ids: composed.faqIds, p_needs_reply: composed.needsBilal,
+        });
+        results.held += 1;
+        if (settings?.alert_email) {
+          try {
+            const base = booking ? composeBookingAlert(record, adminUrl, true)
+              : composed.needsBilal ? composeAlert(record, composed, adminUrl, true) : null;
+            const alert = composeApprovalAlert(record, composed, adminUrl, base);
+            await deps.sendMail({ to: settings.alert_email, subject: alert.subject, text: alert.text, html: alert.html, replyTo: record.email });
+          } catch {
+            /* The draft still shows on the admin page. */
+          }
+        }
+        continue;
+      }
       // Until Bilal switches replies on, every email goes to the test address instead of the student.
       const live = settings?.live === true;
       const to = live ? record.email : settings?.test_recipient;
       if (!to) throw new Error("no_test_recipient");
       const subject = live ? composed.subject : `[TEST for ${record.email}] ${composed.subject}`;
       await deps.sendMail({ to, subject, text: composed.text, html: composed.html, replyTo: settings?.reply_to });
-      if (composed.needsBilal && settings?.alert_email) {
+      // An approved reply already alerted the centre when it was drafted.
+      const alertFor = row.approval === "approved" ? null
+        : booking ? () => composeBookingAlert(record, adminUrl)
+        : composed.needsBilal ? () => composeAlert(record, composed, adminUrl) : null;
+      if (alertFor && settings?.alert_email) {
         // The student's email is already sent, so a failed alert must not make the row retry.
         // The enquiry still shows as waiting on the admin page.
         try {
-          const alert = composeAlert(record, composed, `${siteUrl}#/admin`);
+          const alert = alertFor();
           await deps.sendMail({ to: settings.alert_email, subject: alert.subject, text: alert.text, html: alert.html, replyTo: record.email });
         } catch {
           /* Reported on the admin page instead. */

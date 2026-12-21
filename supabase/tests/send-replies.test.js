@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { buildReplyCopy, replyCopyPath } from "../../scripts/sync-reply-copy.mjs";
-import { composeEnquiry, composeRegistration, matchFaq } from "../functions/send-replies/compose.js";
+import { composeBooking, composeEnquiry, composeRegistration, matchFaq } from "../functions/send-replies/compose.js";
 import { handleSendReplies, readPayload, topicIndex } from "../functions/send-replies/handler.js";
 
 const site = "https://site.example/";
@@ -75,13 +75,13 @@ test("queued rows are read whatever the column names, and topics may be labels",
   assert.deepEqual([registration.funding, registration.sponsorship, registration.lang], ["self", true, "en"]);
 });
 
-function fakeDeps({ live = false, rows, failSend = false }) {
+function fakeDeps({ live = false, rows, failSend = false, approval = false }) {
   const calls = [], mail = [];
   return {
     calls, mail,
     rpc: async (name, args) => {
       calls.push([name, args]);
-      if (name === "reply_settings_for_sender") return { live, test_recipient: "office@example.test", alert_email: "office@example.test", reply_to: "office@example.test" };
+      if (name === "reply_settings_for_sender") return { live, require_approval: approval, test_recipient: "office@example.test", alert_email: "office@example.test", reply_to: "office@example.test" };
       if (name === "claim_replies") return rows;
       return null;
     },
@@ -100,7 +100,7 @@ test("test mode sends every reply to the test address, and unmatched enquiries a
     { id: "e1", kind: "enquiry", payload: { full_name: "Sam", email: "sam@student.example", topic: "Other", message: "Can I bring my child?", lang: "en" } },
   ] });
   const response = await handleSendReplies(post(), config, deps);
-  assert.deepEqual(await response.json(), { sent: 2, failed: 0, needsReply: 1 });
+  assert.deepEqual(await response.json(), { sent: 2, held: 0, failed: 0, needsReply: 1 });
   assert.deepEqual(deps.mail.map(m => m.to), ["office@example.test", "office@example.test", "office@example.test"]);
   assert.match(deps.mail[0].subject, /^\[TEST for ali@student\.example\]/u);
   assert.match(deps.mail[2].subject, /Enquiry needs your reply/u);
@@ -119,7 +119,7 @@ test("live mode sends to the student", async () => {
 test("a failed send is recorded for retry and never throws", async () => {
   const deps = fakeDeps({ rows: [{ id: "r2", kind: "registration", payload: { full_name: "Ali", email: "ali@student.example", funding_route: "self", payment_method: "cash" } }], failSend: true });
   const response = await handleSendReplies(post(), config, deps);
-  assert.deepEqual(await response.json(), { sent: 0, failed: 1, needsReply: 0 });
+  assert.deepEqual(await response.json(), { sent: 0, held: 0, failed: 1, needsReply: 0 });
   const [, args] = deps.calls.find(([name]) => name === "finish_reply");
   assert.equal(args.p_ok, false);
   assert.match(args.p_error, /smtp down/u);
@@ -128,4 +128,92 @@ test("a failed send is recorded for retry and never throws", async () => {
 test("the sender refuses to run without SMTP settings or with GET", async () => {
   assert.equal((await handleSendReplies(post(), { ...config, smtpReady: false }, fakeDeps({ rows: [] }))).status, 503);
   assert.equal((await handleSendReplies(new Request("https://fn.example/"), config, fakeDeps({ rows: [] }))).status, 405);
+});
+
+const booking = {
+  id: "2b7c9e10-0000-4000-8000-000000000001", full_name: "Huda", email: "huda@student.example", phone: "+963 900 000 000",
+  programme_id: "management-intro-am", reference_code: "AS-1042", created_at: "2026-12-21T09:00:00Z", lang: "en",
+};
+
+test("a seat booking confirmation gives the booking number, the day, the group, the fee and the 3-day hold in each language", () => {
+  const en = composeBooking(readPayload("registration", booking), site);
+  assert.match(en.subject, /AS-1042/u);
+  assert.match(en.text, /\$10/u);
+  assert.match(en.text, /Sham Cash/u);
+  assert.match(en.text, /3 days, until 24 December 2026/u);
+  assert.match(en.text, /Saturday, 2 January 2027, morning group, 9:00 to 11:30 AM/u);
+  const ar = composeBooking(readPayload("registration", { ...booking, lang: "ar" }), site);
+  assert.match(ar.html, /dir="rtl"/u);
+  assert.match(ar.text, /شام كاش/u);
+  for (const lang of ["tr", "ru"]) assert.match(composeBooking(readPayload("registration", { ...booking, lang }), site).text, /AS-1042/u);
+});
+
+test("a waitlisted booking says so and asks for no payment", () => {
+  const reply = composeBooking(readPayload("registration", { ...booking, waitlisted: true }), site);
+  assert.match(reply.subject, /waiting list/u);
+  assert.doesNotMatch(reply.text, /\$10/u);
+});
+
+test("a booking without a reference number still gets one from its id", () => {
+  const reply = composeBooking(readPayload("registration", { ...booking, reference_code: null }), site);
+  assert.match(reply.subject, /AS-2B7C9E10/u);
+});
+
+test("every seat booking sends the student a confirmation and the centre a booking alert", async () => {
+  const deps = fakeDeps({ live: true, rows: [{ id: "b1", kind: "registration", payload: booking }] });
+  const response = await handleSendReplies(post(), config, deps);
+  assert.deepEqual(await response.json(), { sent: 1, held: 0, failed: 0, needsReply: 0 });
+  assert.equal(deps.mail.length, 2);
+  assert.equal(deps.mail[0].to, "huda@student.example");
+  assert.match(deps.mail[1].subject, /^New seat booking AS-1042: Huda/u);
+  assert.equal(deps.mail[1].replyTo, "huda@student.example");
+  assert.match(deps.mail[1].text, /Phone: \+963/u);
+  assert.match(deps.mail[1].text, /Group: morning group/u);
+});
+
+test("an ordinary registration still sends no alert", async () => {
+  const deps = fakeDeps({ live: true, rows: [{ id: "r3", kind: "registration", payload: { ...booking, programme_id: "management", reference_code: null } }] });
+  await handleSendReplies(post(), config, deps);
+  assert.equal(deps.mail.length, 1);
+});
+
+test("a booking without a known group lists both groups", () => {
+  const reply = composeBooking(readPayload("registration", { ...booking, programme_id: "management-intro" }), site);
+  assert.match(reply.text, /morning group 9:00 to 11:30 AM or afternoon group 1:30 to 4:00 PM/u);
+});
+
+test("the afternoon group id names the afternoon group", () => {
+  const reply = composeBooking(readPayload("registration", { ...booking, programme_id: "management-intro-pm", lang: "ar" }), site);
+  assert.match(reply.text, /المجموعة المسائية/u);
+});
+
+test("with approval on, nothing goes to the student: the reply is held and the centre gets the draft", async () => {
+  const deps = fakeDeps({ live: true, approval: true, rows: [
+    { id: "b2", kind: "registration", payload: booking },
+    { id: "e3", kind: "enquiry", payload: { full_name: "Lee", email: "lee@student.example", topic: "Courses", message: "Is it online?", lang: "en" } },
+  ] });
+  const response = await handleSendReplies(post(), config, deps);
+  assert.deepEqual(await response.json(), { sent: 0, held: 2, failed: 0, needsReply: 0 });
+  assert.deepEqual(deps.mail.map(m => m.to), ["office@example.test", "office@example.test"]);
+  assert.match(deps.mail[0].subject, /^Approve reply: New seat booking AS-1042/u);
+  assert.match(deps.mail[0].text, /Nothing has been sent to them yet/u);
+  assert.match(deps.mail[0].text, /Your booking number: AS-1042/u);
+  assert.doesNotMatch(deps.mail[0].text, /They were asked to pay/u);
+  assert.match(deps.mail[1].subject, /^Approve reply to Lee:/u);
+  const held = deps.calls.filter(([name]) => name === "hold_reply").map(([, args]) => args.p_id);
+  assert.deepEqual(held, ["b2", "e3"]);
+  assert.equal(deps.calls.some(([name]) => name === "finish_reply"), false);
+});
+
+test("an approved reply goes to the student without a second alert", async () => {
+  const deps = fakeDeps({ live: true, approval: true, rows: [{ id: "b3", kind: "registration", approval: "approved", payload: booking }] });
+  const response = await handleSendReplies(post(), config, deps);
+  assert.deepEqual(await response.json(), { sent: 1, held: 0, failed: 0, needsReply: 0 });
+  assert.deepEqual(deps.mail.map(m => m.to), ["huda@student.example"]);
+});
+
+test("if the settings do not say approval is off, replies are held", async () => {
+  const deps = fakeDeps({ live: true, approval: null, rows: [{ id: "e4", kind: "enquiry", payload: { full_name: "Lee", email: "lee@student.example", topic: "Courses", message: "Is it online?", lang: "en" } }] });
+  await handleSendReplies(post(), config, deps);
+  assert.equal(deps.mail.some(m => m.to === "lee@student.example"), false);
 });

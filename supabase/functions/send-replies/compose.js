@@ -253,10 +253,24 @@ export function composeEnquiry(record, siteUrl = defaultSiteUrl) {
   return { lang, faqIds, needsBilal, ...render(lang, c.enqSubject, blocks, siteUrl) };
 }
 
-// One-day "Introduction to Management" seat bookings (programme_id management-intro).
+// One-day "Introduction to Management" seat bookings: programme_id management-intro-am (morning group)
+// or management-intro-pm (afternoon group).
 export const bookingProgrammeId = "management-intro";
 export const bookingFee = "$10";
-export const bookingHoldHours = 48;
+export const bookingHoldHours = 72; // 3 days to pay (Bilal, 21 Dec 2026)
+
+// Intro day: Saturday 2 January 2027 at the centre, two groups of up to 15 (also in public.course_sessions).
+const introDay = "2027-01-02T12:00:00Z";
+export const bookingGroups = {
+  morning: { start: "09:00", end: "11:30" },
+  afternoon: { start: "13:30", end: "16:00" },
+};
+export function bookingGroup(value) {
+  const v = String(value ?? "").trim().toLowerCase();
+  if (["morning", "am", "1", `${bookingProgrammeId}-am`].includes(v)) return "morning";
+  if (["afternoon", "pm", "2", `${bookingProgrammeId}-pm`].includes(v)) return "afternoon";
+  return null;
+}
 
 const bookingCopy = {
   en: {
@@ -265,7 +279,9 @@ const bookingCopy = {
     waitSubject: ref => `You are on the waiting list (${ref}) | As Safinah`,
     thanks: name => `Thank you for booking a seat on ${name} at As Safinah Management Training Centre.`,
     reference: ref => `Your booking number: ${ref}`,
-    pay: (fee, hours, until) => `Your seat is held for ${hours} hours, until ${until}. To confirm it, pay the ${fee} booking fee by Sham Cash or in cash at the centre within that time, and quote your booking number. If we do not receive payment in time, the seat is released.`,
+    when: (date, group) => `When: ${date}, ${group}, at the As Safinah centre.`,
+    groups: { morning: "morning group, 9:00 to 11:30 AM", afternoon: "afternoon group, 1:30 to 4:00 PM", none: "morning group 9:00 to 11:30 AM or afternoon group 1:30 to 4:00 PM" },
+    pay: (fee, days, until) => `Your seat is held for ${days} days, until ${until}. To confirm it, pay the ${fee} booking fee by Sham Cash or in cash at the centre within that time, and quote your booking number. If we do not receive payment in time, the seat is released.`,
     waitlist: "All seats are currently taken, so you are on the waiting list. We will contact you if a seat becomes free. You do not need to pay anything now.",
     questions: "If you have a question, reply to this email or read our questions page:",
   },
@@ -275,7 +291,9 @@ const bookingCopy = {
     waitSubject: ref => `أنت على قائمة الانتظار (${ref}) | السفينة`,
     thanks: name => `شكراً لحجزك مقعداً في ${name} في مركز السفينة للتدريب الإداري.`,
     reference: ref => `رقم حجزك: ${ref}`,
-    pay: (fee, hours, until) => `نحجز مقعدك لمدة ${hours} ساعة، حتى ${until}. لتأكيده، ادفع رسوم الحجز ${fee} عبر شام كاش أو نقداً في المركز خلال هذه المدة، واذكر رقم حجزك. إن لم يصلنا الدفع في الوقت المحدد، يُلغى حجز المقعد.`,
+    when: (date, group) => `الموعد: ${date}، ${group}، في مركز السفينة.`,
+    groups: { morning: "المجموعة الصباحية من 9:00 حتى 11:30 صباحاً", afternoon: "المجموعة المسائية من 1:30 حتى 4:00 عصراً", none: "المجموعة الصباحية 9:00 إلى 11:30 صباحاً أو المسائية 1:30 إلى 4:00 عصراً" },
+    pay: (fee, days, until) => `نحجز مقعدك لمدة ${days} أيام، حتى ${until}. لتأكيده، ادفع رسوم الحجز ${fee} عبر شام كاش أو نقداً في المركز خلال هذه المدة، واذكر رقم حجزك. إن لم يصلنا الدفع في الوقت المحدد، يُلغى حجز المقعد.`,
     waitlist: "جميع المقاعد محجوزة حالياً، لذلك أنت على قائمة الانتظار. سنتواصل معك إن توفر مقعد. لا تحتاج إلى دفع أي شيء الآن.",
     questions: "إن كان لديك سؤال، فردّ على هذه الرسالة أو اقرأ صفحة الأسئلة:",
   },
@@ -285,7 +303,9 @@ const bookingCopy = {
     waitSubject: ref => `Bekleme listesindesiniz (${ref}) | As Safinah`,
     thanks: name => `As Safinah Yönetim Eğitim Merkezi ${name} için yer ayırttığınız için teşekkür ederiz.`,
     reference: ref => `Rezervasyon numaranız: ${ref}`,
-    pay: (fee, hours, until) => `Koltuğunuz ${hours} saat, ${until} tarihine kadar ayrıldı. Onaylamak için ${fee} rezervasyon ücretini bu süre içinde Sham Cash ile veya merkezde nakit olarak ödeyin ve rezervasyon numaranızı belirtin. Ödeme zamanında ulaşmazsa koltuk serbest bırakılır.`,
+    when: (date, group) => `Ne zaman: ${date}, ${group}, As Safinah merkezinde.`,
+    groups: { morning: "sabah grubu, 09:00-11:30", afternoon: "öğleden sonra grubu, 13:30-16:00", none: "sabah grubu 09:00-11:30 veya öğleden sonra grubu 13:30-16:00" },
+    pay: (fee, days, until) => `Koltuğunuz ${days} gün, ${until} tarihine kadar ayrıldı. Onaylamak için ${fee} rezervasyon ücretini bu süre içinde Sham Cash ile veya merkezde nakit olarak ödeyin ve rezervasyon numaranızı belirtin. Ödeme zamanında ulaşmazsa koltuk serbest bırakılır.`,
     waitlist: "Şu anda tüm koltuklar dolu, bu yüzden bekleme listesindesiniz. Bir yer açılırsa sizinle iletişime geçeceğiz. Şimdi bir ödeme yapmanız gerekmiyor.",
     questions: "Bir sorunuz varsa bu e-postayı yanıtlayın veya sorular sayfamıza bakın:",
   },
@@ -295,7 +315,9 @@ const bookingCopy = {
     waitSubject: ref => `Вы в листе ожидания (${ref}) | As Safinah`,
     thanks: name => `Спасибо, что забронировали место на курсе «${name}» в учебном центре менеджмента As Safinah.`,
     reference: ref => `Номер бронирования: ${ref}`,
-    pay: (fee, hours, until) => `Место закреплено за вами на ${hours} часов, до ${until}. Чтобы подтвердить его, оплатите взнос ${fee} через Sham Cash или наличными в центре в течение этого времени и укажите номер бронирования. Если оплата не поступит вовремя, место освободится.`,
+    when: (date, group) => `Когда: ${date}, ${group}, в центре As Safinah.`,
+    groups: { morning: "утренняя группа, 9:00–11:30", afternoon: "дневная группа, 13:30–16:00", none: "утренняя группа 9:00–11:30 или дневная группа 13:30–16:00" },
+    pay: (fee, days, until) => `Место закреплено за вами на ${days} дня, до ${until}. Чтобы подтвердить его, оплатите взнос ${fee} через Sham Cash или наличными в центре в течение этого времени и укажите номер бронирования. Если оплата не поступит вовремя, место освободится.`,
     waitlist: "Сейчас все места заняты, поэтому вы в листе ожидания. Мы свяжемся с вами, если место освободится. Сейчас ничего платить не нужно.",
     questions: "Если у вас есть вопрос, ответьте на это письмо или посмотрите страницу вопросов:",
   },
@@ -304,7 +326,7 @@ const bookingCopy = {
 const dateLocales = { en: "en-GB", ar: "ar", tr: "tr-TR", ru: "ru-RU" };
 
 export function isBooking(record) {
-  return record?.programmeId === bookingProgrammeId;
+  return typeof record?.programmeId === "string" && record.programmeId.startsWith(bookingProgrammeId);
 }
 
 export function bookingReference(record) {
@@ -321,6 +343,10 @@ export function holdUntil(record, lang = "en") {
   }).format(until);
 }
 
+export function introDate(lang = "en") {
+  return new Intl.DateTimeFormat(dateLocales[lang] ?? "en-GB", { dateStyle: "full", timeZone: "Asia/Damascus" }).format(new Date(introDay));
+}
+
 export function composeBooking(record, siteUrl = defaultSiteUrl) {
   const lang = pick(record.lang);
   const c = copy[lang];
@@ -335,7 +361,8 @@ export function composeBooking(record, siteUrl = defaultSiteUrl) {
       c.dear(cleanName(record.fullName)),
       b.thanks(b.name),
       b.reference(ref),
-      record.waitlisted ? b.waitlist : b.pay(bookingFee, bookingHoldHours, holdUntil(record, lang)),
+      b.when(introDate(lang), b.groups[bookingGroup(record.group || record.programmeId) ?? "none"]),
+      record.waitlisted ? b.waitlist : b.pay(bookingFee, bookingHoldHours / 24, holdUntil(record, lang)),
       { label: b.questions, link: `${siteUrl}#/enquiries` },
       `${c.closing}\n${c.signature}`,
       c.automatic,
@@ -346,17 +373,19 @@ export function composeBooking(record, siteUrl = defaultSiteUrl) {
 // Note to the centre for every seat booking. Always in English.
 export function composeBookingAlert(record, adminUrl) {
   const ref = bookingReference(record);
-  const state = record.waitlisted ? "waiting list (no seat free)" : `seat held ${bookingHoldHours} hours, until ${holdUntil(record, "en")} (Damascus time)`;
+  const group = bookingGroup(record.group || record.programmeId);
+  const state = record.waitlisted ? "waiting list (no seat free)" : `seat held ${bookingHoldHours / 24} days, until ${holdUntil(record, "en")} (Damascus time)`;
   const subject = `${record.waitlisted ? "Waiting list" : "New seat booking"} ${ref}: ${cleanName(record.fullName)}`;
   const lines = [
     `A new booking for ${bookingCopy.en.name}.`,
     `Booking number: ${ref}`,
     `Status: ${state}`,
+    `Group: ${group ? bookingCopy.en.groups[group] : "not given"}`,
     `Name: ${cleanName(record.fullName)}`,
     `Email: ${record.email}`,
     record.phone ? `Phone: ${record.phone}` : null,
     `Language: ${pick(record.lang)}`,
-    record.waitlisted ? "They were told they are on the waiting list and need not pay now." : `They were asked to pay ${bookingFee} by Sham Cash or cash within ${bookingHoldHours} hours, quoting the booking number.`,
+    record.waitlisted ? "They were told they are on the waiting list and need not pay now." : `They were asked to pay ${bookingFee} by Sham Cash or cash within ${bookingHoldHours / 24} days, quoting the booking number.`,
     "Reply to this email to write to them directly. Bookings are listed on the admin page:",
     adminUrl,
   ].filter(line => line !== null);

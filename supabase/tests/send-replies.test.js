@@ -132,15 +132,16 @@ test("the sender refuses to run without SMTP settings or with GET", async () => 
 
 const booking = {
   id: "2b7c9e10-0000-4000-8000-000000000001", full_name: "Huda", email: "huda@student.example", phone: "+963 900 000 000",
-  programme_id: "management-intro", reference_code: "AS-1042", created_at: "2026-12-21T09:00:00Z", lang: "en",
+  programme_id: "management-intro-am", reference_code: "AS-1042", created_at: "2026-12-21T09:00:00Z", lang: "en",
 };
 
-test("a seat booking confirmation gives the booking number, the fee and the 48-hour hold in each language", () => {
+test("a seat booking confirmation gives the booking number, the day, the group, the fee and the 3-day hold in each language", () => {
   const en = composeBooking(readPayload("registration", booking), site);
   assert.match(en.subject, /AS-1042/u);
   assert.match(en.text, /\$10/u);
   assert.match(en.text, /Sham Cash/u);
-  assert.match(en.text, /48 hours, until 23 December 2026/u);
+  assert.match(en.text, /3 days, until 24 December 2026/u);
+  assert.match(en.text, /Saturday, 2 January 2027, morning group, 9:00 to 11:30 AM/u);
   const ar = composeBooking(readPayload("registration", { ...booking, lang: "ar" }), site);
   assert.match(ar.html, /dir="rtl"/u);
   assert.match(ar.text, /شام كاش/u);
@@ -167,10 +168,21 @@ test("every seat booking sends the student a confirmation and the centre a booki
   assert.match(deps.mail[1].subject, /^New seat booking AS-1042: Huda/u);
   assert.equal(deps.mail[1].replyTo, "huda@student.example");
   assert.match(deps.mail[1].text, /Phone: \+963/u);
+  assert.match(deps.mail[1].text, /Group: morning group/u);
 });
 
 test("an ordinary registration still sends no alert", async () => {
   const deps = fakeDeps({ live: true, rows: [{ id: "r3", kind: "registration", payload: { ...booking, programme_id: "management", reference_code: null } }] });
   await handleSendReplies(post(), config, deps);
   assert.equal(deps.mail.length, 1);
+});
+
+test("a booking without a known group lists both groups", () => {
+  const reply = composeBooking(readPayload("registration", { ...booking, programme_id: "management-intro" }), site);
+  assert.match(reply.text, /morning group 9:00 to 11:30 AM or afternoon group 1:30 to 4:00 PM/u);
+});
+
+test("the afternoon group id names the afternoon group", () => {
+  const reply = composeBooking(readPayload("registration", { ...booking, programme_id: "management-intro-pm", lang: "ar" }), site);
+  assert.match(reply.text, /المجموعة المسائية/u);
 });

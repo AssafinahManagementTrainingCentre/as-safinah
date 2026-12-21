@@ -42,6 +42,7 @@ export function readPayload(kind, payload) {
       createdAt: text(p.created_at ?? p.createdAt, 40),
       phone: text(p.phone, 40),
       waitlisted: p.waitlisted === true,
+      group: text(p.session_group ?? p.intro_group ?? p.booking_group ?? p.group ?? p.time_slot, 20),
     };
   }
   return {

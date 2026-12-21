@@ -108,7 +108,7 @@ function messengerFields(lang) {
 }
 // One-day booking: choose a group, always self-funded, paid by Sham Cash or in cash at the centre.
 function introPaymentFields(lang, shown) {
-  const options = [['sham-cash', 'enrolMethodShamCash'], ['cash', 'introPayCash']];
+  const options = [['sham-cash', 'introPayShamCash'], ['cash', 'introPayCash']];
   const groups = introCourse.groups.map(group => `<label class="enrolment-choice"><input type="radio" name="introGroup" value="${group.id}" required><span>${t(lang, group.key)} · <bdi dir="ltr">${group.time}</bdi> <small data-booking-group-note="${group.id}"></small></span></label>`).join('');
   return `<fieldset class="intro-payment" data-booking="intro"${shown ? '' : ' hidden disabled'}><legend>${t(lang, 'introTimeLegend')}</legend><div class="enrolment-funding">${groups}</div><input type="hidden" name="funding" value="self"><fieldset class="enrolment-funding"><legend>${t(lang, 'introPayLegend')}</legend>${options.map(([value, label], index) => `<label class="enrolment-choice"><input type="radio" name="paymentMethod" value="${value}" required${index === 0 ? ' checked' : ''}><span>${t(lang, label)}</span></label>`).join('')}</fieldset></fieldset>`;
 }

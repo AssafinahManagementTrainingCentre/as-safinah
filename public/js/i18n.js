@@ -1882,6 +1882,7 @@ const copy = {
   introStep3: ["We confirm your seat once your payment is received.", "نؤكد مقعدك فور استلام الدفعة.", "Ödemeniz alındığında yerinizi onaylarız.", "Мы подтверждаем место после получения оплаты."],
   introStep4: ["Then read the course notes online: sign in at My account with the code we email you.", "بعدها اقرأ مواد الدورة عبر الإنترنت: سجّل الدخول من «حسابي» بالرمز الذي نرسله إلى بريدك.", "Ardından kurs notlarını çevrimiçi okuyun: e-postanıza gönderdiğimiz kodla Hesabım bölümünden giriş yapın.", "Затем читайте материалы курса онлайн: войдите в «Мой кабинет» с кодом, который мы пришлём на почту."],
   introPayLegend: ["How will you pay the $10?", "كيف ستدفع الـ10 دولارات؟", "10 doları nasıl ödeyeceksiniz?", "Как вы оплатите 10 долларов?"],
+  introPayShamCash: ["Sham Cash (preferred)", "شام كاش (الطريقة المفضّلة)", "Sham Cash (tercih edilen)", "Sham Cash (предпочтительно)"],
   introPayCash: ["Cash at the centre", "نقدًا في المركز", "Merkezde nakit", "Наличными в центре"],
   introCashTitle: ["Pay in cash at the centre", "الدفع نقدًا في المركز", "Merkezde nakit ödeme", "Оплата наличными в центре"],
   introCashText: ["Bring $10 to the As Safinah Centre in Aqrabat within 3 days and give this booking number:", "أحضر 10 دولارات إلى مركز السفينة في عقربات خلال 3 أيام واذكر رقم الحجز هذا:", "3 gün içinde Aqrabat’taki As Safinah Merkezi’ne 10 dolar getirin ve şu rezervasyon numarasını verin:", "Принесите 10 долларов в центр Ас-Сафина в Акрабате в течение 3 дней и назовите номер брони:"],

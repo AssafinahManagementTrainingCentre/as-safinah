@@ -52,6 +52,8 @@ export function mountOnlineApplication(form, lang) {
   const status = form.querySelector('#enrol-status');
   const button = form.querySelector('button[type="submit"]');
   const host = form.querySelector('#enrol-turnstile');
+  const messenger = form.querySelector('#enrol-messenger');
+  const contact = form.querySelector('#enrol-contact');
   let turnstile;
   let widgetId;
   let token = '';
@@ -60,6 +62,22 @@ export function mountOnlineApplication(form, lang) {
 
   const setStatus = key => { status.textContent = key ? t(lang, key) : ''; };
   const updateButton = () => { button.disabled = !token || sending || complete; };
+  const updateContactValidity = () => {
+    const errorKey = messenger.value === 'whatsapp' ? 'enrolWhatsappRequired' : 'enrolTelegramRequired';
+    contact.setCustomValidity(messenger.value && !contact.value.trim() ? t(lang, errorKey) : '');
+  };
+  messenger.addEventListener('change', () => {
+    const isWhatsapp = messenger.value === 'whatsapp';
+    contact.value = '';
+    contact.type = isWhatsapp ? 'tel' : 'text';
+    contact.autocomplete = isWhatsapp ? 'tel' : 'off';
+    contact.maxLength = isWhatsapp ? 40 : 120;
+    contact.placeholder = isWhatsapp ? '+963 …' : '@username';
+    contact.disabled = false;
+    contact.closest('label').hidden = false;
+    updateContactValidity();
+  });
+  contact.addEventListener('input', updateContactValidity);
   setStatus('enrolCheckLoading');
 
   loadTurnstile().then(api => {
@@ -108,7 +126,9 @@ export function mountOnlineApplication(form, lang) {
         body: JSON.stringify({
           fullName: data.get('name'), email: data.get('email'), programmeId: data.get('course'),
           message: data.get('message'), consent: data.get('consent') === 'on', turnstileToken: token,
-          lang, phone: optional('phone'), location: optional('location'),
+          lang, phone: messenger.value === 'whatsapp' ? contact.value.trim() : null,
+          telegramContact: messenger.value === 'telegram' ? contact.value.trim() : null,
+          location: optional('location'),
           funding: data.get('funding'), organisationName: optional('organisationName'),
           billingContact: optional('billingContact'), billingEmail: optional('billingEmail'),
           billingReference: optional('billingReference'), paymentMethod: optional('paymentMethod'),

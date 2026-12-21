@@ -645,6 +645,36 @@ const copy = {
     'Şehir ve ülke (isteğe bağlı)',
     'Город и страна (необязательно)',
   ],
+  enrolMessengerChoice: [
+    'Choose a messenger',
+    'اختر وسيلة المراسلة',
+    'Bir mesajlaşma uygulaması seçin',
+    'Выберите мессенджер',
+  ],
+  enrolMessengerSelect: [
+    'Choose WhatsApp or Telegram',
+    'اختر واتساب أو تيليغرام',
+    'WhatsApp veya Telegram seçin',
+    'Выберите WhatsApp или Telegram',
+  ],
+  enrolContact: [
+    'Your number or username',
+    'رقمك أو اسم المستخدم',
+    'Numaranız veya kullanıcı adınız',
+    'Ваш номер или имя пользователя',
+  ],
+  enrolWhatsappRequired: [
+    'Enter your WhatsApp number.',
+    'أدخل رقم واتساب الخاص بك.',
+    'WhatsApp numaranızı girin.',
+    'Укажите номер WhatsApp.',
+  ],
+  enrolTelegramRequired: [
+    'Enter your Telegram username or link.',
+    'أدخل اسم مستخدم تيليغرام أو الرابط.',
+    'Telegram kullanıcı adınızı veya bağlantınızı girin.',
+    'Укажите имя пользователя Telegram или ссылку.',
+  ],
   enrolStepsTitle: [
     'WHAT HAPPENS NEXT',
     'ماذا يحدث بعد ذلك',

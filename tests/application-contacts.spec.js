@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { handleApplication } from '../supabase/functions/submit-verified-application/handler.js';
-import { handleDelivery } from '../supabase/functions/deliver-applications/handler.js';
+import { applicantContactButtons, handleDelivery } from '../supabase/functions/deliver-applications/handler.js';
 
 const origin = 'https://example.org';
 const application = {
@@ -70,5 +70,17 @@ test('delivery includes contact details in Telegram and Sheets while preserving 
   const sheets = sent.find(item => item.url.includes('script.google.com')).body;
   expect(telegram.text).toContain('WhatsApp: +963 900 000 000\nTelegram: @teststudent\nMessage: Please contact me.');
   expect(telegram.reply_markup.inline_keyboard[0][0].callback_data).toBe('payment:AS-0001');
+  expect(telegram.reply_markup.inline_keyboard[1][0].callback_data).toBe('access:menu:AS-0001');
+  expect(telegram.reply_markup.inline_keyboard[2]).toEqual([{ text: 'Open WhatsApp', url: 'https://wa.me/963900000000' }]);
+  expect(telegram.reply_markup.inline_keyboard[3]).toEqual([{ text: 'Open Telegram', url: 'https://t.me/teststudent' }]);
   expect(sheets).toMatchObject({ whatsapp: '+963 900 000 000', telegram: '@teststudent', message: 'Please contact me.' });
+});
+
+test('contact links accept recognised messenger formats only', () => {
+  expect(applicantContactButtons({ phone: '+90 (535) 429-0511', telegram_contact: 'https://t.me/Student_123' })).toEqual([
+    [{ text: 'Open WhatsApp', url: 'https://wa.me/905354290511' }],
+    [{ text: 'Open Telegram', url: 'https://t.me/Student_123' }],
+  ]);
+  expect(applicantContactButtons({ phone: 'local 0500 123 456', telegram_contact: 'https://other.example/student' })).toEqual([]);
+  expect(applicantContactButtons({ phone: '0000 123 456', telegram_contact: 'https://t.me/username?start=code' })).toEqual([]);
 });

@@ -1,5 +1,5 @@
 import { translate as t } from './i18n.js';
-import { getCourse } from './catalog.js';
+import { getBookable } from './catalog.js';
 import { readSiteConfig } from './site-config.js';
 
 const { projectUrl, publishableKey } = readSiteConfig();
@@ -243,15 +243,15 @@ export function mountStudentAccount(root, lang) {
       const rows = await request('/rest/v1/rpc/list_student_course_access', { token, body: {} });
       if (!root.isConnected || revision !== courseRequest) return;
       for (const row of rows) {
-        const course = getCourse(row.course_id);
+        const course = getBookable(row.course_id);
         if (!course) continue;
         const item = document.createElement('li');
         const link = document.createElement('a');
         link.className = 'text-link';
-        link.href = `#/course/${course.id}`;
+        link.href = `#/course/${course.parent || course.id}`;
         link.textContent = course.title[lang];
         item.append(link);
-        if (course.id === 'management') {
+        if ((course.parent || course.id) === 'management') {
           const open = document.createElement('button');
           open.type = 'button';
           open.className = 'outline-button';

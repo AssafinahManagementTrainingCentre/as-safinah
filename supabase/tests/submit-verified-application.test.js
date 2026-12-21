@@ -170,3 +170,27 @@ test("a verified Sham Cash application returns its saved payment quote and conta
     amountMinor: 10000, currency: "SYP", recipient: "TEST-RECIPIENT", test: true,
   } });
 });
+
+test("a one-day booking returns a US dollar Sham Cash quote while seats remain", async () => {
+  const response = await handleApplication(submit({ ...application, programmeId: "management-intro-am", paymentMethod: "cash",
+    phone: "+963 900 000 000" }),
+    { ...config, shamCashMode: "test", shamCashRecipient: "TEST-RECIPIENT" }, async url => {
+      if (String(url).includes("siteverify")) return Response.json(verifiedChallenge);
+      return Response.json({ id: "test-booking-id", reference: "AS-0003", payment_quote: { amountMinor: "1000", currency: "USD" } });
+    });
+  assert.equal(response.status, 201);
+  assert.deepEqual(await response.json(), { id: "test-booking-id", reference: "AS-0003", waitlisted: false, payment: {
+    amountMinor: 1000, currency: "USD", recipient: "TEST-RECIPIENT", test: true,
+  } });
+});
+
+test("a one-day booking past the seat limit is saved to the waiting list without payment details", async () => {
+  const response = await handleApplication(submit({ ...application, programmeId: "management-intro-pm", paymentMethod: "sham-cash",
+    phone: "+963 900 000 000" }),
+    { ...config, shamCashMode: "test", shamCashRecipient: "TEST-RECIPIENT" }, async url => {
+      if (String(url).includes("siteverify")) return Response.json(verifiedChallenge);
+      return Response.json({ id: "test-booking-id", reference: "AS-0004", payment_quote: null });
+    });
+  assert.equal(response.status, 201);
+  assert.deepEqual(await response.json(), { id: "test-booking-id", reference: "AS-0004", waitlisted: true });
+});

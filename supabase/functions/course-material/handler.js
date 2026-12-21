@@ -1,5 +1,6 @@
 const materials = new Map([
-  ["management-handbook", { course: "management", directory: "management/pages-v1" }],
+  // A paid one-day Introduction to Management booking also opens the Management handbook.
+  ["management-handbook", { courses: ["management", "management-intro-am", "management-intro-pm"], directory: "management/pages-v1" }],
 ]);
 
 export async function handleCourseMaterial(request, config, fetchRequest = fetch) {
@@ -41,7 +42,7 @@ export async function handleCourseMaterial(request, config, fetchRequest = fetch
     if (!access.ok) return error(503, "unavailable");
     const courses = await access.json();
     if (!Array.isArray(courses)) return error(503, "unavailable");
-    if (!courses.some(course => course.course_id === material.course)) return error(403, "access_required");
+    if (!courses.some(course => material.courses.includes(course.course_id))) return error(403, "access_required");
 
     const pagePath = `${material.directory}/${page.padStart(4, "0")}.jpg`;
     const object = await fetchRequest(new URL(`/storage/v1/object/authenticated/course-materials/${pagePath}`, config.supabaseUrl), {

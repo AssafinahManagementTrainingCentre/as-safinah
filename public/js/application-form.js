@@ -22,7 +22,7 @@ function loadTurnstile() {
 }
 
 function showPayment(form, payment, reference, lang) {
-  if (payment?.currency !== 'SYP' || !Number.isSafeInteger(payment.amountMinor) || payment.amountMinor <= 0 ||
+  if (!['SYP', 'USD'].includes(payment?.currency) || !Number.isSafeInteger(payment.amountMinor) || payment.amountMinor <= 0 ||
       typeof payment.recipient !== 'string' || !payment.recipient.trim() || typeof payment.test !== 'boolean') return;
   form.querySelector('#enrol-payment-amount').textContent = new Intl.NumberFormat(lang, {
     style: 'currency', currency: payment.currency, currencyDisplay: 'code',
@@ -32,6 +32,12 @@ function showPayment(form, payment, reference, lang) {
   form.querySelector('#enrol-payment-recipient').textContent = payment.recipient;
   form.querySelector('#enrol-payment-comment').textContent = reference;
   form.querySelector('#enrol-payment-test').hidden = !payment.test;
+  // The centre's Sham Cash receive QR, when one is set in the public config.
+  if (config.shamCashQrUrl) {
+    const qr = form.querySelector('#enrol-payment-qr');
+    qr.src = config.shamCashQrUrl;
+    qr.hidden = false;
+  }
   const copyButton = form.querySelector('#enrol-payment-copy');
   if (navigator.clipboard?.writeText) {
     copyButton.hidden = false;
@@ -118,13 +124,14 @@ export function mountOnlineApplication(form, lang) {
     updateButton();
     setStatus('enrolSending');
     const data = new FormData(form);
+    const paidInCash = data.get('paymentMethod') === 'cash';
     const optional = name => data.get(name)?.trim() || null;
     try {
       const response = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          fullName: data.get('name'), email: data.get('email'), programmeId: data.get('course'),
+          fullName: data.get('name'), email: data.get('email'), programmeId: data.get('introGroup') || data.get('course'),
           message: data.get('message'), consent: data.get('consent') === 'on', turnstileToken: token,
           lang, phone: messenger.value === 'whatsapp' ? contact.value.trim() : null,
           telegramContact: messenger.value === 'telegram' ? contact.value.trim() : null,
@@ -150,7 +157,15 @@ export function mountOnlineApplication(form, lang) {
         number.dir = 'ltr';
         number.textContent = reference;
         status.append(number);
-        showPayment(form, result.payment, reference, lang);
+        if (result.waitlisted === true) {
+          form.querySelector('#enrol-waitlisted').hidden = false;
+        } else if (paidInCash && result.payment) {
+          form.querySelector('#enrol-cash-reference').textContent = reference;
+          form.querySelector('#enrol-cash').hidden = false;
+        } else {
+          showPayment(form, result.payment, reference, lang);
+        }
+        form.querySelector('#enrol-read-online').hidden = result.waitlisted === true || !result.payment;
       } else {
         const key = result.error === 'challenge_failed' ? 'enrolCheckRetry'
           : response.status === 429 ? 'enrolRateLimit' : 'enrolSendError';

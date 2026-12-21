@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { buildReplyCopy, replyCopyPath } from "../../scripts/sync-reply-copy.mjs";
-import { composeEnquiry, composeRegistration, matchFaq } from "../functions/send-replies/compose.js";
+import { composeBooking, composeEnquiry, composeRegistration, matchFaq } from "../functions/send-replies/compose.js";
 import { handleSendReplies, readPayload, topicIndex } from "../functions/send-replies/handler.js";
 
 const site = "https://site.example/";
@@ -128,4 +128,49 @@ test("a failed send is recorded for retry and never throws", async () => {
 test("the sender refuses to run without SMTP settings or with GET", async () => {
   assert.equal((await handleSendReplies(post(), { ...config, smtpReady: false }, fakeDeps({ rows: [] }))).status, 503);
   assert.equal((await handleSendReplies(new Request("https://fn.example/"), config, fakeDeps({ rows: [] }))).status, 405);
+});
+
+const booking = {
+  id: "2b7c9e10-0000-4000-8000-000000000001", full_name: "Huda", email: "huda@student.example", phone: "+963 900 000 000",
+  programme_id: "management-intro", reference_code: "AS-1042", created_at: "2026-12-21T09:00:00Z", lang: "en",
+};
+
+test("a seat booking confirmation gives the booking number, the fee and the 48-hour hold in each language", () => {
+  const en = composeBooking(readPayload("registration", booking), site);
+  assert.match(en.subject, /AS-1042/u);
+  assert.match(en.text, /\$10/u);
+  assert.match(en.text, /Sham Cash/u);
+  assert.match(en.text, /48 hours, until 23 December 2026/u);
+  const ar = composeBooking(readPayload("registration", { ...booking, lang: "ar" }), site);
+  assert.match(ar.html, /dir="rtl"/u);
+  assert.match(ar.text, /شام كاش/u);
+  for (const lang of ["tr", "ru"]) assert.match(composeBooking(readPayload("registration", { ...booking, lang }), site).text, /AS-1042/u);
+});
+
+test("a waitlisted booking says so and asks for no payment", () => {
+  const reply = composeBooking(readPayload("registration", { ...booking, waitlisted: true }), site);
+  assert.match(reply.subject, /waiting list/u);
+  assert.doesNotMatch(reply.text, /\$10/u);
+});
+
+test("a booking without a reference number still gets one from its id", () => {
+  const reply = composeBooking(readPayload("registration", { ...booking, reference_code: null }), site);
+  assert.match(reply.subject, /AS-2B7C9E10/u);
+});
+
+test("every seat booking sends the student a confirmation and the centre a booking alert", async () => {
+  const deps = fakeDeps({ live: true, rows: [{ id: "b1", kind: "registration", payload: booking }] });
+  const response = await handleSendReplies(post(), config, deps);
+  assert.deepEqual(await response.json(), { sent: 1, failed: 0, needsReply: 0 });
+  assert.equal(deps.mail.length, 2);
+  assert.equal(deps.mail[0].to, "huda@student.example");
+  assert.match(deps.mail[1].subject, /^New seat booking AS-1042: Huda/u);
+  assert.equal(deps.mail[1].replyTo, "huda@student.example");
+  assert.match(deps.mail[1].text, /Phone: \+963/u);
+});
+
+test("an ordinary registration still sends no alert", async () => {
+  const deps = fakeDeps({ live: true, rows: [{ id: "r3", kind: "registration", payload: { ...booking, programme_id: "management", reference_code: null } }] });
+  await handleSendReplies(post(), config, deps);
+  assert.equal(deps.mail.length, 1);
 });

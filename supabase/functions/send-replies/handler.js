@@ -1,7 +1,7 @@
 // Sends the automatic replies waiting in public.reply_queue.
 // Called every minute by pg_cron (see migration 20261214000600_create_reply_queue.sql) and safe to call more often:
 // rows are claimed in the database, so two runs never send the same reply.
-import { composeAlert, composeEnquiry, composeRegistration, defaultSiteUrl } from "./compose.js";
+import { composeAlert, composeBooking, composeBookingAlert, composeEnquiry, composeRegistration, defaultSiteUrl, isBooking } from "./compose.js";
 import { topics } from "../_shared/faq-copy.js";
 
 const batchSize = 10;
@@ -37,6 +37,11 @@ export function readPayload(kind, payload) {
       organisationName: text(p.organisation_name ?? p.organisationName, 160),
       paymentMethod: text(p.payment_method ?? p.paymentMethod, 20),
       sponsorship: p.sponsorship_requested === true || p.sponsorship === true,
+      id: text(p.id, 64),
+      referenceCode: text(p.reference_code ?? p.referenceCode, 32),
+      createdAt: text(p.created_at ?? p.createdAt, 40),
+      phone: text(p.phone, 40),
+      waitlisted: p.waitlisted === true,
     };
   }
   return {
@@ -63,18 +68,22 @@ export async function handleSendReplies(request, config, deps) {
     let composed = null;
     try {
       if (!emailPattern.test(record.email)) throw new Error("invalid_email");
-      composed = row.kind === "registration" ? composeRegistration(record, siteUrl) : composeEnquiry(record, siteUrl);
+      const booking = row.kind === "registration" && isBooking(record);
+      composed = booking ? composeBooking(record, siteUrl)
+        : row.kind === "registration" ? composeRegistration(record, siteUrl) : composeEnquiry(record, siteUrl);
       // Until Bilal switches replies on, every email goes to the test address instead of the student.
       const live = settings?.live === true;
       const to = live ? record.email : settings?.test_recipient;
       if (!to) throw new Error("no_test_recipient");
       const subject = live ? composed.subject : `[TEST for ${record.email}] ${composed.subject}`;
       await deps.sendMail({ to, subject, text: composed.text, html: composed.html, replyTo: settings?.reply_to });
-      if (composed.needsBilal && settings?.alert_email) {
+      const alertFor = booking ? () => composeBookingAlert(record, `${siteUrl}#/admin`)
+        : composed.needsBilal ? () => composeAlert(record, composed, `${siteUrl}#/admin`) : null;
+      if (alertFor && settings?.alert_email) {
         // The student's email is already sent, so a failed alert must not make the row retry.
         // The enquiry still shows as waiting on the admin page.
         try {
-          const alert = composeAlert(record, composed, `${siteUrl}#/admin`);
+          const alert = alertFor();
           await deps.sendMail({ to: settings.alert_email, subject: alert.subject, text: alert.text, html: alert.html, replyTo: record.email });
         } catch {
           /* Reported on the admin page instead. */

@@ -1,4 +1,4 @@
-// Builds the automatic reply for one registration or enquiry. Pure functions: no network, no database.
+// Builds the automatic reply for one registration, seat booking or enquiry. Pure functions: no network, no database.
 // FAQ text comes from the public questions page through _shared/faq-copy.js.
 import { faq, methods, programmes, topics } from "../_shared/faq-copy.js";
 
@@ -251,6 +251,120 @@ export function composeEnquiry(record, siteUrl = defaultSiteUrl) {
   if (message) blocks.push({ label: c.yourMessage, quote: message });
   blocks.push(`${c.closing}\n${c.signature}`, c.automatic);
   return { lang, faqIds, needsBilal, ...render(lang, c.enqSubject, blocks, siteUrl) };
+}
+
+// One-day "Introduction to Management" seat bookings (programme_id management-intro).
+export const bookingProgrammeId = "management-intro";
+export const bookingFee = "$10";
+export const bookingHoldHours = 48;
+
+const bookingCopy = {
+  en: {
+    name: "Introduction to Management (one-day course)",
+    subject: ref => `Your seat booking ${ref} | As Safinah`,
+    waitSubject: ref => `You are on the waiting list (${ref}) | As Safinah`,
+    thanks: name => `Thank you for booking a seat on ${name} at As Safinah Management Training Centre.`,
+    reference: ref => `Your booking number: ${ref}`,
+    pay: (fee, hours, until) => `Your seat is held for ${hours} hours, until ${until}. To confirm it, pay the ${fee} booking fee by Sham Cash or in cash at the centre within that time, and quote your booking number. If we do not receive payment in time, the seat is released.`,
+    waitlist: "All seats are currently taken, so you are on the waiting list. We will contact you if a seat becomes free. You do not need to pay anything now.",
+    questions: "If you have a question, reply to this email or read our questions page:",
+  },
+  ar: {
+    name: "مقدمة في الإدارة (دورة ليوم واحد)",
+    subject: ref => `حجز مقعدك ${ref} | السفينة`,
+    waitSubject: ref => `أنت على قائمة الانتظار (${ref}) | السفينة`,
+    thanks: name => `شكراً لحجزك مقعداً في ${name} في مركز السفينة للتدريب الإداري.`,
+    reference: ref => `رقم حجزك: ${ref}`,
+    pay: (fee, hours, until) => `نحجز مقعدك لمدة ${hours} ساعة، حتى ${until}. لتأكيده، ادفع رسوم الحجز ${fee} عبر شام كاش أو نقداً في المركز خلال هذه المدة، واذكر رقم حجزك. إن لم يصلنا الدفع في الوقت المحدد، يُلغى حجز المقعد.`,
+    waitlist: "جميع المقاعد محجوزة حالياً، لذلك أنت على قائمة الانتظار. سنتواصل معك إن توفر مقعد. لا تحتاج إلى دفع أي شيء الآن.",
+    questions: "إن كان لديك سؤال، فردّ على هذه الرسالة أو اقرأ صفحة الأسئلة:",
+  },
+  tr: {
+    name: "Yönetime Giriş (bir günlük kurs)",
+    subject: ref => `Koltuk rezervasyonunuz ${ref} | As Safinah`,
+    waitSubject: ref => `Bekleme listesindesiniz (${ref}) | As Safinah`,
+    thanks: name => `As Safinah Yönetim Eğitim Merkezi ${name} için yer ayırttığınız için teşekkür ederiz.`,
+    reference: ref => `Rezervasyon numaranız: ${ref}`,
+    pay: (fee, hours, until) => `Koltuğunuz ${hours} saat, ${until} tarihine kadar ayrıldı. Onaylamak için ${fee} rezervasyon ücretini bu süre içinde Sham Cash ile veya merkezde nakit olarak ödeyin ve rezervasyon numaranızı belirtin. Ödeme zamanında ulaşmazsa koltuk serbest bırakılır.`,
+    waitlist: "Şu anda tüm koltuklar dolu, bu yüzden bekleme listesindesiniz. Bir yer açılırsa sizinle iletişime geçeceğiz. Şimdi bir ödeme yapmanız gerekmiyor.",
+    questions: "Bir sorunuz varsa bu e-postayı yanıtlayın veya sorular sayfamıza bakın:",
+  },
+  ru: {
+    name: "Введение в менеджмент (однодневный курс)",
+    subject: ref => `Ваше бронирование места ${ref} | As Safinah`,
+    waitSubject: ref => `Вы в листе ожидания (${ref}) | As Safinah`,
+    thanks: name => `Спасибо, что забронировали место на курсе «${name}» в учебном центре менеджмента As Safinah.`,
+    reference: ref => `Номер бронирования: ${ref}`,
+    pay: (fee, hours, until) => `Место закреплено за вами на ${hours} часов, до ${until}. Чтобы подтвердить его, оплатите взнос ${fee} через Sham Cash или наличными в центре в течение этого времени и укажите номер бронирования. Если оплата не поступит вовремя, место освободится.`,
+    waitlist: "Сейчас все места заняты, поэтому вы в листе ожидания. Мы свяжемся с вами, если место освободится. Сейчас ничего платить не нужно.",
+    questions: "Если у вас есть вопрос, ответьте на это письмо или посмотрите страницу вопросов:",
+  },
+};
+
+const dateLocales = { en: "en-GB", ar: "ar", tr: "tr-TR", ru: "ru-RU" };
+
+export function isBooking(record) {
+  return record?.programmeId === bookingProgrammeId;
+}
+
+export function bookingReference(record) {
+  const ref = String(record.referenceCode ?? "").trim();
+  return ref || `AS-${String(record.id ?? "").replace(/-/gu, "").slice(0, 8).toUpperCase()}`;
+}
+
+export function holdUntil(record, lang = "en") {
+  const created = new Date(record.createdAt ?? Date.now());
+  const base = Number.isNaN(created.getTime()) ? new Date() : created;
+  const until = new Date(base.getTime() + bookingHoldHours * 3600 * 1000);
+  return new Intl.DateTimeFormat(dateLocales[lang] ?? "en-GB", {
+    dateStyle: "long", timeStyle: "short", timeZone: "Asia/Damascus",
+  }).format(until);
+}
+
+export function composeBooking(record, siteUrl = defaultSiteUrl) {
+  const lang = pick(record.lang);
+  const c = copy[lang];
+  const b = bookingCopy[lang];
+  const ref = bookingReference(record);
+  const subject = record.waitlisted ? b.waitSubject(ref) : b.subject(ref);
+  return {
+    lang,
+    faqIds: [],
+    needsBilal: false,
+    ...render(lang, subject, [
+      c.dear(cleanName(record.fullName)),
+      b.thanks(b.name),
+      b.reference(ref),
+      record.waitlisted ? b.waitlist : b.pay(bookingFee, bookingHoldHours, holdUntil(record, lang)),
+      { label: b.questions, link: `${siteUrl}#/enquiries` },
+      `${c.closing}\n${c.signature}`,
+      c.automatic,
+    ], siteUrl),
+  };
+}
+
+// Note to the centre for every seat booking. Always in English.
+export function composeBookingAlert(record, adminUrl) {
+  const ref = bookingReference(record);
+  const state = record.waitlisted ? "waiting list (no seat free)" : `seat held ${bookingHoldHours} hours, until ${holdUntil(record, "en")} (Damascus time)`;
+  const subject = `${record.waitlisted ? "Waiting list" : "New seat booking"} ${ref}: ${cleanName(record.fullName)}`;
+  const lines = [
+    `A new booking for ${bookingCopy.en.name}.`,
+    `Booking number: ${ref}`,
+    `Status: ${state}`,
+    `Name: ${cleanName(record.fullName)}`,
+    `Email: ${record.email}`,
+    record.phone ? `Phone: ${record.phone}` : null,
+    `Language: ${pick(record.lang)}`,
+    record.waitlisted ? "They were told they are on the waiting list and need not pay now." : `They were asked to pay ${bookingFee} by Sham Cash or cash within ${bookingHoldHours} hours, quoting the booking number.`,
+    "Reply to this email to write to them directly. Bookings are listed on the admin page:",
+    adminUrl,
+  ].filter(line => line !== null);
+  const text = lines.join("\n");
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"></head><body style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5">` +
+    lines.map(line => (line === adminUrl ? `<p><a href="${escapeHtml(adminUrl)}">${escapeHtml(adminUrl)}</a></p>` : `<p>${escapeHtml(line)}</p>`)).join("") +
+    "</body></html>";
+  return { subject, text, html };
 }
 
 // Short note to the centre when an enquiry needs a personal answer. Always in English.

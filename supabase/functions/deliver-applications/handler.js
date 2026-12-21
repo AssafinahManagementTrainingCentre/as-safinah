@@ -8,6 +8,23 @@ const programmeNames = {
   research: "Research & Development",
 };
 
+export function applicantContactButtons(job) {
+  const buttons = [];
+  if (typeof job.phone === "string") {
+    const raw = job.phone.trim();
+    const number = raw.replace(/[\s().-]/g, "").replace(/^\+/, "");
+    if (/^\+?[\d\s().-]+$/.test(raw) && /^[1-9]\d{6,14}$/.test(number)) {
+      buttons.push([{ text: "Open WhatsApp", url: `https://wa.me/${number}` }]);
+    }
+  }
+  if (typeof job.telegram_contact === "string") {
+    const raw = job.telegram_contact.trim();
+    const match = /^(?:@|https:\/\/t\.me\/)([A-Za-z0-9_]{5,32})\/?$/i.exec(raw);
+    if (match) buttons.push([{ text: "Open Telegram", url: `https://t.me/${match[1]}` }]);
+  }
+  return buttons;
+}
+
 async function secretsMatch(expected, received) {
   if (!expected || expected.length < 32 || !received || received.length > 256) return false;
   const encode = new TextEncoder();
@@ -34,6 +51,7 @@ async function sendDelivery(job, config, fetchRequest) {
       if (job.payment_available === true) buttons.push([{ text: "Confirm payment", callback_data: `payment:${job.reference_code}` }]);
       buttons.push([{ text: "Manage application", callback_data: `access:menu:${job.reference_code}` }]);
     }
+    buttons.push(...applicantContactButtons(job));
     const response = await fetchRequest(`https://api.telegram.org/bot${config.telegramToken}/sendMessage`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },

@@ -11,6 +11,8 @@ const defaults = {
   // Public destinations for optional support links. Payments stay outside this client.
   donateUrl: 'https://donate.onenationuk.org/donate?formId=1300&start=project&givingType=donation&option=2916&campaign=2917&intention=&location=&theme=',
   feesPaymentUrl: '',
+  // Picture of the centre's Sham Cash receive QR code, shown with the payment details. Empty hides it.
+  shamCashQrUrl: 'assets/sham-cash-qr.png',
 };
 
 // Tests may set window.SAFINAH_CONFIG before the app loads.

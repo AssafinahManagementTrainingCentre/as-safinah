@@ -1,6 +1,6 @@
 // Admin area: staff listed in Supabase public.admins manage students, devices and handbook sections.
 // Every action is a checked Supabase function; the page itself holds no data or secrets.
-import { courses, getCourse, languages } from './catalog.js';
+import { courses, getBookable, languages } from './catalog.js';
 import { translate as t } from './i18n.js';
 import { escapeHTML as esc } from './components.js';
 import { currentSession, rememberReturn, rpc } from './handbook.js';
@@ -9,7 +9,7 @@ import { sponsorshipChoices } from './sponsorship.js';
 const outcomeKeys = { opened: 'adminOutcomeOpened', not_enrolled: 'adminOutcomeNotEnrolled', blocked: 'adminOutcomeBlocked', device_limit: 'adminOutcomeDeviceLimit', not_available: 'adminOutcomeNotAvailable' };
 const openCourses = () => courses.filter(course => course.status === 'open' && course.modules);
 const when = (value, lang) => value ? new Date(value).toLocaleString(lang, { dateStyle: 'medium', timeStyle: 'short' }) : t(lang, 'adminNever');
-const courseName = (id, lang) => getCourse(id)?.title[lang] || id;
+const courseName = (id, lang) => getBookable(id)?.title[lang] || id;
 const courseOptions = lang => openCourses().map(course => `<option value="${esc(course.id)}">${esc(course.title[lang])}</option>`).join('');
 const empty = lang => `<p class="admin-empty">${t(lang, 'adminEmpty')}</p>`;
 

@@ -1,4 +1,5 @@
-import { courses, languages, getCourse } from './catalog.js';
+import { courses, languages, getCourse, getBookable, introCourse } from './catalog.js';
+import { mountBookingStatus } from './booking.js';
 import { translate as t, readPreference, savePreference } from './i18n.js';
 import { icon, shipMark, courseCard } from './components.js';
 import { home, catalogue, coursePage, modulePage, sectionPage, about, contactPage, howPage, keyPage, emptyPage, enrolmentPage, enquiriesPage, enquiryEmail, involvementPage, accountPage, adminPage, notFound } from './pages.js';
@@ -31,7 +32,7 @@ function route() {
   if (parts[0] === 'course' && parts.length === 2) return { page: 'programmes', title: getCourse(parts[1])?.title[lang] || 'notFound', html: coursePage(parts[1], lang), literal: true };
   if (parts[0] === 'course' && parts[2] === 'module' && parts.length === 4) return { page: 'programmes', title: getCourse(parts[1])?.modules?.[Number(parts[3]) - 1]?.[lang] || 'notFound', html: modulePage(parts[1], parts[3], lang), literal: true };
   if (parts[0] === 'course' && parts[2] === 'section' && parts.length === 4) return { page: 'programmes', title: `${t(lang, 'section')} ${Number(parts[3]) || ''}`, html: sectionPage(parts[1], parts[3], lang), literal: true };
-  if (parts[0] === 'apply' && parts.length === 2) return { page: 'apply', title: getCourse(parts[1])?.title[lang] || 'applyTitle', literal: Boolean(getCourse(parts[1])), html: enrolmentPage(lang, parts[1], onlineApplicationEnabled) };
+  if (parts[0] === 'apply' && parts.length === 2) return { page: 'apply', title: getBookable(parts[1])?.title[lang] || 'applyTitle', literal: Boolean(getBookable(parts[1])), html: enrolmentPage(lang, parts[1], onlineApplicationEnabled) };
   if (parts[0] === 'sponsorship' && parts.length <= 2) return { page: 'sponsorship', title: 'sponTitle', html: sponsorshipPage(lang, parts[1]) };
   const pages = { programmes: () => catalogue(lang), voyage: () => emptyPage(lang), about: () => about(lang), contact: () => contactPage(lang), how: () => howPage(lang), key: () => keyPage(lang), account: () => studentAuthEnabled ? studentAccountPage(lang) : accountPage(lang), admin: () => adminPage(lang), apply: () => enrolmentPage(lang, '', onlineApplicationEnabled), enquiries: () => enquiriesPage(lang), volunteer: () => involvementPage(lang, 'volunteer'), partner: () => involvementPage(lang, 'partner'), support: () => involvementPage(lang, 'support') };
   return parts.length === 1 && pages[parts[0]] ? { page: parts[0], title: ({ apply: 'applyTitle', account: 'accountTitle', admin: 'adminTitle', enquiries: 'enqTitle' })[parts[0]] || parts[0], html: pages[parts[0]]() } : { page: '404', title: 'notFound', html: notFound(lang) };
@@ -70,6 +71,7 @@ function render(focusMain = false) {
     app.querySelector('.how-page')?.append(choiceSection);
   }
   const enrolmentForm = app.querySelector('#enrolment-form');
+  app.querySelectorAll('[data-booking-groups]').forEach(card => mountBookingStatus(card, lang));
   if (enrolmentForm && onlineApplicationEnabled) unmountApplication = mountOnlineApplication(enrolmentForm, lang);
   if (current.page === 'account' && studentAuthEnabled) {
     unmountStudentAccount = mountStudentAccount(app.querySelector('#student-account'), lang);
@@ -97,8 +99,15 @@ document.addEventListener('click', event => {
 });
 app.addEventListener('input', event => {
   if (event.target.id === 'course-search') updateResults();
-  if (event.target.id === 'enrol-course' && getCourse(event.target.value)) {
-    event.target.form.querySelector('#enrol-sponsorship-note a').href = `#/sponsorship/${event.target.value}`;
+  if (event.target.id === 'enrol-course' && getBookable(event.target.value)) {
+    const intro = event.target.value === introCourse.id;
+    event.target.form.querySelector('#enrol-sponsorship-note a').href = `#/sponsorship/${intro ? introCourse.parent : event.target.value}`;
+    // The one-day booking has its own short payment choice instead of the full fees section.
+    event.target.form.querySelectorAll('[data-booking]').forEach(part => {
+      const shown = (part.dataset.booking === 'intro') === intro;
+      part.hidden = !shown;
+      part.disabled = !shown;
+    });
   }
   if (event.target.name === 'funding' || event.target.name === 'amount') {
     const key = event.target.name;

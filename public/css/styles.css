@@ -1265,11 +1265,11 @@ tbody tr:last-child > * {
   margin-inline-start: 0;
   margin-block-end: 12px;
 }
-.enrolment-form .enrolment-payment {
+.enrolment-form .enrolment-payment, .enrolment-form .intro-payment {
   padding-top: 20px;
   border-top: 1px solid var(--line);
 }
-.enrolment-payment > legend {
+.enrolment-payment > legend, .intro-payment > legend {
   float: left;
   width: 100%;
   margin-bottom: 4px;
@@ -3507,4 +3507,60 @@ html[lang='ru'] .desktop-nav a {
 }
 .support-routes .notice {
   margin: 0;
+}
+/* One-day Introduction to Management booking card and payment result. */
+.intro-booking {
+  margin-bottom: 32px;
+  padding: 28px 32px;
+}
+.intro-booking .eyebrow {
+  color: var(--gold-deep);
+}
+.intro-booking h2 {
+  margin: 4px 0 10px;
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+}
+.intro-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0;
+  margin: 20px 0;
+  border-block: 1px solid #b58b3c88;
+}
+.intro-facts > div {
+  padding: 12px 14px;
+}
+.intro-facts > div + div {
+  border-inline-start: 1px solid #b58b3c55;
+}
+.intro-facts dt {
+  font-family: var(--label);
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #6b4c16;
+}
+.intro-facts dd {
+  margin: 4px 0 0;
+  font-weight: 600;
+}
+.intro-full {
+  font-weight: 600;
+  color: #7a2e12;
+}
+.intro-or {
+  margin-top: 8px;
+}
+#enrol-payment-qr {
+  display: block;
+  margin: 16px 0;
+  background: #fff;
+  padding: 8px;
+}
+#enrol-payment-qr[hidden] {
+  display: none;
+}
+@media (max-width: 560px) {
+  .intro-booking { padding: 22px 18px; }
+  .intro-facts > div + div { border-inline-start: 0; border-top: 1px solid #b58b3c55; }
 }

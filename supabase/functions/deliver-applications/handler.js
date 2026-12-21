@@ -1,5 +1,7 @@
 const programmeNames = {
   management: "Management",
+  "management-intro-am": "Introduction to Management (morning 9:00-11:30)",
+  "management-intro-pm": "Introduction to Management (afternoon 13:30-16:00)",
   leadership: "Leadership",
   engineering: "Engineering",
   "it-digital": "IT & Digital Transformation",

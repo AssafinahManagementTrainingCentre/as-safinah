@@ -160,3 +160,53 @@ test('enquiry is saved with its English topic and the visitor language', async (
   const topics = await page.evaluate(async () => (await import('/js/i18n.js')).translate('en', 'enqTopics').split('|'));
   expect(calls[0].body.p_topic).toBe(topics[2]);
 });
+
+async function bookIntro(page, method) {
+  await page.goto('/#/apply/management-intro');
+  await page.locator('#enrol-name').fill('Test Student');
+  await page.locator('#enrol-email').fill('student@example.com');
+  await page.locator('#enrol-messenger').selectOption('telegram');
+  await page.locator('#enrol-contact').fill('@student');
+  await page.locator('.intro-payment').getByLabel('Morning').check();
+  if (method === 'cash') await page.locator('.intro-payment').getByLabel('Cash at the centre').check();
+  await page.locator('[name="consent"]').check();
+  await page.getByRole('button', { name: 'Send enrolment request' }).click();
+}
+const usdQuote = { amountMinor: 1000, currency: 'USD', recipient: 'TEST-RECIPIENT', test: true };
+
+test('a one-day booking paid by Sham Cash shows the $10 amount, reference and QR code', async ({ page }) => {
+  const calls = await mockApplication(page, () => ({ status: 201, json: { id: 'saved', reference: 'AS-0010', waitlisted: false, payment: usdQuote } }));
+  await bookIntro(page, 'sham-cash');
+  await expect(page.locator('#enrol-payment')).toBeVisible();
+  await expect(page.locator('#enrol-payment-amount')).toContainText('10');
+  await expect(page.locator('#enrol-payment-amount')).toContainText('USD');
+  await expect(page.locator('#enrol-payment-comment')).toHaveText('AS-0010');
+  await expect(page.locator('#enrol-payment-qr')).toBeVisible();
+  await expect(page.locator('#enrol-read-online')).toBeVisible();
+  expect(calls[0]).toMatchObject({ programmeId: 'management-intro-am', funding: 'self', paymentMethod: 'sham-cash', telegramContact: '@student' });
+});
+
+test('a one-day booking paid in cash shows the centre instructions', async ({ page }) => {
+  await mockApplication(page, () => ({ status: 201, json: { id: 'saved', reference: 'AS-0011', waitlisted: false, payment: usdQuote } }));
+  await bookIntro(page, 'cash');
+  await expect(page.locator('#enrol-cash')).toBeVisible();
+  await expect(page.locator('#enrol-cash-reference')).toHaveText('AS-0011');
+  await expect(page.locator('#enrol-payment')).toBeHidden();
+});
+
+test('a one-day booking past the seat limit joins the waiting list without payment details', async ({ page }) => {
+  await mockApplication(page, () => ({ status: 201, json: { id: 'saved', reference: 'AS-0012', waitlisted: true } }));
+  await bookIntro(page, 'sham-cash');
+  await expect(page.locator('#enrol-waitlisted')).toBeVisible();
+  await expect(page.locator('#enrol-payment')).toBeHidden();
+  await expect(page.locator('#enrol-read-online')).toBeHidden();
+});
+
+test('the booking card shows seats left in each group from the database', async ({ page }) => {
+  const calls = await mockIntake(page, { courseId: 'x', startsAt: '2027-01-02T06:00:00Z', venue: 'As Safinah Centre, Aqrabat', seatLimit: 15, seatsLeft: 12, holdHours: 48, amountMinor: 1000, currency: 'USD' });
+  await page.goto('/#/apply/management-intro');
+  await expect(page.locator('[data-booking-seats="management-intro-am"]')).toHaveText('12 of 15 seats left');
+  await expect(page.locator('[data-booking-group-note="management-intro-pm"]')).toHaveText('(12 of 15 seats left)');
+  await expect(page.locator('[data-booking-field="date"]')).toContainText('2027');
+  expect(calls.map(call => call.body.p_course_id).sort()).toEqual(['management-intro-am', 'management-intro-pm']);
+});

@@ -78,3 +78,17 @@ export const getCourse = id => courses.find(course => course.id === id);
 export const enrolmentOpen = courses.map(course => course.id);
 // The first groups are still being assembled; application does not imply a confirmed place.
 export const enrolmentStage = 'soon';
+// One-day course: book a seat online for a fixed booking fee. Seats, date and place come from
+// the database (public.course_sessions); paying opens the Management handbook to read online.
+export const introCourse = {
+  id: 'management-intro', parent: 'management', oneDay: true, porthole: 'portholes/management.webp',
+  fee: { amountMinor: 1000, currency: 'USD' }, date: '2027-01-02T09:00:00+03:00',
+  // Two groups of up to 15 people; each group is its own course id in the database.
+  groups: [
+    { id: 'management-intro-am', key: 'introMorning', time: '09:00–11:30' },
+    { id: 'management-intro-pm', key: 'introAfternoon', time: '13:30–16:00' },
+  ],
+  title: labels('Introduction to Management', 'مقدمة في الإدارة', 'Yönetime Giriş', 'Введение в менеджмент'),
+};
+// Courses a student can apply or book for: the one-day course first, then the seven programmes.
+export const getBookable = id => id === introCourse.id || introCourse.groups.some(group => group.id === id) ? introCourse : getCourse(id);

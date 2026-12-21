@@ -1,16 +1,20 @@
-const programmeIds = new Set(["management", "leadership", "engineering", "it-digital", "education", "languages", "research"]);
+const programmeIds = new Set(["management", "management-intro-am", "management-intro-pm", "leadership", "engineering", "it-digital", "education", "languages", "research"]);
 const languages = new Set(["en", "ar", "tr", "ru"]);
 const fundingRoutes = new Set(["organisation", "self"]);
 const paymentMethods = new Set(["bank-transfer", "cash", "card-at-centre", "other", "sham-cash"]);
 const emailPattern = /^[^\s@\u0000-\u001f\u007f]+@[^\s@\u0000-\u001f\u007f]+\.[^\s@\u0000-\u001f\u007f]+$/u;
 const controlPattern = /[\u0000-\u001f\u007f]/u;
 const maxBodyBytes = 16384;
+// Sham Cash holds Syrian pounds and US dollars.
+const paymentCurrencies = new Set(["SYP", "USD"]);
+// Courses with a limited number of seats: a booking past the limit joins the waiting list.
+const seatedCourses = new Set(["management-intro-am", "management-intro-pm"]);
 
 function paymentInstructions(quote, config) {
   const recipient = config.shamCashRecipient?.trim();
   const mode = config.shamCashMode?.trim();
   if (!recipient || recipient.length > 160 || controlPattern.test(recipient) ||
-      !["test", "live"].includes(mode) || quote?.currency !== "SYP" ||
+      !["test", "live"].includes(mode) || !paymentCurrencies.has(quote?.currency) ||
       typeof quote.amountMinor !== "string" || !/^[1-9]\d{0,13}$/.test(quote.amountMinor)) return undefined;
   return { amountMinor: Number(quote.amountMinor), currency: quote.currency, recipient, test: mode === "test" };
 }
@@ -167,7 +171,9 @@ export async function handleApplication(request, config, fetchRequest = fetch) {
     if (saved === null) return reply(429, { error: "submission_limited" });
     if (typeof saved.id !== "string" || !saved.id || typeof saved.reference !== "string" ||
         !/^AS-\d{4,}$/.test(saved.reference)) return reply(503, { error: "unavailable" });
-    return reply(201, { id: saved.id, reference: saved.reference, payment: paymentInstructions(saved.payment_quote, config) });
+    const body = { id: saved.id, reference: saved.reference, payment: paymentInstructions(saved.payment_quote, config) };
+    if (seatedCourses.has(application.programmeId)) body.waitlisted = !saved.payment_quote;
+    return reply(201, body);
   } catch {
     return reply(503, { error: "unavailable" });
   }

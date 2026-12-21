@@ -74,3 +74,25 @@ test('Arabic replies section stays right-to-left without overflow', async ({ pag
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
   expect(overflow).toBe(false);
 });
+
+test('admin approves a held booking reply before it is sent', async ({ page }) => {
+  await signedIn(page);
+  await mockRpc(page, 'admin_overview', overview);
+  const held = {
+    ...replies,
+    settings: { ...replies.settings, require_approval: true },
+    counts: { ...replies.counts, to_approve: 1 },
+    replies: [{ id: '44444444-4444-4444-8444-444444444444', kind: 'registration', programme_id: 'management-intro-am', created_at: '2026-12-21T08:00:00Z', send_status: 'new', approval: 'waiting', to_approve: true, subject: 'Your seat booking AS-1042', body: 'Your booking number: AS-1042', needs_reply: false, waiting: false, email: 'huda@example.test', full_name: 'Huda' }],
+  };
+  await mockRpc(page, 'admin_replies', held);
+  const approved = [];
+  await mockRpc(page, 'admin_approve_reply', {}, approved);
+  await page.goto('/#/admin');
+  const box = page.locator('#admin-replies');
+  await expect(box).toContainText('Waiting for your approval');
+  await expect(box).toContainText('Seat booking');
+  await expect(box).toContainText('Your booking number: AS-1042');
+  await box.locator('[data-reply="approve"]').click();
+  await expect.poll(() => approved.length).toBe(1);
+  expect(approved[0]).toEqual({ p_id: '44444444-4444-4444-8444-444444444444' });
+});

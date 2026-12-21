@@ -371,7 +371,7 @@ export function composeBooking(record, siteUrl = defaultSiteUrl) {
 }
 
 // Note to the centre for every seat booking. Always in English.
-export function composeBookingAlert(record, adminUrl) {
+export function composeBookingAlert(record, adminUrl, held = false) {
   const ref = bookingReference(record);
   const group = bookingGroup(record.group || record.programmeId);
   const state = record.waitlisted ? "waiting list (no seat free)" : `seat held ${bookingHoldHours / 24} days, until ${holdUntil(record, "en")} (Damascus time)`;
@@ -385,9 +385,9 @@ export function composeBookingAlert(record, adminUrl) {
     `Email: ${record.email}`,
     record.phone ? `Phone: ${record.phone}` : null,
     `Language: ${pick(record.lang)}`,
-    record.waitlisted ? "They were told they are on the waiting list and need not pay now." : `They were asked to pay ${bookingFee} by Sham Cash or cash within ${bookingHoldHours / 24} days, quoting the booking number.`,
-    "Reply to this email to write to them directly. Bookings are listed on the admin page:",
-    adminUrl,
+    held ? null : record.waitlisted ? "They were told they are on the waiting list and need not pay now." : `They were asked to pay ${bookingFee} by Sham Cash or cash within ${bookingHoldHours / 24} days, quoting the booking number.`,
+    held ? null : "Reply to this email to write to them directly. Bookings are listed on the admin page:",
+    held ? null : adminUrl,
   ].filter(line => line !== null);
   const text = lines.join("\n");
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"></head><body style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5">` +
@@ -397,7 +397,7 @@ export function composeBookingAlert(record, adminUrl) {
 }
 
 // Short note to the centre when an enquiry needs a personal answer. Always in English.
-export function composeAlert(record, reply, adminUrl) {
+export function composeAlert(record, reply, adminUrl, held = false) {
   const topic = topics.en[record.topic] ?? topics.en[topicOther];
   const subject = `Enquiry needs your reply: ${topic} from ${cleanName(record.fullName)}`;
   const lines = [
@@ -411,13 +411,34 @@ export function composeAlert(record, reply, adminUrl) {
     "Message:",
     String(record.message ?? ""),
     "",
-    "They were sent an automatic confirmation saying we will reply personally.",
+    held ? null : "They were sent an automatic confirmation saying we will reply personally.",
     "Reply to them directly from your email, then mark it answered on the admin page:",
-    adminUrl,
+    held ? null : adminUrl,
   ].filter(line => line !== null);
   const text = lines.join("\n");
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"></head><body style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5">` +
     lines.map(line => (line === adminUrl ? `<p><a href="${escapeHtml(adminUrl)}">${escapeHtml(adminUrl)}</a></p>` : `<p>${escapeHtml(line).replace(/\n/gu, "<br>")}</p>`)).join("") +
     "</body></html>";
+  return { subject, text, html };
+}
+
+// Note to the centre when a reply is held for approval: what came in, and the draft that will be sent
+// once the centre presses "Approve and send" on the admin page. Always in English.
+export function composeApprovalAlert(record, reply, adminUrl, base = null) {
+  const subject = base ? `Approve reply: ${base.subject}` : `Approve reply to ${cleanName(record.fullName)}: ${reply.subject}`;
+  const intro = base ? base.text.split("\n") : [`Name: ${cleanName(record.fullName)}`, `Email: ${record.email}`];
+  const lines = [
+    ...intro,
+    "",
+    "Nothing has been sent to them yet. This is the reply waiting for your approval:",
+    `Subject: ${reply.subject}`,
+  ];
+  const after = ["Approve and send it, or reply to them yourself, on the admin page:", adminUrl];
+  const text = [...lines, "", reply.text, "", ...after].join("\n");
+  const para = line => (line === adminUrl ? `<p><a href="${escapeHtml(adminUrl)}">${escapeHtml(adminUrl)}</a></p>` : `<p>${escapeHtml(line).replace(/\n/gu, "<br>")}</p>`);
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"></head><body style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5">` +
+    lines.filter(Boolean).map(para).join("") +
+    `<blockquote style="border-inline-start:3px solid #c9a24a;margin:0;padding:0 12px;color:#444" dir="${reply.lang === "ar" ? "rtl" : "ltr"}">${escapeHtml(reply.text).replace(/\n/gu, "<br>")}</blockquote>` +
+    after.map(para).join("") + "</body></html>";
   return { subject, text, html };
 }

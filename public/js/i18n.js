@@ -1460,10 +1460,10 @@ const copy = {
     'Автоматические ответы',
   ],
   repliesIntro: [
-    'Everyone who registers or sends an enquiry gets an email in their language. Enquiries that match the questions page get those answers; the rest wait here for your personal reply.',
-    'يتلقى كل من يسجّل أو يرسل استفساراً رسالة بلغته. تتلقى الاستفسارات المطابقة لصفحة الأسئلة إجاباتها، وتنتظر البقية هنا ردك الشخصي.',
-    'Kaydolan veya bize yazan herkes kendi dilinde bir e-posta alır. Sorular sayfasıyla eşleşen mesajlara oradaki cevaplar gider; diğerleri burada sizin kişisel yanıtınızı bekler.',
-    'Каждый, кто записался или отправил обращение, получает письмо на своём языке. Обращения, совпавшие со страницей вопросов, получают эти ответы; остальные ждут здесь вашего личного ответа.',
+    'Everyone who registers, books a seat or sends an enquiry gets an email in their language. Nothing is sent until you approve it here: you get an email with each draft, then press "Approve and send". Enquiries that need a personal answer also wait here for your own reply.',
+    'يتلقى كل من يسجّل أو يحجز مقعداً أو يرسل استفساراً رسالة بلغته. لا يُرسل شيء قبل موافقتك هنا: تصلك رسالة بكل مسودة، ثم تضغط "الموافقة والإرسال". وتنتظر هنا أيضاً الاستفسارات التي تحتاج إلى ردك الشخصي.',
+    'Kaydolan, yer ayırtan veya bize yazan herkes kendi dilinde bir e-posta alır. Siz burada onaylamadan hiçbir şey gönderilmez: her taslak size e-postayla gelir, ardından "Onayla ve gönder"e basarsınız. Kişisel yanıt gereken mesajlar da burada sizin yanıtınızı bekler.',
+    'Каждый, кто записался, забронировал место или отправил обращение, получает письмо на своём языке. Ничего не отправляется, пока вы не одобрите это здесь: каждый черновик приходит вам на почту, затем нажмите «Одобрить и отправить». Обращения, требующие личного ответа, тоже ждут здесь вашего ответа.',
   ],
   repliesTestMode: [
     'Test mode: every reply goes to {email}, not to students.',
@@ -1578,6 +1578,30 @@ const copy = {
     'الرد بالبريد',
     'E-postayla yanıtla',
     'Ответить по почте',
+  ],
+  repliesToApprove: [
+    'Waiting for your approval',
+    'بانتظار موافقتك',
+    'Onayınızı bekliyor',
+    'Ждёт вашего одобрения',
+  ],
+  repliesApprove: [
+    'Approve and send',
+    'الموافقة والإرسال',
+    'Onayla ve gönder',
+    'Одобрить и отправить',
+  ],
+  repliesDraft: [
+    'Reply waiting to be sent',
+    'الرد المنتظر إرساله',
+    'Gönderilmeyi bekleyen yanıt',
+    'Ответ, ожидающий отправки',
+  ],
+  repliesBooking: [
+    'Seat booking',
+    'حجز مقعد',
+    'Yer ayırtma',
+    'Бронирование места',
   ],
   adminTitle: [
     'Admin',

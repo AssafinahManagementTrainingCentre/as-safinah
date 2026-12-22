@@ -168,7 +168,7 @@ test('enquiries page shows grouped FAQ and prepares an enquiry email', async ({ 
   await page.locator('#enquiry-form [name="consent"]').check();
   await page.getByRole('button', { name: 'Prepare enquiry email' }).click();
   await expect(page.locator('#enq-draft-text')).toHaveValue(/Test Visitor[\s\S]*visitor@example\.com[\s\S]*Fees, payment and sponsorship[\s\S]*Can my employer pay\?/);
-  await expect(page.locator('#enq-open-email')).toHaveAttribute('href', /^mailto:bilalsadik@as-safinah\.org\?subject=%5BEnquiry%5D/);
+  await expect(page.locator('#enq-open-email')).toHaveAttribute('href', /^mailto:b\.sadik\.projects1448@gmail\.com\?subject=%5BEnquiry%5D/);
 });
 
 test('home FAQ links to the enquiries page and every language renders it', async ({ page }) => {

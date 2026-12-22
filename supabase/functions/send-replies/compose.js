@@ -3,7 +3,7 @@
 import { faq, methods, programmes, topics } from "../_shared/faq-copy.js";
 
 export const replyLanguages = ["en", "ar", "tr", "ru"];
-export const contactEmail = "bilalsadik@as-safinah.org";
+export const contactEmail = "b.sadik.projects1448@gmail.com";
 export const defaultSiteUrl = "https://assafinahmanagementtrainingcentre.github.io/as-safinah/public/";
 
 // Enquiry topics, by their index in the enquiry form's list.

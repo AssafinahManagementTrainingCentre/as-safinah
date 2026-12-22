@@ -194,3 +194,13 @@ test("a one-day booking past the seat limit is saved to the waiting list without
   assert.equal(response.status, 201);
   assert.deepEqual(await response.json(), { id: "test-booking-id", reference: "AS-0004", waitlisted: true });
 });
+
+test("a cash booking holds its seat although it has no Sham Cash quote", async () => {
+  for (const waitlisted of [false, true]) {
+    const response = await handleApplication(submit({ ...application, programmeId: "management-intro-am", paymentMethod: "cash" }), config, async url =>
+      String(url).includes("siteverify")
+        ? Response.json(verifiedChallenge)
+        : Response.json({ id: "test-booking-id", reference: "AS-0005", payment_quote: null, waitlisted }));
+    assert.equal((await response.json()).waitlisted, waitlisted);
+  }
+});

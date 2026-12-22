@@ -14,25 +14,20 @@ async function bookingStatus(courseId) {
   return status;
 }
 
-// Show seats left for each one-day group (from the public course_booking_status function) on the
-// booking card and beside the group choice in the form. Only seat counts come back; no personal data.
-export async function mountBookingStatus(card, lang) {
-  const ids = card.dataset.bookingGroups.split(' ');
-  const page = card.closest('main') || document;
-  const hide = id => { card.querySelector(`[data-booking-field="${id}"]`)?.closest('div')?.setAttribute('hidden', ''); };
-  if (!isSupabaseUrl(config.supabaseUrl) || !config.supabaseKey) { ids.forEach(hide); return; }
-  await Promise.all(ids.map(async id => {
+// Show seats left in each one-day group (from the public course_booking_status function) beside the
+// group choice. Only seat counts come back; no personal data. Without an answer the line stays hidden.
+export async function mountBookingStatus(page, lang) {
+  if (!isSupabaseUrl(config.supabaseUrl) || !config.supabaseKey) return;
+  await Promise.all(page.dataset.bookingGroups.split(' ').map(async id => {
     try {
       const status = await bookingStatus(id);
-      if (!card.isConnected) return;
-      const text = status.seatsLeft > 0
+      const note = page.querySelector(`[data-booking-seats="${id}"]`);
+      note.textContent = status.seatsLeft > 0
         ? t(lang, 'introGroupSeats').replace('{left}', status.seatsLeft).replace('{limit}', status.seatLimit)
         : t(lang, 'introGroupFull');
-      card.querySelector(`[data-booking-seats="${id}"]`).textContent = text;
-      const note = page.querySelector(`[data-booking-group-note="${id}"]`);
-      if (note) note.textContent = `(${text})`;
+      note.hidden = false;
     } catch {
-      if (card.isConnected) hide(id);
+      /* Seat counts are optional: the booking itself still checks for a free seat. */
     }
   }));
 }

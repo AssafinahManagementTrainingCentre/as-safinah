@@ -217,3 +217,9 @@ test("if the settings do not say approval is off, replies are held", async () =>
   await handleSendReplies(post(), config, deps);
   assert.equal(deps.mail.some(m => m.to === "lee@student.example"), false);
 });
+
+test("a request for support does not claim the student chose to pay", () => {
+  const reply = composeRegistration({ fullName: "Test", lang: "en", programmeId: "management", funding: "self", paymentMethod: "other", sponsorship: true }, site);
+  assert.doesNotMatch(reply.text, /you chose to pay/);
+  assert.match(reply.text, /Sponsorship/);
+});

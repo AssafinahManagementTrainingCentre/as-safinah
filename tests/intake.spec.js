@@ -38,13 +38,12 @@ async function fillEnrolment(page) {
   await page.locator('#enrol-contact').fill(' +90 555 000 0000 ');
   await page.locator('#enrol-location').fill('Istanbul, Türkiye');
   await expect(page.locator('#enrol-course')).toHaveValue('management');
-  await page.getByLabel('My organisation').check();
+  await page.getByLabel('My organisation pays').check();
   await page.locator('#enrol-org-name').fill('Example Trust');
   await page.locator('#enrol-org-contact').fill('Finance Team');
   await page.locator('#enrol-org-email').fill('billing@example.com');
-  await page.getByLabel('I would like to apply for sponsorship').check();
   await page.locator('[name="consent"]').check();
-  await page.getByRole('button', { name: 'Send enrolment request' }).click();
+  await page.getByRole('button', { name: 'Register interest' }).click();
 }
 
 test('the verified form preserves billing and contact details and returns a reference', async ({ page }) => {
@@ -56,7 +55,7 @@ test('the verified form preserves billing and contact details and returns a refe
     fullName: 'Test Student', email: 'student@example.com', programmeId: 'management', message: '',
     lang: 'en', phone: '+90 555 000 0000', telegramContact: null, location: 'Istanbul, Türkiye',
     funding: 'organisation', organisationName: 'Example Trust', billingContact: 'Finance Team',
-    billingEmail: 'billing@example.com', billingReference: null, sponsorship: true,
+    billingEmail: 'billing@example.com', billingReference: null, sponsorship: false,
     paymentMethod: null, paymentNote: null, consent: true, turnstileToken: 'test-token-1',
   }]);
 });
@@ -69,15 +68,14 @@ test('all seven programmes submit through the same verified application route', 
   const ids = ['management', 'leadership', 'education', 'languages', 'it-digital', 'engineering', 'research'];
   for (const id of ids) {
     await page.goto('/#/');
-    await page.goto('/#/apply', { waitUntil: 'domcontentloaded' });
+    await page.goto('/#/apply/management', { waitUntil: 'domcontentloaded' });
     await page.locator('#enrol-course').selectOption(id);
     await expect(page.locator('#enrol-course')).toHaveValue(id);
     await page.locator('#enrol-name').fill('Test Student');
     await page.locator('#enrol-email').fill('student@example.test');
     await page.locator('#enrol-messenger').selectOption('telegram');
     await page.locator('#enrol-contact').fill('@teststudent');
-    await page.getByLabel('Myself (self-funded)').check();
-    await page.locator('#enrol-payment-method').selectOption('sham-cash');
+    await page.locator('[name="fee"][value="sham-cash"]').check();
     await page.locator('#enrolment-form [name=consent]').check();
     await page.locator('#enrolment-form button[type=submit]').click();
     await expect(page.locator('#enrol-payment-test')).toBeVisible();
@@ -89,7 +87,7 @@ test('all seven programmes submit through the same verified application route', 
 
 test('Apply requires WhatsApp or Telegram in addition to email', async ({ page }) => {
   const calls = await mockApplication(page, () => ({ status: 201, json: { id: 'saved', reference: 'AS-0001' } }));
-  await page.goto('/#/apply');
+  await page.goto('/#/apply/leadership');
   await page.locator('#enrol-name').fill('Test Student');
   await page.locator('#enrol-email').fill('student@example.test');
   await expect(page.locator('#enrol-contact')).toBeHidden();
@@ -97,8 +95,7 @@ test('Apply requires WhatsApp or Telegram in addition to email', async ({ page }
   await expect(page.locator('#enrol-contact')).toBeVisible();
   await expect(page.locator('#enrol-contact')).toHaveAttribute('type', 'tel');
   await page.locator('#enrol-course').selectOption('management');
-  await page.getByLabel('Myself (self-funded)').check();
-  await page.locator('#enrol-payment-method').selectOption('cash');
+  await page.locator('[name="fee"][value="cash"]').check();
   await page.locator('[name="consent"]').check();
   await page.locator('#enrolment-form button[type="submit"]').click();
   expect(calls).toHaveLength(0);
@@ -120,8 +117,8 @@ test('Apply requires WhatsApp or Telegram in addition to email', async ({ page }
 
 test('enrolment page explains what happens next in every language', async ({ page }) => {
   await page.goto('/#/apply/management');
-  await expect(page.locator('.enrolment-steps li')).toHaveCount(4);
-  await expect(page.locator('.enrolment-steps')).toContainText('80% attendance');
+  await expect(page.locator('.pass-steps li')).toHaveCount(4);
+  await expect(page.locator('.pass-steps')).toContainText('80% attendance');
   for (const code of ['ar', 'tr', 'ru']) {
     await page.evaluate(lang => localStorage.setItem('safinah-language', lang), code);
     await page.reload();
@@ -138,7 +135,7 @@ test('failed verification preserves the form and can be retried', async ({ page 
   await fillEnrolment(page);
   await expect(page.locator('#enrol-status')).toContainText(/verification/i);
   await expect(page.locator('#enrol-org-name')).toHaveValue('Example Trust');
-  await page.getByRole('button', { name: 'Send enrolment request' }).click();
+  await page.getByRole('button', { name: 'Register interest' }).click();
   await expect(page.locator('#enrol-status')).toContainText('AS-0002');
   expect(calls.map(call => call.turnstileToken)).toEqual(['test-token-1', 'test-token-2']);
 });
@@ -167,10 +164,10 @@ async function bookIntro(page, method) {
   await page.locator('#enrol-email').fill('student@example.com');
   await page.locator('#enrol-messenger').selectOption('telegram');
   await page.locator('#enrol-contact').fill('@student');
-  await page.locator('.intro-payment').getByLabel('Morning').check();
+  await page.locator('.intro-groups').getByLabel('Morning').check();
   if (method === 'cash') await page.locator('.intro-payment').getByLabel('Cash at the centre').check();
   await page.locator('[name="consent"]').check();
-  await page.getByRole('button', { name: 'Send enrolment request' }).click();
+  await page.getByRole('button', { name: 'Book my seat' }).click();
 }
 const usdQuote = { amountMinor: 1000, currency: 'USD', recipient: 'TEST-RECIPIENT', test: true };
 
@@ -187,7 +184,7 @@ test('a one-day booking paid by Sham Cash shows the $10 amount, reference and QR
 });
 
 test('a one-day booking paid in cash shows the centre instructions', async ({ page }) => {
-  await mockApplication(page, () => ({ status: 201, json: { id: 'saved', reference: 'AS-0011', waitlisted: false, payment: usdQuote } }));
+  await mockApplication(page, () => ({ status: 201, json: { id: 'saved', reference: 'AS-0011', waitlisted: false } }));
   await bookIntro(page, 'cash');
   await expect(page.locator('#enrol-cash')).toBeVisible();
   await expect(page.locator('#enrol-cash-reference')).toHaveText('AS-0011');
@@ -206,7 +203,27 @@ test('the booking card shows seats left in each group from the database', async 
   const calls = await mockIntake(page, { courseId: 'x', startsAt: '2027-01-02T06:00:00Z', venue: 'As Safinah Centre, Aqrabat', seatLimit: 15, seatsLeft: 12, holdHours: 48, amountMinor: 1000, currency: 'USD' });
   await page.goto('/#/apply/management-intro');
   await expect(page.locator('[data-booking-seats="management-intro-am"]')).toHaveText('12 of 15 seats left');
-  await expect(page.locator('[data-booking-group-note="management-intro-pm"]')).toHaveText('(12 of 15 seats left)');
-  await expect(page.locator('[data-booking-field="date"]')).toContainText('2027');
+  await expect(page.locator('[data-booking-seats="management-intro-pm"]')).toHaveText('12 of 15 seats left');
   expect(calls.map(call => call.body.p_course_id).sort()).toEqual(['management-intro-am', 'management-intro-pm']);
+});
+
+test('asking for support saves the request and leads to the support form', async ({ page }) => {
+  const calls = await mockApplication(page, () => ({ status: 201, json: { id: 'saved', reference: 'AS-0013' } }));
+  await page.goto('/#/apply/leadership');
+  await page.locator('#enrol-name').fill('Test Student');
+  await page.locator('#enrol-email').fill('student@example.com');
+  await page.locator('#enrol-messenger').selectOption('telegram');
+  await page.locator('#enrol-contact').fill('@student');
+  await page.getByRole('radio', { name: 'Arabic' }).check();
+  await page.getByLabel('Apply for support').check();
+  await page.locator('#enrol-message').fill('Evenings suit me.');
+  await page.locator('[name="consent"]').check();
+  await page.getByRole('button', { name: 'Register interest' }).click();
+  await expect(page.locator('#enrol-support')).toBeVisible();
+  await expect(page.locator('#enrol-thanks')).toBeHidden();
+  await expect(page.locator('#pass-reference')).toHaveText('AS-0013');
+  expect(calls[0]).toMatchObject({ programmeId: 'leadership', funding: 'self', paymentMethod: 'other', sponsorship: true, message: 'Preferred class language: Arabic\nEvenings suit me.' });
+  await page.locator('#enrol-support-link').click();
+  await expect(page).toHaveURL(/#\/sponsorship\/leadership$/);
+  await expect(page.locator('#spon-course')).toHaveValue('leadership');
 });

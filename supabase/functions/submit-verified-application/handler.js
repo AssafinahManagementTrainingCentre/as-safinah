@@ -172,7 +172,9 @@ export async function handleApplication(request, config, fetchRequest = fetch) {
     if (typeof saved.id !== "string" || !saved.id || typeof saved.reference !== "string" ||
         !/^AS-\d{4,}$/.test(saved.reference)) return reply(503, { error: "unavailable" });
     const body = { id: saved.id, reference: saved.reference, payment: paymentInstructions(saved.payment_quote, config) };
-    if (seatedCourses.has(application.programmeId)) body.waitlisted = !saved.payment_quote;
+    // The quote covers Sham Cash only, so a cash booking needs the saved seat decision. Before migration
+    // 20261222000100 the database does not return it, and a missing quote is the only sign.
+    if (seatedCourses.has(application.programmeId)) body.waitlisted = saved.waitlisted ?? !saved.payment_quote;
     return reply(201, body);
   } catch {
     return reply(503, { error: "unavailable" });

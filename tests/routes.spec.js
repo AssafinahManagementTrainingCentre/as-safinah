@@ -87,65 +87,49 @@ test('contact page renders its main reference sections', async ({ page }) => {
   await expect(page.locator('.contact-details')).toBeVisible();
 });
 
-test('Apply page shows the enrolment form with the one-day course and all seven programmes', async ({ page }) => {
+test('Apply page books the one-day course and lists all seven programmes', async ({ page }) => {
   await page.goto('/#/apply');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Courses on offer');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Introduction to Management');
   await expect(page.locator('#enrolment-form')).toBeVisible();
-  await expect(page.locator('#enrol-course')).toHaveValue('');
-  await expect(page.locator('#enrol-course option:not([disabled])')).toHaveCount(8);
-  await page.locator('#enrol-course').selectOption('leadership');
+  await expect(page.locator('.pass-courses li')).toHaveCount(7);
+  await page.locator('.pass-courses a[href="#/apply/leadership"]').click();
   await expect(page.locator('#enrol-course')).toHaveValue('leadership');
-  await page.goto('/#/apply/management');
-  await expect(page.locator('#enrol-course')).toHaveValue('management');
-  await page.getByRole('link', { name: 'Choose another programme' }).click();
+  await expect(page.locator('#pass-voyage')).toHaveText('Leadership Development');
+  await page.locator('#enrol-course').selectOption('management');
+  await expect(page.locator('#pass-voyage')).toHaveText('Management Development');
+  await expect(page.locator('#pass-course-status')).toHaveText('Enrolment opens soon');
+  await page.getByRole('link', { name: 'Back to the one-day course' }).click();
   await expect(page).toHaveURL(/#\/apply$/);
-  await expect(page.locator('#enrol-course')).toHaveValue('');
-  for (const code of ['ar', 'tr', 'ru']) {
-    await page.evaluate(lang => localStorage.setItem('safinah-language', lang), code);
-    await page.goto('/#/apply');
-    await page.reload();
-    await expect(page.locator('html')).toHaveAttribute('lang', code);
-    await expect(page.locator('#enrolment-form')).toBeVisible();
-    await expect(page.locator('.enrolment-page')).not.toContainText(/apply[A-Z]|enrol[A-Z]/);
+});
+
+test('Apply pages render in every language with no raw keys or sideways scrolling', async ({ page }) => {
+  for (const code of ['en', 'ar', 'tr', 'ru']) {
+    for (const place of ['/#/apply', '/#/apply/management']) {
+      await page.goto(place);
+      await page.evaluate(lang => localStorage.setItem('safinah-language', lang), code);
+      await page.reload();
+      await expect(page.locator('html')).toHaveAttribute('lang', code);
+      await expect(page.locator('#enrolment-form')).toBeVisible();
+      const text = await page.locator('.enrolment-page').innerText();
+      expect(text).not.toMatch(/\b(apply|enrol|intro|interest|pass)[A-Z]|undefined/);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    }
   }
 });
 
-test('student enrolment form lists courses and requires email consent', async ({ page }) => {
+test('the full course form offers four ways to pay and asks for billing details only when needed', async ({ page }) => {
   await page.goto('/#/apply/management');
-  await expect(page.locator('#enrolment-form')).toBeVisible();
-  await expect(page.locator('#enrol-course option')).toHaveCount(9);
-  await expect(page.locator('#enrol-course option:not([disabled])')).toHaveCount(8);
-  await expect(page.locator('#enrol-course option[value="management"]')).toBeEnabled();
-  await expect(page.locator('#enrol-name')).toHaveAttribute('required', '');
-  await expect(page.locator('#enrol-email')).toHaveAttribute('required', '');
-  await expect(page.locator('[name="consent"]')).toHaveAttribute('required', '');
-  await page.locator('#enrol-name').fill('Test Student');
-  await page.locator('#enrol-email').fill('student@example.com');
-  await page.locator('#enrol-course').selectOption('management');
-  await page.locator('#enrol-message').fill('Training inquiry');
-  for (const route of await page.locator('.enrolment-route').all()) await expect(route).toBeHidden();
-  await expect(page.locator('.enrolment-route')).toHaveCount(2);
-  await page.getByLabel('My organisation').check();
-  await expect(page.locator('#enrol-org-name')).toBeVisible();
-  await expect(page.locator('#enrol-payment-method')).toBeHidden();
-  await page.getByLabel('Myself (self-funded)').check();
+  await expect(page.locator('#enrol-course option')).toHaveCount(7);
+  for (const id of ['#enrol-name', '#enrol-email', '[name="consent"]']) await expect(page.locator(id)).toHaveAttribute('required', '');
+  await expect(page.locator('[name="fee"]')).toHaveCount(4);
   await expect(page.locator('#enrol-org-name')).toBeHidden();
-  await expect(page.locator('#enrol-payment-method')).toBeVisible();
-  await expect(page.locator('#enrol-payment-method option:not([disabled])')).toHaveCount(2);
-  await page.locator('#enrol-payment-method').selectOption('cash');
+  await page.getByLabel('My organisation pays').check();
+  await expect(page.locator('#enrol-org-name')).toBeVisible();
+  await page.getByLabel('Apply for support').check();
+  await expect(page.locator('#enrol-org-name')).toBeHidden();
+  await expect(page.locator('#pass-payment')).toHaveText('Support requested');
   await expect(page.locator('#enrolment-form button[type=submit]')).toBeDisabled();
   await expect(page.locator('#enrol-status')).toContainText('Online enrolment is unavailable');
-});
-
-test('payment section has every label in Arabic, Turkish and Russian', async ({ page }) => {
-  await page.goto('/#/apply/management');
-  for (const code of ['ar', 'tr', 'ru']) {
-    await page.evaluate(lang => localStorage.setItem('safinah-language', lang), code);
-    await page.reload();
-    await expect(page.locator('html')).toHaveAttribute('lang', code);
-    await expect(page.locator('.enrolment-payment')).not.toContainText(/enrol[A-Z]/);
-    await expect(page.locator('.enrolment-payment legend').first()).not.toHaveText('Fees and payment');
-  }
 });
 
 test('language switch changes document language and direction', async ({ page }) => {
@@ -182,25 +166,15 @@ test('home FAQ links to the enquiries page and every language renders it', async
   }
 });
 
-test('one-day Introduction to Management booking shows its details and a short payment choice', async ({ page }) => {
-  await page.goto('/#/apply');
-  await expect(page.locator('.intro-booking')).toContainText('Introduction to Management');
-  await expect(page.locator('.intro-booking')).toContainText('$10');
-  await page.locator('.intro-booking a.button').click();
-  await expect(page).toHaveURL(/#\/apply\/management-intro$/);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Introduction to Management');
-  await expect(page.locator('#enrol-course')).toHaveValue('management-intro');
-  await expect(page.locator('.intro-payment')).toBeVisible();
-  await expect(page.locator('.enrolment-payment')).toBeHidden();
-  await expect(page.locator('.intro-payment input[name="paymentMethod"]:checked')).toHaveValue('sham-cash');
-  await page.locator('#enrol-course').selectOption('management');
-  await expect(page.locator('.intro-payment')).toBeHidden();
-  await expect(page.locator('.enrolment-payment')).toBeVisible();
-  for (const code of ['ar', 'tr', 'ru']) {
-    await page.evaluate(lang => localStorage.setItem('safinah-language', lang), code);
-    await page.goto('/#/apply/management-intro');
-    await page.reload();
-    await expect(page.locator('html')).toHaveAttribute('lang', code);
-    await expect(page.locator('.enrolment-page')).not.toContainText(/intro[A-Z]|enrol[A-Z]|apply[A-Z]/);
-  }
+test('the one-day booking offers Sham Cash and cash only and fills in the ticket', async ({ page }) => {
+  await page.goto('/#/apply/management-intro');
+  await expect(page.locator('.pass-when')).toContainText(/Saturday,? 2 January 2027/);
+  await expect(page.locator('.pass-stub')).toContainText('$10');
+  await expect(page.locator('.intro-payment input')).toHaveCount(2);
+  await expect(page.locator('.intro-payment input:checked')).toHaveValue('sham-cash');
+  await expect(page.locator('#enrolment-form')).not.toContainText('support');
+  await page.locator('#enrol-name').fill('Test Student');
+  await page.getByLabel('Afternoon').check();
+  await expect(page.locator('#pass-passenger')).toHaveText('Test Student');
+  await expect(page.locator('#pass-time')).toHaveText('13:30');
 });

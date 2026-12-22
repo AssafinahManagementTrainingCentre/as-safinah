@@ -207,10 +207,12 @@ export function composeRegistration(record, siteUrl = defaultSiteUrl) {
   const lang = pick(record.lang);
   const c = copy[lang];
   const programme = programmes[record.programmeId]?.[lang] ?? programmes.management[lang];
+  // "Apply for support" on the form is saved as sponsorship with no payment method of its own.
+  const supportOnly = record.sponsorship && record.paymentMethod === "other";
   const payment = record.funding === "organisation"
     ? c.payOrg(cleanName(record.organisationName) || "—")
-    : c.paySelf(methods[lang][record.paymentMethod] ?? methods[lang].other);
-  const steps = [c.start, c.classes, payment];
+    : supportOnly ? null : c.paySelf(methods[lang][record.paymentMethod] ?? methods[lang].other);
+  const steps = [c.start, c.classes, payment].filter(Boolean);
   if (record.sponsorship) steps.push(sponsorshipNote[lang]);
   steps.push(c.certificate);
   const subject = c.regSubject(programme);

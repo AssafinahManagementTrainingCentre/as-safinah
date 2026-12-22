@@ -1,4 +1,5 @@
-import { courses, getCourse, getBookable, introCourse, sharedModuleText, enrolmentOpen } from './catalog.js';
+import { courses, getCourse, sharedModuleText, enrolmentOpen } from './catalog.js';
+import { bookingPage, interestPage } from './apply-page.js';
 import { translate as t } from './i18n.js';
 import { readerEnabled, config } from './config.js';
 import { icon, shipMark, wheel, courseCard, sectionLabel, breadcrumb, escapeHTML as esc, faq } from './components.js';
@@ -76,79 +77,8 @@ export function involvementPage(lang, topic) {
       <a class="button" href="#/contact">${t(lang, 'contact')}</a>
     </section>`;
 }
-// With a single choice (payment is cash at the centre only, for now) it is selected for the visitor.
-const choice = (lang, key) => { const entries = Object.entries(paymentChoices[key]); const only = entries.length === 1; return `${only ? '' : `<option value="" selected disabled>${t(lang, 'enrolChooseOption')}</option>`}${entries.map(([value, label]) => `<option value="${value}"${only ? ' selected' : ''}>${t(lang, label)}</option>`).join('')}`; };
-export const paymentChoices = {
-  funding: { organisation: 'enrolFundingOrganisation', self: 'enrolFundingSelf' },
-  paymentMethod: { 'sham-cash': 'enrolMethodShamCash', cash: 'enrolMethodCash' },
-};
-// What happens after an enrolment request, shown above the form.
-function enrolmentSteps(lang) {
-  return `<section class="enrolment-steps" aria-labelledby="enrol-steps-title"><h2 id="enrol-steps-title" class="section-label">${icon('compass')}<span>${t(lang, 'enrolStepsTitle')}</span></h2><ol>${[1, 2, 3, 4].map(n => `<li>${t(lang, `enrolStep${n}`)}</li>`).join('')}</ol></section>`;
-}
-// Each route's fields sit in a disabled fieldset until that route is chosen, so hidden required fields never block sending.
-function paymentFields(lang, selected) {
-  const field = (id, name, label, attrs) => `<label for="${id}">${t(lang, label)}<input id="${id}" name="${name}" ${attrs}></label>`;
-  const intro = selected === introCourse.id;
-  return `${introPaymentFields(lang, intro)}<fieldset class="enrolment-payment" data-booking="course"${intro ? ' hidden disabled' : ''}><legend>${t(lang, 'enrolPaymentTitle')}</legend><p class="enrolment-privacy">${t(lang, 'enrolPaymentIntro')}</p><fieldset class="enrolment-funding"><legend>${t(lang, 'enrolFunding')}</legend>${Object.entries(paymentChoices.funding).map(([value, label]) => `<label class="enrolment-choice"><input type="radio" name="funding" value="${value}" required><span>${t(lang, label)}</span></label>`).join('')}</fieldset>
-    <fieldset class="enrolment-route" data-funding="organisation" hidden disabled>${field('enrol-org-name', 'organisationName', 'enrolOrgName', 'type="text" autocomplete="organization" maxlength="160" required')}${field('enrol-org-contact', 'billingContact', 'enrolOrgContact', 'type="text" maxlength="120" required')}${field('enrol-org-email', 'billingEmail', 'enrolOrgEmail', 'type="email" maxlength="254" required')}${field('enrol-org-reference', 'billingReference', 'enrolOrgReference', 'type="text" maxlength="80"')}</fieldset>
-    <fieldset class="enrolment-route" data-funding="self" hidden disabled><label for="enrol-payment-method">${t(lang, 'enrolPaymentMethod')}<select id="enrol-payment-method" name="paymentMethod" required>${choice(lang, 'paymentMethod')}</select></label></fieldset>
-    <div class="enrolment-sponsorship"><label class="enrolment-choice"><input type="checkbox" name="sponsorship" value="yes" aria-describedby="enrol-sponsorship-note"><span>${t(lang, 'enrolSponsorship')}</span></label><p class="enrolment-privacy" id="enrol-sponsorship-note">${t(lang, 'enrolSponsorshipNote')} <a href="#/sponsorship/${esc(intro ? introCourse.parent : selected)}">${t(lang, 'sponLink')}</a></p></div>
-    <label for="enrol-payment-note">${t(lang, 'enrolPaymentNote')}<textarea id="enrol-payment-note" name="paymentNote" rows="2" maxlength="500"></textarea></label></fieldset>`;
-}
-// Programme pages preselect a course; the main Apply route lets the student choose in the form.
-const courseLinks = (c, lang) => `<p class="choice-links"><a href="#/course/${esc(c.id)}">${t(lang, 'applyDetails')}</a><a href="#/apply">${t(lang, 'applyChange')}</a></p>`;
-const courseBadge = lang => `<span class="choice-badge open">${t(lang, 'applyOpenBadge')}</span>`;
-function courseHeading(c, lang, lead) {
-  return `${breadcrumb([{ label: t(lang, 'applyTitle'), href: '#/apply' }, { label: c.title[lang] }], lang)}<header class="page-heading"><p class="eyebrow choice-meta"><span>${t(lang, 'programme')} ${c.number}</span>${courseBadge(lang)}</p><h1>${esc(c.title[lang])}</h1><p class="lead">${lead}</p>${courseLinks(c, lang)}</header>`;
-}
-function messengerFields(lang) {
-  return `<label for="enrol-messenger">${t(lang, 'enrolMessengerChoice')}<select id="enrol-messenger" name="messenger" required><option value="" selected disabled>${t(lang, 'enrolMessengerSelect')}</option><option value="whatsapp">WhatsApp</option><option value="telegram">Telegram</option></select></label>
-    <label for="enrol-contact" id="enrol-contact-label" hidden>${t(lang, 'enrolContact')}<input id="enrol-contact" type="text" dir="ltr" disabled></label>`;
-}
-// One-day booking: choose a group, always self-funded, paid by Sham Cash or in cash at the centre.
-function introPaymentFields(lang, shown) {
-  const options = [['sham-cash', 'introPayShamCash'], ['cash', 'introPayCash']];
-  const groups = introCourse.groups.map(group => `<label class="enrolment-choice"><input type="radio" name="introGroup" value="${group.id}" required><span>${t(lang, group.key)} · <bdi dir="ltr">${group.time}</bdi> <small data-booking-group-note="${group.id}"></small></span></label>`).join('');
-  return `<fieldset class="intro-payment" data-booking="intro"${shown ? '' : ' hidden disabled'}><legend>${t(lang, 'introTimeLegend')}</legend><div class="enrolment-funding">${groups}</div><input type="hidden" name="funding" value="self"><fieldset class="enrolment-funding"><legend>${t(lang, 'introPayLegend')}</legend>${options.map(([value, label], index) => `<label class="enrolment-choice"><input type="radio" name="paymentMethod" value="${value}" required${index === 0 ? ' checked' : ''}><span>${t(lang, label)}</span></label>`).join('')}</fieldset></fieldset>`;
-}
-const introDate = lang => new Intl.DateTimeFormat(lang, { dateStyle: 'full', timeZone: 'Asia/Damascus' }).format(new Date(introCourse.date));
-// Seats left per group are filled in by booking.js from the database.
-function introDetails(lang, withButton) {
-  const fee = new Intl.NumberFormat(lang, { style: 'currency', currency: introCourse.fee.currency, minimumFractionDigits: 0 }).format(introCourse.fee.amountMinor / 100);
-  const row = (label, field, value) => `<div><dt>${label}</dt><dd data-booking-field="${field}">${value}</dd></div>`;
-  const groups = introCourse.groups.map(group => row(`${t(lang, group.key)} · <bdi dir="ltr">${group.time}</bdi>`, group.id, `<span data-booking-seats="${group.id}">${t(lang, 'introSeatsLoading')}</span>`)).join('');
-  return `<section class="intro-booking parchment" data-booking-groups="${introCourse.groups.map(group => group.id).join(' ')}" aria-labelledby="intro-booking-title"><p class="eyebrow">${t(lang, 'introBadge')}</p><h2 id="intro-booking-title">${esc(introCourse.title[lang])}</h2><p>${t(lang, 'introLead')}</p><dl class="intro-facts">${row(t(lang, 'introDate'), 'date', introDate(lang))}${row(t(lang, 'introPlace'), 'venue', t(lang, 'introPlaceDefault'))}${row(t(lang, 'introFee'), 'fee', `<bdi>${fee}</bdi>`)}${groups}</dl><p>${t(lang, 'introGroupsNote')}</p>${withButton ? `<a class="button" href="#/apply/${introCourse.id}">${icon('log')}${t(lang, 'introBook')}</a>` : ''}</section>`;
-}
-function introSteps(lang) {
-  return `<section class="enrolment-steps" aria-labelledby="enrol-steps-title"><h2 id="enrol-steps-title" class="section-label">${icon('compass')}<span>${t(lang, 'enrolStepsTitle')}</span></h2><ol>${[1, 2, 3, 4].map(n => `<li>${t(lang, `introStep${n}`)}</li>`).join('')}</ol></section>`;
-}
-export function enrolmentPage(lang, selected = '', online = false) {
-  const intro = selected === introCourse.id;
-  const chosen = intro ? null : getCourse(selected);
-  const heading = intro ? `${breadcrumb([{ label: t(lang, 'applyTitle'), href: '#/apply' }, { label: introCourse.title[lang] }], lang)}<header class="page-heading"><p class="eyebrow">${t(lang, 'introBadge')}</p><h1>${esc(introCourse.title[lang])}</h1><p class="choice-links"><a href="#/apply">${t(lang, 'applyChange')}</a></p></header>${introDetails(lang, false)}` :
-    chosen ? courseHeading(chosen, lang, t(lang, 'enrolIntro')) :
-    `${breadcrumb([{ label: t(lang, 'applyTitle') }], lang)}<header class="page-heading"><p class="eyebrow">${t(lang, 'contactPassTitle')}</p><h1>${t(lang, 'applyTitle')}</h1></header>${introDetails(lang, true)}<h2 class="section-label intro-or">${icon('flag')}<span>${t(lang, 'introOr')}</span></h2><p class="lead">${t(lang, 'enrolIntro')}</p>`;
-  const options = `<option value="${introCourse.id}"${intro ? ' selected' : ''}>${t(lang, 'introOption')}</option>` + courses.map(course => `<option value="${esc(course.id)}"${course.id === selected ? ' selected' : ''}>${esc(course.title[lang])}</option>`).join('');
-  return `<section class="enrolment-page">${heading}${intro ? introSteps(lang) : enrolmentSteps(lang)}<form class="enrolment-form" id="enrolment-form"><fieldset class="enrolment-fields"><label for="enrol-name">${t(lang, 'enrolName')}<input id="enrol-name" name="name" type="text" autocomplete="name" maxlength="120" required></label><label for="enrol-email">${t(lang, 'enrolEmail')}<input id="enrol-email" name="email" type="email" autocomplete="email" maxlength="254" required></label>${messengerFields(lang)}<label for="enrol-location">${t(lang, 'enrolLocation')}<input id="enrol-location" name="location" type="text" autocomplete="address-level2" maxlength="120"></label><label for="enrol-course">${t(lang, 'enrolCourse')}<select id="enrol-course" name="course" required><option value=""${selected ? '' : ' selected'} disabled>${t(lang, 'enrolSelectCourse')}</option>${options}</select></label><label for="enrol-message">${t(lang, 'enrolMessage')}<textarea id="enrol-message" name="message" rows="4" maxlength="1000"></textarea></label>${paymentFields(lang, selected)}<p class="enrolment-privacy">${t(lang, 'enrolPrivacy')}</p><label class="enrolment-consent"><input name="consent" type="checkbox" required><span>${t(lang, 'enrolConsent')}</span></label><div id="enrol-turnstile"></div><button class="button" type="submit" disabled>${t(lang, 'enrolSubmit')}</button></fieldset>
-    <p id="enrol-status" role="status" aria-atomic="true">${online ? '' : t(lang, 'enrolUnavailable')}</p>
-       <section id="enrol-payment" aria-labelledby="enrol-payment-title" hidden>
-         <h2 id="enrol-payment-title">${t(lang, 'enrolShamCashTitle')}</h2>
-         <p class="notice" id="enrol-payment-test" hidden>${t(lang, 'enrolPaymentTest')}</p>
-         <dl>
-           <dt>${t(lang, 'enrolPaymentAmount')}</dt><dd id="enrol-payment-amount"></dd>
-           <dt>${t(lang, 'enrolPaymentRecipient')}</dt><dd><bdi id="enrol-payment-recipient"></bdi></dd>
-           <dt>${t(lang, 'enrolPaymentComment')}</dt><dd><bdi dir="ltr" id="enrol-payment-comment"></bdi></dd>
-         </dl>
-         <button type="button" class="outline-button" id="enrol-payment-copy" hidden>${t(lang, 'enrolPaymentCopy')}</button>
-         <span id="enrol-payment-copy-status" role="status"></span>
-         <img id="enrol-payment-qr" src="" width="220" height="289" alt="${t(lang, 'introShamCashQr')}" hidden>
-         <p>${t(lang, 'enrolPaymentReview')}</p>
-       </section>
-       <section id="enrol-cash" class="notice" aria-labelledby="enrol-cash-title" hidden><h2 id="enrol-cash-title">${t(lang, 'introCashTitle')}</h2><p>${t(lang, 'introCashText')} <bdi dir="ltr" id="enrol-cash-reference"></bdi></p></section>
-       <p id="enrol-waitlisted" class="notice" hidden>${t(lang, 'introWaitlisted')}</p>
-       <p id="enrol-read-online" hidden>${t(lang, 'introReadOnline')} <a href="#/account">${t(lang, 'signIn')}</a></p></form></section>`;
-}
+// #/apply books the one-day course; #/apply/<course> registers interest in a full course.
+export const enrolmentPage = (lang, selected = '', online = false) => getCourse(selected) ? interestPage(lang, selected, online) : bookingPage(lang, online);
 const enquiryGroups = [[1, 8], [9, 12], [13, 16], [17, 18]];
 export const enquiryEmail = 'bilalsadik@as-safinah.org';
 export function enquiriesPage(lang) {

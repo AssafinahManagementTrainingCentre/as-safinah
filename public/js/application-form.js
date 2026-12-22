@@ -1,5 +1,7 @@
 import { translate as t } from './i18n.js';
 import { config } from './config.js';
+import { introCourse } from './catalog.js';
+import { feeChoices } from './apply-page.js';
 
 const { applicationSupabaseUrl, applicationTurnstileSiteKey } = config;
 const endpoint = applicationSupabaseUrl + '/functions/v1/submit-verified-application';
@@ -52,6 +54,43 @@ function showPayment(form, payment, reference, lang) {
     });
   }
   form.querySelector('#enrol-payment').hidden = false;
+}
+
+// Replaces the form with the next step: pay, wait, or fill in the support form.
+function showResult(form, { reference, payment, waitlisted }, { booking, fee, courseId, lang }) {
+  const show = id => { form.querySelector(id).hidden = false; };
+  form.reset();
+  form.dataset.state = 'sent';
+  form.querySelectorAll('[data-open-part]').forEach(part => { part.hidden = true; });
+  const number = document.createElement('bdi');
+  number.dir = 'ltr';
+  number.textContent = reference;
+  form.querySelector('#enrol-status').replaceChildren(t(lang, 'enrolReceived'), ' ', number);
+  form.querySelector('#pass-reference').textContent = reference;
+  show('#pass-number');
+  if (waitlisted === true) {
+    show('#enrol-waitlisted');
+  } else if (fee.sponsorship) {
+    form.querySelector('#enrol-support-link').href = `#/sponsorship/${courseId}`;
+    show('#enrol-support');
+  } else {
+    const cash = booking && fee.paymentMethod === 'cash';
+    if (cash) {
+      form.querySelector('#enrol-cash-reference').textContent = reference;
+      show('#enrol-cash');
+    } else {
+      showPayment(form, payment, reference, lang);
+    }
+    const canPay = cash || !form.querySelector('#enrol-payment').hidden;
+    if (booking && canPay) {
+      show('#enrol-held');
+      show('#enrol-read-online');
+    }
+    if (!booking && !canPay) show('#enrol-thanks');
+    // Without payment details to show, the plain confirmation stays on screen.
+    if (booking && !canPay) form.dataset.state = 'received';
+  }
+  form.scrollIntoView({ block: 'start' });
 }
 
 export function mountOnlineApplication(form, lang) {
@@ -124,7 +163,12 @@ export function mountOnlineApplication(form, lang) {
     updateButton();
     setStatus('enrolSending');
     const data = new FormData(form);
-    const paidInCash = data.get('paymentMethod') === 'cash';
+    const booking = data.get('course') === introCourse.id;
+    // A full course has one fee question; a booking has its own payment method.
+    const fee = booking ? { funding: 'self', paymentMethod: data.get('paymentMethod') } : feeChoices[data.get('fee')];
+    // The preferred class language has no field of its own, so staff read it with the message.
+    const classLanguage = { ar: 'Arabic', en: 'English' }[data.get('classLanguage')];
+    const message = [classLanguage && `Preferred class language: ${classLanguage}`, data.get('message')?.trim()].filter(Boolean).join('\n');
     const optional = name => data.get(name)?.trim() || null;
     try {
       const response = await fetch(endpoint, {
@@ -132,14 +176,14 @@ export function mountOnlineApplication(form, lang) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           fullName: data.get('name'), email: data.get('email'), programmeId: data.get('introGroup') || data.get('course'),
-          message: data.get('message'), consent: data.get('consent') === 'on', turnstileToken: token,
+          message, consent: data.get('consent') === 'on', turnstileToken: token,
           lang, phone: messenger.value === 'whatsapp' ? contact.value.trim() : null,
           telegramContact: messenger.value === 'telegram' ? contact.value.trim() : null,
           location: optional('location'),
-          funding: data.get('funding'), organisationName: optional('organisationName'),
+          funding: fee.funding, organisationName: optional('organisationName'),
           billingContact: optional('billingContact'), billingEmail: optional('billingEmail'),
-          billingReference: optional('billingReference'), paymentMethod: optional('paymentMethod'),
-          paymentNote: optional('paymentNote'), sponsorship: data.get('sponsorship') === 'yes',
+          billingReference: optional('billingReference'), paymentMethod: fee.paymentMethod,
+          paymentNote: null, sponsorship: Boolean(fee.sponsorship),
         }),
         signal: AbortSignal.timeout(15000),
       });
@@ -147,25 +191,9 @@ export function mountOnlineApplication(form, lang) {
       const result = await response.json();
       if (response.status === 201 && typeof result.reference === 'string' && /^AS-\d{4,}$/.test(result.reference)) {
         complete = true;
-        form.reset();
-        form.querySelector('fieldset').hidden = true;
         turnstile.remove(widgetId);
         widgetId = undefined;
-        const reference = result.reference;
-        status.replaceChildren(t(lang, 'enrolReceived'), ' ');
-        const number = document.createElement('bdi');
-        number.dir = 'ltr';
-        number.textContent = reference;
-        status.append(number);
-        if (result.waitlisted === true) {
-          form.querySelector('#enrol-waitlisted').hidden = false;
-        } else if (paidInCash && result.payment) {
-          form.querySelector('#enrol-cash-reference').textContent = reference;
-          form.querySelector('#enrol-cash').hidden = false;
-        } else {
-          showPayment(form, result.payment, reference, lang);
-        }
-        form.querySelector('#enrol-read-online').hidden = result.waitlisted === true || !result.payment;
+        showResult(form, result, { booking, fee, courseId: data.get('course'), lang });
       } else {
         const key = result.error === 'challenge_failed' ? 'enrolCheckRetry'
           : response.status === 429 ? 'enrolRateLimit' : 'enrolSendError';

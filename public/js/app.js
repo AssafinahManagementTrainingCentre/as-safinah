@@ -1,4 +1,4 @@
-import { courses, languages, getCourse, getBookable, introCourse } from './catalog.js';
+import { courses, languages, getCourse, introCourse } from './catalog.js';
 import { mountBookingStatus } from './booking.js';
 import { translate as t, readPreference, savePreference } from './i18n.js';
 import { icon, shipMark, courseCard } from './components.js';
@@ -7,6 +7,7 @@ import { sponsorshipPage, sponsorshipDraft } from './sponsorship.js';
 import { mountStudent } from './student.js';
 import { mountAdmin } from './admin.js';
 import { mountReplies } from './admin-replies.js';
+import { mountTicket } from './apply-page.js';
 import { mountOnlineApplication, onlineApplicationEnabled } from './application-form.js';
 import { config } from './config.js';
 import { mountStudentAccount, studentAccountPage, studentAuthEnabled } from './student-account.js';
@@ -32,7 +33,7 @@ function route() {
   if (parts[0] === 'course' && parts.length === 2) return { page: 'programmes', title: getCourse(parts[1])?.title[lang] || 'notFound', html: coursePage(parts[1], lang), literal: true };
   if (parts[0] === 'course' && parts[2] === 'module' && parts.length === 4) return { page: 'programmes', title: getCourse(parts[1])?.modules?.[Number(parts[3]) - 1]?.[lang] || 'notFound', html: modulePage(parts[1], parts[3], lang), literal: true };
   if (parts[0] === 'course' && parts[2] === 'section' && parts.length === 4) return { page: 'programmes', title: `${t(lang, 'section')} ${Number(parts[3]) || ''}`, html: sectionPage(parts[1], parts[3], lang), literal: true };
-  if (parts[0] === 'apply' && parts.length === 2) return { page: 'apply', title: getBookable(parts[1])?.title[lang] || 'applyTitle', literal: Boolean(getBookable(parts[1])), html: enrolmentPage(lang, parts[1], onlineApplicationEnabled) };
+  if (parts[0] === 'apply' && parts.length === 2) return { page: 'apply', title: (getCourse(parts[1]) || introCourse).title[lang], literal: true, html: enrolmentPage(lang, parts[1], onlineApplicationEnabled) };
   if (parts[0] === 'sponsorship' && parts.length <= 2) return { page: 'sponsorship', title: 'sponTitle', html: sponsorshipPage(lang, parts[1]) };
   const pages = { programmes: () => catalogue(lang), voyage: () => emptyPage(lang), about: () => about(lang), contact: () => contactPage(lang), how: () => howPage(lang), key: () => keyPage(lang), account: () => studentAuthEnabled ? studentAccountPage(lang) : accountPage(lang), admin: () => adminPage(lang), apply: () => enrolmentPage(lang, '', onlineApplicationEnabled), enquiries: () => enquiriesPage(lang), volunteer: () => involvementPage(lang, 'volunteer'), partner: () => involvementPage(lang, 'partner'), support: () => involvementPage(lang, 'support') };
   return parts.length === 1 && pages[parts[0]] ? { page: parts[0], title: ({ apply: 'applyTitle', account: 'accountTitle', admin: 'adminTitle', enquiries: 'enqTitle' })[parts[0]] || parts[0], html: pages[parts[0]]() } : { page: '404', title: 'notFound', html: notFound(lang) };
@@ -49,7 +50,7 @@ function render(focusMain = false) {
   document.title = `${current.literal && current.title !== 'notFound' ? current.title : t(lang, current.title)} · ${t(lang, 'name')} — ${t(lang, 'centre')}`;
   const footerLine = t(lang, 'footerLine').replace('as-safinah.org', '<a href="https://as-safinah.org/" target="_blank" rel="noopener noreferrer">as-safinah.org</a>');
   document.querySelector('#skip-link').textContent = t(lang, 'skip');
-  app.innerHTML = `<header class="site-header"><div class="header-inner"><a href="#/" class="brand" aria-label="${t(lang, 'name')} — ${t(lang, 'centre')}">${shipMark()}<span><strong${lang === 'ar' ? '' : ' lang="en"'}>${t(lang, 'name')}</strong><small>${t(lang, 'centre')}</small></span></a><nav class="desktop-nav" aria-label="${t(lang, 'menu')}">${navItems.map(([key, href]) => `<a href="${href}" ${current.page === key ? 'aria-current="page"' : ''}>${t(lang, key)}</a>`).join('')}</nav><div class="header-controls"><div class="language-switcher" role="group" aria-label="${t(lang, 'language')}">${['en','ar','tr'].map(code => `<button type="button" class="language-option ${lang === code ? 'selected' : ''}" data-language="${code}" aria-pressed="${lang === code}">${code === 'en' ? 'EN' : code === 'ar' ? 'العربية' : 'TR'}</button>`).join('')}</div><button class="icon-button sound-toggle" id="sound-toggle" type="button" aria-pressed="${waveEnabled}" aria-label="${t(lang, waveEnabled ? 'soundOn' : 'soundOff')}">${icon(waveEnabled ? 'volume' : 'volumeOff')}</button><button class="icon-button menu-button" id="menu-toggle" aria-expanded="false" aria-controls="mobile-menu" aria-label="${t(lang, 'menu')}">${icon('menu')}</button></div></div><nav id="mobile-menu" class="mobile-nav" aria-label="${t(lang, 'menu')}" hidden>${navItems.map(([key, href]) => `<a href="${href}" ${current.page === key ? 'aria-current="page"' : ''}>${t(lang, key)}</a>`).join('')}<a href="#/apply" ${current.page === 'apply' ? 'aria-current="page"' : ''}>${t(lang, 'apply')}</a></nav></header><main id="main" class="container" tabindex="-1">${current.html}</main><footer class="site-footer"><div class="footer-wave" aria-hidden="true"></div><div class="container footer-inner"><div class="footer-brand">${icon('harbour')}<div><p>${t(lang, 'partOf')}</p><small>${footerLine}</small></div></div><nav class="footer-primary" aria-label="${t(lang, 'about')}"><a href="#/programmes">${t(lang, 'learn')}</a><a href="#/volunteer" ${current.page === 'volunteer' ? 'aria-current="page"' : ''}>${t(lang, 'volunteer')}</a><a href="#/partner" ${current.page === 'partner' ? 'aria-current="page"' : ''}>${t(lang, 'partner')}</a><a href="#/support" ${current.page === 'support' ? 'aria-current="page"' : ''}>${t(lang, 'support')}</a><a href="#/enquiries" ${current.page === 'enquiries' ? 'aria-current="page"' : ''}>${t(lang, 'enqShort')}</a><a href="#/sponsorship" ${current.page === 'sponsorship' ? 'aria-current="page"' : ''}>${t(lang, 'sponShort')}</a><a href="#/voyage">${t(lang, 'voyage')}</a><a href="#/key">${t(lang, 'key')}</a></nav></div><div class="container footer-bottom"><span>© ${t(lang, 'copyrightName')}</span></div></footer>`;
+  app.innerHTML = `<header class="site-header"><div class="header-inner"><a href="#/" class="brand" aria-label="${t(lang, 'name')} — ${t(lang, 'centre')}">${shipMark()}<span><strong${lang === 'ar' ? '' : ' lang="en"'}>${t(lang, 'name')}</strong><small>${t(lang, 'centre')}</small></span></a><nav class="desktop-nav" aria-label="${t(lang, 'menu')}">${navItems.map(([key, href]) => `<a href="${href}" ${current.page === key ? 'aria-current="page"' : ''}>${t(lang, key)}</a>`).join('')}</nav><div class="header-controls"><div class="language-switcher" role="group" aria-label="${t(lang, 'language')}">${languages.map(code => `<button type="button" class="language-option ${lang === code ? 'selected' : ''}" data-language="${code}" aria-pressed="${lang === code}">${code === 'en' ? 'EN' : code === 'ar' ? 'العربية' : code.toUpperCase()}</button>`).join('')}</div><button class="icon-button sound-toggle" id="sound-toggle" type="button" aria-pressed="${waveEnabled}" aria-label="${t(lang, waveEnabled ? 'soundOn' : 'soundOff')}">${icon(waveEnabled ? 'volume' : 'volumeOff')}</button><button class="icon-button menu-button" id="menu-toggle" aria-expanded="false" aria-controls="mobile-menu" aria-label="${t(lang, 'menu')}">${icon('menu')}</button></div></div><nav id="mobile-menu" class="mobile-nav" aria-label="${t(lang, 'menu')}" hidden>${navItems.map(([key, href]) => `<a href="${href}" ${current.page === key ? 'aria-current="page"' : ''}>${t(lang, key)}</a>`).join('')}<a href="#/apply" ${current.page === 'apply' ? 'aria-current="page"' : ''}>${t(lang, 'apply')}</a></nav></header><main id="main" class="${current.page === 'apply' ? 'pass-shell' : 'container'}" tabindex="-1">${current.html}</main><footer class="site-footer"><div class="footer-wave" aria-hidden="true"></div><div class="container footer-inner"><div class="footer-brand">${icon('harbour')}<div><p>${t(lang, 'partOf')}</p><small>${footerLine}</small></div></div><nav class="footer-primary" aria-label="${t(lang, 'about')}"><a href="#/programmes">${t(lang, 'learn')}</a><a href="#/volunteer" ${current.page === 'volunteer' ? 'aria-current="page"' : ''}>${t(lang, 'volunteer')}</a><a href="#/partner" ${current.page === 'partner' ? 'aria-current="page"' : ''}>${t(lang, 'partner')}</a><a href="#/support" ${current.page === 'support' ? 'aria-current="page"' : ''}>${t(lang, 'support')}</a><a href="#/enquiries" ${current.page === 'enquiries' ? 'aria-current="page"' : ''}>${t(lang, 'enqShort')}</a><a href="#/sponsorship" ${current.page === 'sponsorship' ? 'aria-current="page"' : ''}>${t(lang, 'sponShort')}</a><a href="#/voyage">${t(lang, 'voyage')}</a><a href="#/key">${t(lang, 'key')}</a></nav></div><div class="container footer-bottom"><span>© ${t(lang, 'copyrightName')}</span></div></footer>`;
   if (current.page === 'home') {
     const visualStrip = document.createElement('section');
     visualStrip.className = 'visual-strip';
@@ -72,6 +73,7 @@ function render(focusMain = false) {
   }
   const enrolmentForm = app.querySelector('#enrolment-form');
   app.querySelectorAll('[data-booking-groups]').forEach(card => mountBookingStatus(card, lang));
+  if (enrolmentForm) mountTicket(enrolmentForm, lang);
   if (enrolmentForm && onlineApplicationEnabled) unmountApplication = mountOnlineApplication(enrolmentForm, lang);
   if (current.page === 'account' && studentAuthEnabled) {
     unmountStudentAccount = mountStudentAccount(app.querySelector('#student-account'), lang);
@@ -99,17 +101,7 @@ document.addEventListener('click', event => {
 });
 app.addEventListener('input', event => {
   if (event.target.id === 'course-search') updateResults();
-  if (event.target.id === 'enrol-course' && getBookable(event.target.value)) {
-    const intro = event.target.value === introCourse.id;
-    event.target.form.querySelector('#enrol-sponsorship-note a').href = `#/sponsorship/${intro ? introCourse.parent : event.target.value}`;
-    // The one-day booking has its own short payment choice instead of the full fees section.
-    event.target.form.querySelectorAll('[data-booking]').forEach(part => {
-      const shown = (part.dataset.booking === 'intro') === intro;
-      part.hidden = !shown;
-      part.disabled = !shown;
-    });
-  }
-  if (event.target.name === 'funding' || event.target.name === 'amount') {
+  if (event.target.name === 'amount') {
     const key = event.target.name;
     event.target.form.querySelectorAll(`.enrolment-route[data-${key}]`).forEach(route => {
       const selected = route.dataset[key] === event.target.value;

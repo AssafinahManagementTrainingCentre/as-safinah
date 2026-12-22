@@ -59,7 +59,7 @@ export const faq = {
     {
       "id": 12,
       "question": "How do I pay?",
-      "answer": "In cash at the centre in Aqrabat. Once the administrator confirms payment, a personal one-time code unlocks your course."
+      "answer": "By Sham Cash or in cash at the centre in Aqrabat. Once the administrator confirms payment, a personal one-time code unlocks your course."
     },
     {
       "id": 13,
@@ -151,7 +151,7 @@ export const faq = {
     {
       "id": 12,
       "question": "كيف أدفع؟",
-      "answer": "نقدًا في المركز في عقربات. بعد أن تؤكد الإدارة الدفع، يفعّل رمز شخصي يُستخدم مرة واحدة الوصول إلى برنامجك."
+      "answer": "عبر شام كاش أو نقدًا في المركز في عقربات. بعد أن تؤكد الإدارة الدفع، يفعّل رمز شخصي يُستخدم مرة واحدة الوصول إلى برنامجك."
     },
     {
       "id": 13,
@@ -243,7 +243,7 @@ export const faq = {
     {
       "id": 12,
       "question": "Nasıl ödeme yaparım?",
-      "answer": "Aqrabat’taki merkezde nakit olarak. Yönetici ödemeyi onayladıktan sonra kişisel, tek kullanımlık bir kod programınızı açar."
+      "answer": "Sham Cash ile veya Aqrabat’taki merkezde nakit olarak. Yönetici ödemeyi onayladıktan sonra kişisel, tek kullanımlık bir kod programınızı açar."
     },
     {
       "id": 13,
@@ -335,7 +335,7 @@ export const faq = {
     {
       "id": 12,
       "question": "Как оплатить?",
-      "answer": "Наличными в центре в Акрабате. После подтверждения оплаты администратором персональный одноразовый код откроет доступ к курсу."
+      "answer": "Через Sham Cash или наличными в центре в Акрабате. После подтверждения оплаты администратором персональный одноразовый код откроет доступ к курсу."
     },
     {
       "id": 13,

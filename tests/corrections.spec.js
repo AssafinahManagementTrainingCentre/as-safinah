@@ -25,7 +25,7 @@ for (const lang of Object.keys(status)) {
 test('the Management form still works as early registration', async ({ page }) => {
   await page.goto('/#/apply/management');
   await expect(page.locator('#enrolment-form')).toBeVisible();
-  await expect(page.locator('#main')).toContainText('Enrolment opens soon — register your interest');
+  await expect(page.locator('#main')).toContainText('Register your interest');
 });
 
 test('course details follow Handbook Version 3', async ({ page }) => {

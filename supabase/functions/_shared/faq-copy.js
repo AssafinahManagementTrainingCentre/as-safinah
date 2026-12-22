@@ -89,7 +89,7 @@ export const faq = {
     {
       "id": 18,
       "question": "How do I contact you?",
-      "answer": "Call Syriatel +963 993 344 614 or MTN +963 954 371 425, message +90 535 429 0511 on WhatsApp or Telegram, or email bilalsadik@as-safinah.org. All details are on the <a href=\"#/contact\">Contact us</a> page."
+      "answer": "Call Syriatel +963 993 344 614 or MTN +963 954 371 425, message +90 535 429 0511 on WhatsApp or Telegram, or email b.sadik.projects1448@gmail.com. All details are on the <a href=\"#/contact\">Contact us</a> page."
     }
   ],
   "ar": [
@@ -181,7 +181,7 @@ export const faq = {
     {
       "id": 18,
       "question": "كيف أتواصل معكم؟",
-      "answer": "اتصل على سيرياتيل ‎+963 993 344 614‎ أو MTN ‎+963 954 371 425‎، أو راسلنا على ‎+90 535 429 0511‎ عبر واتساب أو تيليغرام، أو بالبريد bilalsadik@as-safinah.org. جميع التفاصيل في صفحة <a href=\"#/contact\">تواصل معنا</a>."
+      "answer": "اتصل على سيرياتيل ‎+963 993 344 614‎ أو MTN ‎+963 954 371 425‎، أو راسلنا على ‎+90 535 429 0511‎ عبر واتساب أو تيليغرام، أو بالبريد b.sadik.projects1448@gmail.com. جميع التفاصيل في صفحة <a href=\"#/contact\">تواصل معنا</a>."
     }
   ],
   "tr": [
@@ -273,7 +273,7 @@ export const faq = {
     {
       "id": 18,
       "question": "Size nasıl ulaşabilirim?",
-      "answer": "Syriatel +963 993 344 614 veya MTN +963 954 371 425 numaralarını arayın, WhatsApp ya da Telegram’dan +90 535 429 0511 numarasına yazın veya bilalsadik@as-safinah.org adresine e-posta gönderin. Tüm bilgiler <a href=\"#/contact\">Bize ulaşın</a> sayfasında."
+      "answer": "Syriatel +963 993 344 614 veya MTN +963 954 371 425 numaralarını arayın, WhatsApp ya da Telegram’dan +90 535 429 0511 numarasına yazın veya b.sadik.projects1448@gmail.com adresine e-posta gönderin. Tüm bilgiler <a href=\"#/contact\">Bize ulaşın</a> sayfasında."
     }
   ],
   "ru": [
@@ -365,7 +365,7 @@ export const faq = {
     {
       "id": 18,
       "question": "Как с вами связаться?",
-      "answer": "Звоните: Syriatel +963 993 344 614 или MTN +963 954 371 425; пишите в WhatsApp или Telegram: +90 535 429 0511; e-mail: bilalsadik@as-safinah.org. Все контакты — на странице <a href=\"#/contact\">«Свяжитесь с нами»</a>."
+      "answer": "Звоните: Syriatel +963 993 344 614 или MTN +963 954 371 425; пишите в WhatsApp или Telegram: +90 535 429 0511; e-mail: b.sadik.projects1448@gmail.com. Все контакты — на странице <a href=\"#/contact\">«Свяжитесь с нами»</a>."
     }
   ]
 };

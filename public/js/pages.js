@@ -150,7 +150,7 @@ export function enrolmentPage(lang, selected = '', online = false) {
        <p id="enrol-read-online" hidden>${t(lang, 'introReadOnline')} <a href="#/account">${t(lang, 'signIn')}</a></p></form></section>`;
 }
 const enquiryGroups = [[1, 8], [9, 12], [13, 16], [17, 18]];
-export const enquiryEmail = 'bilalsadik@as-safinah.org';
+export const enquiryEmail = 'b.sadik.projects1448@gmail.com';
 export function enquiriesPage(lang) {
   const groups = t(lang, 'enqGroups').split('|');
   const topics = t(lang, 'enqTopics').split('|');

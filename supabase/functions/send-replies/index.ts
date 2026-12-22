@@ -1,6 +1,6 @@
 // Edge Function: sends automatic replies from the centre's own mailbox over SMTP (port 465, TLS).
 // Secrets, set by the centre in Supabase → Edge Functions → Secrets (never in Git or chat):
-//   REPLY_SMTP_HOST (mail.as-safinah.org), REPLY_SMTP_USER (bilalsadik@as-safinah.org), REPLY_SMTP_PASS.
+//   REPLY_SMTP_HOST (smtp.gmail.com), REPLY_SMTP_USER (b.sadik.projects1448@gmail.com), REPLY_SMTP_PASS (a Google app password).
 // Optional: REPLY_SMTP_PORT (465), REPLY_FROM_NAME, REPLY_SITE_URL.
 import nodemailer from "npm:nodemailer@6.9.16";
 import { handleSendReplies, restRpc } from "./handler.js";

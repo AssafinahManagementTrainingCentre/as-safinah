@@ -162,7 +162,7 @@ grant execute on function public.confirm_intro_payment(bigint, text, bigint, tex
 -- The old payment command remains available for regular courses.
 create function public.check_intro_payment_deadline() returns trigger
 language plpgsql security definer set search_path = ''
-as $
+as $$
 begin
   if exists (
     select 1 from public.applications a where a.id = new.application_id
@@ -174,7 +174,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 revoke all on function public.check_intro_payment_deadline() from public, anon, authenticated, service_role;
 create trigger check_intro_payment_deadline before insert or update of status on public.payments
   for each row when (new.status = 'paid') execute function public.check_intro_payment_deadline();

@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>As Safinah</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  <meta name="safinah-supabase-url" content="">
+  <meta name="safinah-supabase-publishable-key" content="">
+  <meta name="safinah-turnstile-site-key" content="">
+  <meta name="safinah-application-contact" content="">
+    <link rel="stylesheet" href="css/intro-home.css">
+    <link rel="stylesheet" href="css/intro-ticket.css">
+    <script type="module" src="js/intro-home.js"></script>
+  </head>
+  <body>
+    <header class="header">
+      <div class="wrap header-inner">
+        <a class="brand" href="#top"
+          ><img src="assets/ship.webp" alt="" /><span
+            ><strong data-i18n="brandName">السفينة</strong
+            ><small data-i18n="centre">مركز التدريب الإداري</small></span
+          ></a
+        >
+        <nav class="nav" aria-label="Navigation">
+          <a href="#top" data-i18n="home">الرئيسية</a
+          ><a href="#booking" data-i18n="book">احجز مقعدك</a
+          ><a href="#steps" data-i18n="how">كيف يعمل</a>
+        </nav>
+        <div class="controls">
+          <div class="language-select">
+            <svg class="language-globe" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path
+                d="M3 12h18M12 3c-3 3-4 6-4 9s1 6 4 9M12 3c3 3 4 6 4 9s-1 6-4 9"
+              />
+            </svg>
+            <select id="language-select" aria-label="Language">
+              <option value="ar">العربية</option>
+              <option value="en">English</option>
+              <option value="tr">Türkçe</option>
+            </select>
+            <svg
+              class="language-chevron"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </div>
+          <button
+            type="button"
+            class="sound-toggle"
+            aria-pressed="false"
+            aria-label="الصوت متوقف"
+            title="Sound off"
+          >
+            ◖×
+          </button>
+        </div>
+      </div>
+    </header>
+    <main id="top">
+      <section class="hero">
+        <div class="wrap hero-inner">
+          <div class="hero-copy">
+            <h1 id="home-heading" data-i18n="heroCourseTitle">مقدمة في الإدارة</h1>
+            <p class="lead" data-i18n="heroCourseText">
+              يوم عملي أول: تعلّم التخطيط والتنظيم وقيادة عمل الفريق، واكتشف ما
+              إذا كان برنامج الإدارة الكامل مناسبًا لك.
+            </p>
+            <p class="hero-event-meta">
+              <span data-i18n="heroDate">السبت، ٢٣ يناير ٢٠٢٧</span
+              ><span data-i18n="heroVenue">مركز السفينة، عقربات</span>
+            </p>
+          </div>
+          <div class="hero-artwork">
+            <img src="assets/ship.webp" alt="" aria-hidden="true" />
+          </div>
+        </div>
+      </section>
+      <section id="booking" class="booking">
+        <div class="wrap">
+          <div id="booking-form"></div>
+        </div>
+      </section>
+      <section id="steps" class="steps">
+        <div class="wrap">
+          <h2 data-i18n="stepsTitle">ماذا يحدث بعد ذلك؟</h2>
+          <div class="steps-grid">
+            <article class="step">
+              <h3 data-i18n="step1">احجز مقعدك</h3>
+              <p data-i18n="step1Text">
+                نحتفظ بمكانك لمدة 3 أيام بعد موافقة الموظف.
+              </p>
+            </article>
+            <article class="step">
+              <h3 data-i18n="step2">ادفع 10 دولارات</h3>
+              <p data-i18n="step2Text">
+                عبر شام كاش أو نقدًا في المركز، مع ذكر رقم الحجز.
+              </p>
+            </article>
+            <article class="step">
+              <h3 data-i18n="step3">نؤكد حجزك</h3>
+              <p data-i18n="step3Text">يتأكد مقعدك بعد استلام الدفعة.</p>
+            </article>
+            <article class="step">
+              <h3 data-i18n="step4">اطّلع على الملاحظات</h3>
+              <p data-i18n="step4Text">
+                سجّل الدخول إلى حسابك باستخدام الرمز الذي نرسله إليك بالبريد
+                الإلكتروني.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+      <section id="full-courses" class="full-courses">
+        <div class="wrap">
+          <h2 data-i18n="fullCoursesTitle">
+            الدورات الكاملة، ١٦ جلسة لكل دورة
+          </h2>
+          <p data-i18n="fullCoursesIntro">
+            اترك بياناتك لأي دورة وسنتواصل معك عند تشكيل المجموعة.
+          </p>
+          <div class="course-list">
+            <div class="course-row">
+              <span data-i18n="fullCourse1">تطوير الإدارة</span
+              ><small data-i18n="enrolmentSoon">يفتح التسجيل قريبًا</small
+              ><a class="interest-link" data-i18n="registerInterest"
+                >سجّل اهتمامك</a
+              >
+            </div>
+            <div class="course-row">
+              <span data-i18n="fullCourse2">تطوير القيادة</span
+              ><small data-i18n="inDevelopment">قيد التطوير</small
+              ><a class="interest-link" data-i18n="registerInterest"
+                >سجّل اهتمامك</a
+              >
+            </div>
+            <div class="course-row">
+              <span data-i18n="fullCourse3">التعليم والتعلّم</span
+              ><small data-i18n="inDevelopment">قيد التطوير</small
+              ><a class="interest-link" data-i18n="registerInterest"
+                >سجّل اهتمامك</a
+              >
+            </div>
+            <div class="course-row">
+              <span data-i18n="fullCourse4">اللغات</span
+              ><small data-i18n="inDevelopment">قيد التطوير</small
+              ><a class="interest-link" data-i18n="registerInterest"
+                >سجّل اهتمامك</a
+              >
+            </div>
+            <div class="course-row">
+              <span data-i18n="fullCourse5"
+                >المهارات الرقمية وأسس تقنية المعلومات</span
+              ><small data-i18n="inDevelopment">قيد التطوير</small
+              ><a class="interest-link" data-i18n="registerInterest"
+                >سجّل اهتمامك</a
+              >
+            </div>
+            <div class="course-row">
+              <span data-i18n="fullCourse6">مقدمة في الرسم التقني والتصميم</span
+              ><small data-i18n="inDevelopment">قيد التطوير</small
+              ><a class="interest-link" data-i18n="registerInterest"
+                >سجّل اهتمامك</a
+              >
+            </div>
+            <div class="course-row">
+              <span data-i18n="fullCourse7"
+                >مهارات البحث والاستقصاء التطبيقي</span
+              ><small data-i18n="inDevelopment">قيد التطوير</small
+              ><a class="interest-link" data-i18n="registerInterest"
+                >سجّل اهتمامك</a
+              >
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="footer">
+      <div class="wrap">
+        <span>© As Safinah Centre for Humanitarian Excellence</span
+        ><span data-i18n="footer">عقربات، سوريا · نتطلع إلى لقائكم</span>
+      </div>
+    </footer>
+    </body>
+</html>

@@ -54,7 +54,7 @@ function showPayment(form, payment, reference, lang) {
   form.querySelector('#enrol-payment').hidden = false;
 }
 
-export function mountOnlineApplication(form, lang) {
+export function mountOnlineApplication(form, lang, onSending) {
   const status = form.querySelector('#enrol-status');
   const button = form.querySelector('button[type="submit"]');
   const host = form.querySelector('#enrol-turnstile');
@@ -121,6 +121,7 @@ export function mountOnlineApplication(form, lang) {
     event.preventDefault();
     if (!token || sending || complete) return;
     sending = true;
+    onSending?.(true);
     updateButton();
     setStatus('enrolSending');
     const data = new FormData(form);
@@ -136,6 +137,7 @@ export function mountOnlineApplication(form, lang) {
           lang, phone: messenger.value === 'whatsapp' ? contact.value.trim() : null,
           telegramContact: messenger.value === 'telegram' ? contact.value.trim() : null,
           location: optional('location'),
+          ...(data.has('age') ? { age: Number(data.get('age')), gender: data.get('gender') } : {}),
           funding: data.get('funding'), organisationName: optional('organisationName'),
           billingContact: optional('billingContact'), billingEmail: optional('billingEmail'),
           billingReference: optional('billingReference'), paymentMethod: optional('paymentMethod'),
@@ -157,6 +159,7 @@ export function mountOnlineApplication(form, lang) {
         number.dir = 'ltr';
         number.textContent = reference;
         status.append(number);
+        if (data.has('introGroup') && result.waitlisted !== true) status.append(document.createElement('br'), t(lang, 'enrolAwaitPlaceApproval'));
         if (result.waitlisted === true) {
           form.querySelector('#enrol-waitlisted').hidden = false;
         } else if (paidInCash && result.payment) {
@@ -175,6 +178,7 @@ export function mountOnlineApplication(form, lang) {
       if (form.isConnected) setStatus('enrolSendError');
     } finally {
       sending = false;
+      onSending?.(false);
       token = '';
       updateButton();
       if (form.isConnected && !complete && widgetId !== undefined) turnstile.reset(widgetId);

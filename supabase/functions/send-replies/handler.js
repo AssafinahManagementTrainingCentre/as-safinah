@@ -41,6 +41,13 @@ export function readPayload(kind, payload) {
       referenceCode: text(p.reference_code ?? p.referenceCode, 32),
       createdAt: text(p.created_at ?? p.createdAt, 40),
       phone: text(p.phone, 40),
+      telegramContact: text(p.telegram_contact ?? p.telegramContact, 120),
+      location: text(p.location, 120),
+      message: text(p.message, 1000),
+      consentAt: text(p.consent_at ?? p.consentAt, 40),
+      decisionStatus: text(p.decision_status ?? p.decisionStatus, 30),
+      approvedAt: text(p.intro_approved_at ?? p.introApprovedAt, 40),
+      holdExpiresAt: text(p.intro_hold_expires_at ?? p.introHoldExpiresAt, 40),
       waitlisted: p.waitlisted === true,
       group: text(p.session_group ?? p.intro_group ?? p.booking_group ?? p.group ?? p.time_slot, 20),
     };

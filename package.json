@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "start": "node --env-file-if-exists=.env.development.local scripts/serve.mjs",
+    "start:intro": "node --env-file-if-exists=.env.development.local scripts/serve.mjs --intro",
     "test": "playwright test",
     "test:headed": "playwright test --headed",
     "test:ui": "playwright test --ui"

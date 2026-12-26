@@ -5,8 +5,12 @@ const detailsUsage = "Ответьте на это сообщение: укаж�
 const draftToken = "[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}";
 const startButton = /^payment:(AS-\d{4,19})$/;
 const confirmButton = new RegExp(`^payment-ok:(${draftToken})$`);
+const approvePlaceButton = /^booking:approve:(AS-\d{4,19})$/;
+const approvePlaceConfirmButton = /^booking:approve-ok:(AS-\d{4,19})$/;
 const detailsPrompt = new RegExp(`\nКод запроса: (${draftToken})$`);
 const replies = new Map([
+  ["not_required", "This reference is not a one-day booking."],
+  ["booking_expired", "The 72-hour one-day seat hold has expired. Do not confirm this payment; contact the student about a new booking."],
   ["confirmed", "Оплата подтверждена."],
   ["already_confirmed", "Этот перевод уже подтверждён по заявке."],
   ["already_paid", "По заявке уже подтверждена другая оплата."],
@@ -115,9 +119,29 @@ export async function handlePaymentUpdate(request, config, fetcher = fetch) {
       }
       const reference = startButton.exec(callback.data)?.[1];
       const draftId = confirmButton.exec(callback.data)?.[1];
+      const placeReference = approvePlaceButton.exec(callback.data)?.[1];
+      const confirmedPlaceReference = approvePlaceConfirmButton.exec(callback.data)?.[1];
       const access = accessCallback(callback.data);
-      if (!reference && !draftId && !access) return new Response(null, { status: 204 });
+      if (!reference && !draftId && !access && !placeReference && !confirmedPlaceReference) return new Response(null, { status: 204 });
       if (!config.telegramToken) return new Response(null, { status: 503 });
+      if (placeReference) {
+        await acknowledgeButton(callback.id, config.telegramToken, fetcher);
+        return reply(chat.id, `Approve a place for application ${placeReference}? This starts the 72-hour payment period.`, {
+          reply_markup: { inline_keyboard: [[{ text: "Yes, approve place", callback_data: `booking:approve-ok:${placeReference}` }]] },
+        });
+      }
+      if (confirmedPlaceReference) {
+        const [status] = await Promise.all([
+          rpc("approve_intro_place", { p_telegram_user_id: callback.from.id, p_reference: confirmedPlaceReference }),
+          acknowledgeButton(callback.id, config.telegramToken, fetcher),
+        ]);
+        if (status === 'forbidden') return new Response(null, { status: 204 });
+        if (status === 'already_approved') return reply(chat.id, confirmedPlaceReference + ': already approved. The original deadline still applies.');
+        if (status === 'approved') {
+          return reply(chat.id, `${confirmedPlaceReference}: one-day place approved. The 72-hour hold starts now. Send the student the $10 payment instructions manually. After verifying the transfer, use /confirm_intro ${confirmedPlaceReference} 10 USD TRANSFER_ID or /confirm_intro_cash ${confirmedPlaceReference} 10 USD RECEIPT_ID for cash. No full-course materials are unlocked.`);
+        }
+        return reply(chat.id, `${confirmedPlaceReference}: place approval failed (${status}).`);
+      }
       if (access) {
         const [response] = await Promise.all([
           accessReply(chat.id, access),
@@ -160,15 +184,18 @@ export async function handlePaymentUpdate(request, config, fetcher = fetch) {
     }
 
     const [command, reference, amount, currency, transaction, extra] = tokens;
-    if (command !== "/confirm_payment") return new Response(null, { status: 204 });
+    if (command !== "/confirm_payment" && command !== "/confirm_intro" && command !== "/confirm_intro_cash") return new Response(null, { status: 204 });
     const minor = minorUnits(amount);
     if (extra !== undefined || !/^AS-\d{4,19}$/.test(reference || "") ||
-        minor === 0 || currency !== "SYP" || !/^[!-~]{1,120}$/.test(transaction || "")) {
+        minor === 0 || !['SYP', 'USD'].includes(currency) || !/^[!-~]{1,120}$/.test(transaction || "")) {
       return reply(chatId, usage);
     }
-    const status = await rpc("confirm_sham_cash_payment", {
+    const intro = command !== "/confirm_payment";
+    const status = await rpc(intro ? "confirm_intro_payment" : "confirm_sham_cash_payment", {
       p_telegram_user_id: userId, p_reference: reference, p_amount_minor: minor,
-      p_currency: currency, p_transaction_reference: transaction,
+      p_currency: currency,
+      p_transaction_reference: transaction,
+      ...(intro ? { p_method: command === "/confirm_intro_cash" ? "cash" : "sham_cash" } : {}),
     });
     return paymentStepReply(chatId, { status, reference });
   } catch {

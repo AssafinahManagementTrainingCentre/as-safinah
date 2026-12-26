@@ -258,9 +258,15 @@ export function composeEnquiry(record, siteUrl = defaultSiteUrl) {
 export const bookingProgrammeId = "management-intro";
 export const bookingFee = "$10";
 export const bookingHoldHours = 72; // 3 days to pay (Bilal, 21 Dec 2026)
+const pendingBookingCopy = {
+  en: "We received your booking request. The centre will check the group and confirm your place. Your three-day payment period starts after that confirmation. Do not pay yet.",
+  ar: "تلقّينا طلب حجزك. سيتحقق المركز من توفر مكان في المجموعة ويؤكد حجزك. تبدأ مهلة الدفع البالغة ثلاثة أيام بعد هذا التأكيد. يُرجى عدم الدفع الآن.",
+  tr: "Rezervasyon talebinizi aldık. Merkez gruptaki yer durumunu kontrol edip yerinizi onaylayacak. Üç günlük ödeme süresi bu onaydan sonra başlar. Henüz ödeme yapmayın.",
+  ru: "Мы получили запрос на бронирование. Центр проверит наличие места и подтвердит его. Три дня на оплату начнутся после этого подтверждения. Пока не оплачивайте.",
+};
 
-// Intro day: Saturday 2 January 2027 at the centre, two groups of up to 15 (also in public.course_sessions).
-const introDay = "2027-01-02T12:00:00Z";
+// Intro day: Saturday 23 January 2027 at the centre, two groups of up to 15 (also in public.course_sessions).
+const introDay = "2027-01-23T12:00:00Z";
 export const bookingGroups = {
   morning: { start: "09:00", end: "11:30" },
   afternoon: { start: "13:30", end: "16:00" },
@@ -335,7 +341,7 @@ export function bookingReference(record) {
 }
 
 export function holdUntil(record, lang = "en") {
-  const created = new Date(record.createdAt ?? Date.now());
+  const created = new Date(record.approvedAt ?? record.createdAt ?? Date.now());
   const base = Number.isNaN(created.getTime()) ? new Date() : created;
   const until = new Date(base.getTime() + bookingHoldHours * 3600 * 1000);
   return new Intl.DateTimeFormat(dateLocales[lang] ?? "en-GB", {
@@ -362,7 +368,8 @@ export function composeBooking(record, siteUrl = defaultSiteUrl) {
       b.thanks(b.name),
       b.reference(ref),
       b.when(introDate(lang), b.groups[bookingGroup(record.group || record.programmeId) ?? "none"]),
-      record.waitlisted ? b.waitlist : b.pay(bookingFee, bookingHoldHours / 24, holdUntil(record, lang)),
+      record.waitlisted ? b.waitlist : record.decisionStatus === "approved"
+        ? b.pay(bookingFee, bookingHoldHours / 24, holdUntil(record, lang)) : pendingBookingCopy[lang],
       { label: b.questions, link: `${siteUrl}#/enquiries` },
       `${c.closing}\n${c.signature}`,
       c.automatic,
@@ -374,7 +381,9 @@ export function composeBooking(record, siteUrl = defaultSiteUrl) {
 export function composeBookingAlert(record, adminUrl, held = false) {
   const ref = bookingReference(record);
   const group = bookingGroup(record.group || record.programmeId);
-  const state = record.waitlisted ? "waiting list (no seat free)" : `seat held ${bookingHoldHours / 24} days, until ${holdUntil(record, "en")} (Damascus time)`;
+  const state = record.waitlisted ? "waiting list (no seat free)" : record.decisionStatus === "approved"
+    ? `seat held ${bookingHoldHours / 24} days, until ${holdUntil(record, "en")} (Damascus time)`
+    : "awaiting staff place approval; the 72-hour payment period has not started";
   const subject = `${record.waitlisted ? "Waiting list" : "New seat booking"} ${ref}: ${cleanName(record.fullName)}`;
   const lines = [
     `A new booking for ${bookingCopy.en.name}.`,
@@ -384,8 +393,14 @@ export function composeBookingAlert(record, adminUrl, held = false) {
     `Name: ${cleanName(record.fullName)}`,
     `Email: ${record.email}`,
     record.phone ? `Phone: ${record.phone}` : null,
+    record.telegramContact ? `Telegram: ${record.telegramContact}` : null,
+    record.location ? `City and country: ${record.location}` : null,
+    record.paymentMethod ? `Preferred payment method: ${record.paymentMethod}` : null,
+    record.message ? `Question or note: ${record.message}` : null,
+    record.createdAt ? `Submitted at: ${record.createdAt}` : null,
+    record.consentAt ? `Consent recorded at: ${record.consentAt}` : null,
     `Language: ${pick(record.lang)}`,
-    held ? null : record.waitlisted ? "They were told they are on the waiting list and need not pay now." : `They were asked to pay ${bookingFee} by Sham Cash or cash within ${bookingHoldHours / 24} days, quoting the booking number.`,
+    held ? null : record.waitlisted ? "They were told they are on the waiting list and need not pay now." : "They were asked to wait for staff approval before paying.",
     held ? null : "Reply to this email to write to them directly. Bookings are listed on the admin page:",
     held ? null : adminUrl,
   ].filter(line => line !== null);

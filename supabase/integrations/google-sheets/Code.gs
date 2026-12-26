@@ -1,6 +1,8 @@
-const headers = ["Application ID", "Submitted at", "Full name", "Email", "Course", "Assignee", "Status", "Reference", "Payment status", "WhatsApp", "Telegram", "Message"];
+const headers = ["Application ID", "Submitted at", "Full name", "Email", "Course", "Assignee", "Status", "Reference", "Payment status", "WhatsApp", "Telegram", "Message", "Booking email", "Session date", "City and country", "Payment method", "Language", "Consent at", "Initial booking state", "Gender", "Age"];
 const referenceColumn = headers.indexOf("Reference") + 1;
 const paymentColumn = headers.indexOf("Payment status") + 1;
+const bookingEmailColumn = headers.indexOf("Booking email") + 1;
+const sessionDateColumn = headers.indexOf("Session date") + 1;
 const statuses = ["New", "In progress", "Contacted", "Closed"];
 const sheetName = "Applications";
 
@@ -27,12 +29,12 @@ function setupApplicationsSheet() {
   sheet.setFrozenRows(1);
   const filter = sheet.getFilter();
   if (!filter) {
-    sheet.getRange("A:L").createFilter();
+    sheet.getRange(1, 1, sheet.getMaxRows(), headers.length).createFilter();
   } else if (filter.getRange().getColumn() === 1 && filter.getRange().getLastColumn() < headers.length) {
     const columns = filter.getRange().getNumColumns();
     const criteria = Array.from({ length: columns }, (_, index) => filter.getColumnFilterCriteria(index + 1));
     filter.remove();
-    const expanded = sheet.getRange("A:L").createFilter();
+    const expanded = sheet.getRange(1, 1, sheet.getMaxRows(), headers.length).createFilter();
     criteria.forEach((criterion, index) => {
       if (criterion) expanded.setColumnFilterCriteria(index + 1, criterion);
     });
@@ -70,6 +72,48 @@ function textCell(value) {
   return /^\s*[=+\-@]/.test(value) ? "'" + value : value;
 }
 
+function bookingSessionDate(input) {
+  return input.sessionDate ? Utilities.formatDate(new Date(input.sessionDate), "Asia/Damascus",
+    "EEE, d MMM yyyy HH:mm") + " (Damascus)" : "";
+}
+
+function bookingEmail(input, properties) {
+  if (input.bookingType !== "one_day") return null;
+  const recipient = (properties.getProperty("APPLICATIONS_NOTIFICATION_EMAIL") || "").trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipient)) throw new Error("Booking notification email is not configured");
+  const line = value => String(value || "").replace(/[\r\n\t]+/g, " ").trim();
+  const details = [
+    "New one-day booking request",
+    `Booking ID: ${line(input.reference)}`,
+    `Submitted at: ${line(input.createdAt)}`,
+    `Status: ${input.waitlisted ? "Waiting list" : "Awaiting staff place approval; 72-hour hold has not started"}`,
+    `Course and group: ${line(input.course)}`,
+    `Session date: ${bookingSessionDate(input) || "Not set"}`,
+    `Gender: ${line(input.gender) || "Not provided"}`,
+    `Age: ${line(input.age) || "Not provided"}`,
+    `Full name: ${line(input.fullName)}`,
+    `Email: ${line(input.email)}`,
+    `WhatsApp: ${line(input.whatsapp) || "Not provided"}`,
+    `Telegram: ${line(input.telegram) || "Not provided"}`,
+    `City and country: ${line(input.location) || "Not provided"}`,
+    `Preferred payment method: ${line(input.paymentMethod)}`,
+    `Language: ${line(input.language)}`,
+    `Consent recorded at: ${line(input.consentAt)}`,
+    `Question or note: ${line(input.message) || "None"}`,
+  ];
+  return { recipient, subject: `One-day booking ${line(input.reference)} — ${line(input.fullName)}`,
+    body: details.join("\n") };
+}
+
+function checkBookingEmailSetup() {
+  const properties = PropertiesService.getScriptProperties();
+  const recipient = (properties.getProperty("APPLICATIONS_NOTIFICATION_EMAIL") || "").trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipient)) {
+    throw new Error("Booking notification email is not configured");
+  }
+  console.log("Booking notification email is configured. Remaining mail quota: " + MailApp.getRemainingDailyQuota());
+}
+
 function doPost(event) {
   const reply = (ok, reference, paymentStatus) => ContentService.createTextOutput(JSON.stringify({ ok, reference, paymentStatus }))
     .setMimeType(ContentService.MimeType.JSON);
@@ -96,15 +140,37 @@ function doPost(event) {
       typeof value === "string" && value.length <= max && !value.includes("\0") ? value.trim() : null;
   });
   if (contacts.includes(null)) return reply(false);
+  if (input.bookingType !== undefined && input.bookingType !== "one_day") return reply(false);
+  if (input.bookingType === "one_day" &&
+      (input.reference === undefined || typeof input.location !== "string" && input.location != null ||
+       typeof input.paymentMethod !== "string" || typeof input.language !== "string" ||
+       typeof input.consentAt !== "string" || typeof input.waitlisted !== "boolean" ||
+       input.sessionDate != null && (typeof input.sessionDate !== "string" ||
+         Number.isNaN(new Date(input.sessionDate).getTime())))) {
+    console.error("One-day booking payload is incomplete");
+    return reply(false);
+  }
+  if (input.gender != null || input.age != null) {
+    if (!["male", "female"].includes(input.gender) || !Number.isSafeInteger(input.age) || input.age < 18) return reply(false);
+  }
   const submitted = new Date(typeof input.createdAt === "string" ? input.createdAt : "");
   if (Number.isNaN(submitted.getTime())) return reply(false);
+  const bookingValues = input.bookingType === "one_day" ? [
+    bookingSessionDate(input), input.location || "", input.paymentMethod,
+    input.language, input.consentAt, input.waitlisted ? "Waiting list" : "Awaiting place approval",
+  ].map(value => textCell(String(value))) : ["", "", "", "", "", ""];
 
+  bookingValues.push(input.gender || "", input.age ?? "");
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(5000)) return reply(false);
+  let stage = "sheet";
   try {
     const book = SpreadsheetApp.openById(properties.getProperty("APPLICATIONS_SPREADSHEET_ID"));
     const sheet = book.getSheetByName(sheetName);
-    if (!sheet || !hasHeaders(sheet)) return reply(false);
+    if (!sheet || !hasHeaders(sheet)) {
+      console.error("Applications sheet headers do not match the deployed code");
+      return reply(false);
+    }
     const rows = sheet.getLastRow() - 1;
     const existing = rows > 0 && sheet.getRange(2, 1, rows, 1).createTextFinder(input.id).matchEntireCell(true).findNext();
     if (existing) {
@@ -120,14 +186,32 @@ function doPost(event) {
         const cell = sheet.getRange(existing.getRow(), paymentColumn + index + 1);
         if (cell.isBlank()) cell.setValue(textCell(value));
       });
+      bookingValues.forEach((value, index) => {
+        if (!value) return;
+        const cell = sheet.getRange(existing.getRow(), sessionDateColumn + index);
+        if (cell.isBlank()) cell.setValue(value);
+      });
     } else {
       sheet.appendRow([input.id, submitted, textCell(input.fullName), textCell(input.email),
         textCell(input.course), "", statuses[0], input.reference || "", input.paymentStatus || "",
-        ...contacts.map(textCell)]);
+        ...contacts.map(textCell), "", ...bookingValues]);
     }
     SpreadsheetApp.flush();
+    stage = "booking email";
+    const notice = bookingEmail(input, properties);
+    if (notice) {
+      const row = existing ? existing.getRow() : sheet.getLastRow();
+      const cell = sheet.getRange(row, bookingEmailColumn);
+      if (cell.getValue() !== "Sent") {
+        MailApp.sendEmail(notice.recipient, notice.subject, notice.body);
+        cell.setValue("Sent");
+        SpreadsheetApp.flush();
+      }
+    }
     return reply(true, input.reference, input.paymentStatus);
-  } catch (_) {
+  } catch (error) {
+    console.error("Applications delivery failed at " + stage + ": " +
+      (error && error.message ? error.message : String(error)));
     return reply(false);
   } finally {
     lock.releaseLock();

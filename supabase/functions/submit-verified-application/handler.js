@@ -55,11 +55,16 @@ function validateApplication(data) {
   const phone = line(data.phone, 40);
   const telegramContact = line(data.telegramContact, 120);
   const location = line(data.location, 120);
+  if (seatedCourses.has(data.programmeId) &&
+      (!["male", "female"].includes(data.gender) || !Number.isSafeInteger(data.age) || data.age < 18)) {
+    return null;
+  }
   const lang = data.lang === undefined ? "en" : data.lang;
   if (!payment || phone === undefined || telegramContact === undefined || location === undefined || !languages.has(lang)) return null;
   // Requests from an already-open older form may omit this field during rollout.
   if (Object.hasOwn(data, "telegramContact") && !phone && !telegramContact) return null;
-  return { fullName, email, message, token, programmeId: data.programmeId, payment, phone, telegramContact, location, lang };
+  return { fullName, email, message, token, programmeId: data.programmeId, payment, phone, telegramContact, location, lang,
+    age: data.age, gender: data.gender };
 }
 
 // One line of optional text: absent or empty becomes null; too long or with control characters is invalid.
@@ -138,7 +143,9 @@ export async function handleApplication(request, config, fetchRequest = fetch) {
 
     const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(application.token));
     const challengeHash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
-    const stored = await fetchRequest(new URL("/rest/v1/rpc/submit_verified_enrolment_with_contacts", config.supabaseUrl), {
+    const intro = seatedCourses.has(application.programmeId);
+    const rpc = intro ? "submit_intro_ticket" : "submit_verified_enrolment_with_contacts";
+    const stored = await fetchRequest(new URL("/rest/v1/rpc/" + rpc, config.supabaseUrl), {
       method: "POST",
       headers: {
         apikey: config.serviceRoleKey,
@@ -163,6 +170,7 @@ export async function handleApplication(request, config, fetchRequest = fetch) {
         p_phone: application.phone,
         p_telegram_contact: application.telegramContact,
         p_location: application.location,
+        ...(intro ? { p_age: application.age, p_gender: application.gender } : {}),
       }),
       signal: AbortSignal.timeout(5000),
     });
@@ -171,8 +179,10 @@ export async function handleApplication(request, config, fetchRequest = fetch) {
     if (saved === null) return reply(429, { error: "submission_limited" });
     if (typeof saved.id !== "string" || !saved.id || typeof saved.reference !== "string" ||
         !/^AS-\d{4,}$/.test(saved.reference)) return reply(503, { error: "unavailable" });
-    const body = { id: saved.id, reference: saved.reference, payment: paymentInstructions(saved.payment_quote, config) };
-    if (seatedCourses.has(application.programmeId)) body.waitlisted = !saved.payment_quote;
+    const body = { id: saved.id, reference: saved.reference,
+      payment: intro
+        ? undefined : paymentInstructions(saved.payment_quote, config) };
+    if (seatedCourses.has(application.programmeId)) body.waitlisted = saved.waitlisted === true;
     return reply(201, body);
   } catch {
     return reply(503, { error: "unavailable" });

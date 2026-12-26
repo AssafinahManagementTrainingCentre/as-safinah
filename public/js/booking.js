@@ -29,6 +29,15 @@ export async function mountBookingStatus(card, lang) {
         ? t(lang, 'introGroupSeats').replace('{left}', status.seatsLeft).replace('{limit}', status.seatLimit)
         : t(lang, 'introGroupFull');
       card.querySelector(`[data-booking-seats="${id}"]`).textContent = text;
+      if (id === ids[0] && status.startsAt) {
+        const date = new Date(status.startsAt);
+        const dateNode = card.querySelector('[data-intro-date]');
+        if (dateNode && !Number.isNaN(date.getTime())) {
+          dateNode.textContent = new Intl.DateTimeFormat(lang, {
+            weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Damascus',
+          }).format(date);
+        }
+      }
       const note = page.querySelector(`[data-booking-group-note="${id}"]`);
       if (note) note.textContent = `(${text})`;
     } catch {

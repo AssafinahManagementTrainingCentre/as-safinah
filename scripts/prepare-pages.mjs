@@ -37,7 +37,10 @@ await copyPublicDirectory(publicRoot, resolve(output, 'public'));
 for (const filename of ['index.html', 'welcome.html']) {
   await copyFile(resolve(project, filename), resolve(output, filename));
 }
-const client = resolve(output, 'public', 'index.html');
-await writeFile(client, injectPublicSettings(await readFile(client, 'utf8'), settings));
+for (const name of ['index.html', 'intro-home.html']) {
+  const client = resolve(output, 'public', name);
+  const html = injectPublicSettings(await readFile(client, 'utf8'), settings);
+  await writeFile(client, name === 'index.html' ? html.replace('</head>', '  <meta name="booking-home">\n</head>') : html);
+}
 await writeFile(resolve(output, '.nojekyll'), '');
 console.log(`Prepared a static Pages artifact in ${output}. No deployment was performed.`);

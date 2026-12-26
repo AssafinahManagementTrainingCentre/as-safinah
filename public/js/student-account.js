@@ -248,10 +248,10 @@ export function mountStudentAccount(root, lang) {
         const item = document.createElement('li');
         const link = document.createElement('a');
         link.className = 'text-link';
-        link.href = `#/course/${course.parent || course.id}`;
+        link.href = row.course_id.startsWith('management-intro-') ? '#/apply/management-intro' : `#/course/${course.id}`;
         link.textContent = course.title[lang];
         item.append(link);
-        if ((course.parent || course.id) === 'management') {
+        if (row.course_id === 'management') {
           const open = document.createElement('button');
           open.type = 'button';
           open.className = 'outline-button';

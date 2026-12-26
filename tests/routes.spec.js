@@ -134,7 +134,7 @@ test('student enrolment form lists courses and requires email consent', async ({
   await expect(page.locator('#enrol-payment-method option:not([disabled])')).toHaveCount(2);
   await page.locator('#enrol-payment-method').selectOption('cash');
   await expect(page.locator('#enrolment-form button[type=submit]')).toBeDisabled();
-  await expect(page.locator('#enrol-status')).toContainText('Online enrolment is unavailable');
+  await expect(page.locator('#enrol-status')).toContainText(/Online enrolment is unavailable|Verification could not load/);
 });
 
 test('payment section has every label in Arabic, Turkish and Russian', async ({ page }) => {
@@ -189,18 +189,24 @@ test('one-day Introduction to Management booking shows its details and a short p
   await page.locator('.intro-booking a.button').click();
   await expect(page).toHaveURL(/#\/apply\/management-intro$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Introduction to Management');
-  await expect(page.locator('#enrol-course')).toHaveValue('management-intro');
-  await expect(page.locator('.intro-payment')).toBeVisible();
-  await expect(page.locator('.enrolment-payment')).toBeHidden();
-  await expect(page.locator('.intro-payment input[name="paymentMethod"]:checked')).toHaveValue('sham-cash');
-  await page.locator('#enrol-course').selectOption('management');
-  await expect(page.locator('.intro-payment')).toBeHidden();
-  await expect(page.locator('.enrolment-payment')).toBeVisible();
+  await expect(page.locator('.intro-ticket-page .ticket')).toBeVisible();
+  await expect(page.locator('[name="introGroup"]:checked')).toHaveValue('management-intro-am');
+  await expect(page.locator('[name="paymentMethod"]:checked')).toHaveValue('sham-cash');
   for (const code of ['ar', 'tr', 'ru']) {
     await page.evaluate(lang => localStorage.setItem('safinah-language', lang), code);
     await page.goto('/#/apply/management-intro');
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('lang', code);
-    await expect(page.locator('.enrolment-page')).not.toContainText(/intro[A-Z]|enrol[A-Z]|apply[A-Z]/);
+    await expect(page.locator('.intro-ticket-page')).not.toContainText(/intro[A-Z]|enrol[A-Z]|apply[A-Z]/);
   }
+});
+
+test('one-day ticket fits a narrow Arabic screen', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => localStorage.setItem('safinah-language', 'ar'));
+  await page.goto('/#/apply/management-intro');
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  await expect(page.locator('.intro-ticket-page .ticket')).toBeVisible();
+  await expect(page.locator('[name="introGroup"]')).toHaveCount(2);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });

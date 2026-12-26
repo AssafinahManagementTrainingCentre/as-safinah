@@ -110,3 +110,33 @@ test("handles invalid amounts, forbidden users and retryable database failures",
   const failure = await handlePaymentUpdate(webhook({ message }), config, () => Response.json({}, { status: 503 }));
   assert.equal(failure.status, 502);
 });
+
+test("one-day place approval starts the 72-hour hold", async () => {
+  const callback = data => ({ callback_query: {
+    id: "intro-approval", data, from: message.from, message: { chat: message.chat },
+  } });
+  const fetcher = async url => {
+    if (String(url).endsWith("/answerCallbackQuery")) return Response.json({ ok: true });
+    assert.equal(url.pathname, "/rest/v1/rpc/approve_intro_place");
+    return Response.json("approved");
+  };
+  const result = await handlePaymentUpdate(webhook(callback("booking:approve-ok:AS-0005")), config, fetcher);
+  assert.match((await result.json()).text, /72-hour hold starts now/);
+});
+
+
+test("one-day payment commands record the verified method and currency", async () => {
+  for (const [command, method] of [["/confirm_intro", "sham_cash"], ["/confirm_intro_cash", "cash"]]) {
+    const result = await handlePaymentUpdate(webhook({ message: {
+      ...message, text: command + " AS-0005 10 USD RECEIPT-1",
+    } }), config, async (url, init) => {
+      assert.equal(url.pathname, "/rest/v1/rpc/confirm_intro_payment");
+      const body = JSON.parse(init.body);
+      assert.equal(body.p_method, method);
+      assert.equal(body.p_amount_minor, 1000);
+      assert.equal(body.p_currency, "USD");
+      return Response.json("confirmed");
+    });
+    assert.equal(result.status, 200);
+  }
+});

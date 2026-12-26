@@ -18,7 +18,7 @@ const get = token => new Request(materialRoute, {
 test("guests cannot reach Storage and a different course does not grant Management", async () => {
   const guest = await handleCourseMaterial(get(), config, () => assert.fail("No outbound request allowed"));
   assert.equal(guest.status, 401);
-  for (const courses of [[], [{ course_id: "education" }]]) {
+  for (const courses of [[], [{ course_id: "education" }], [{ course_id: "management-intro-am" }], [{ course_id: "management-intro-pm" }]]) {
     const result = await handleCourseMaterial(get("student-token"), config, async (url, request) => {
       assert.equal(url.pathname, "/rest/v1/rpc/list_student_course_access");
       assert.equal(request.headers.Authorization, "Bearer student-token");

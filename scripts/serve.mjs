@@ -18,12 +18,13 @@ const server = createServer(async (req, res) => {
   if (!['GET', 'HEAD'].includes(req.method)) { res.writeHead(405, { Allow: 'GET, HEAD' }); res.end(); return; }
   try {
     const url = new URL(req.url, 'http://localhost');
-    const path = resolve(root, '.' + decodeURIComponent(url.pathname));
+    const homepage = process.argv.includes('--intro') && url.pathname === '/';
+    const path = resolve(root, homepage ? 'intro-home.html' : '.' + decodeURIComponent(url.pathname));
     if (!inside(path)) throw new Error('Outside public root');
     const target = await realpath((await stat(path)).isDirectory() ? resolve(path, 'index.html') : path);
     if (!inside(target)) throw new Error('Outside public root');
     let content = await readFile(target);
-    if (target === resolve(root, 'index.html')) {
+    if (target === resolve(root, 'index.html') || target === resolve(root, 'intro-home.html')) {
       content = Buffer.from(injectPublicSettings(content.toString('utf8'), settings));
     }
     res.writeHead(200, { 'Content-Type': mime[extname(target)] || 'application/octet-stream', 'Content-Length': content.length });

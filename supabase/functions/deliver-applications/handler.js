@@ -40,16 +40,29 @@ async function sendDelivery(job, config, fetchRequest) {
     throw new Error("Application reference missing");
   }
   const course = programmeNames[job.programme_id] ?? job.programme_id;
+  const oneDayBooking = /^management-intro-(am|pm)$/.test(job.programme_id);
+  const sessionDate = oneDayBooking && job.session_starts_at
+    ? new Intl.DateTimeFormat('en-GB', { dateStyle: 'full', timeStyle: 'short', timeZone: 'Asia/Damascus' })
+      .format(new Date(job.session_starts_at)) : null;
   if (job.channel === "telegram") {
     const text = [
-      "New course application", `Reference: ${job.reference_code}`,
+      oneDayBooking ? "New one-day booking request" : "New course application",
+      `Reference: ${job.reference_code}`,
       `Full name: ${job.full_name}`, `Email: ${job.email}`, `Course: ${course}`,
+      sessionDate ? `Session: ${sessionDate} (Damascus time)` : null,
+      oneDayBooking && job.gender ? `Gender: ${job.gender}\nAge: ${job.age}` : null,
       job.phone ? `WhatsApp: ${job.phone}` : null,
       job.telegram_contact ? `Telegram: ${job.telegram_contact}` : null,
+      oneDayBooking ? `City and country: ${job.location || 'Not provided'}` : null,
+      oneDayBooking ? `Preferred payment: ${job.payment_method === 'sham-cash' ? 'Sham Cash' : 'Cash at the centre'}` : null,
+      oneDayBooking ? `Status: ${job.waitlisted ? 'Waiting list' : 'Awaiting staff place approval'}` : null,
+      oneDayBooking ? `Language: ${job.lang}` : null,
+      oneDayBooking ? `Consent recorded at: ${job.consent_at}` : null,
       job.message ? `Message: ${job.message}` : null,
     ].filter(Boolean).join("\n");
     const buttons = [];
     if (/^\d+$/.test(config.telegramChatId)) {
+      if (oneDayBooking && !job.waitlisted && job.place_approval_required === true) buttons.push([{ text: "Approve place", callback_data: `booking:approve:${job.reference_code}` }]);
       if (job.payment_available === true) buttons.push([{ text: "Confirm payment", callback_data: `payment:${job.reference_code}` }]);
       buttons.push([{ text: "Manage application", callback_data: `access:menu:${job.reference_code}` }]);
     }
@@ -82,6 +95,10 @@ async function sendDelivery(job, config, fetchRequest) {
       secret: config.sheetsSecret, id: job.application_id, reference: job.reference_code, createdAt: job.created_at,
       fullName: job.full_name, email: job.email, course, paymentStatus,
       whatsapp: job.phone, telegram: job.telegram_contact, message: job.message,
+      ...(job.channel === "sheets" && /^management-intro-(am|pm)$/.test(job.programme_id)
+        ? { bookingType: "one_day", location: job.location, paymentMethod: job.payment_method,
+            language: job.lang, consentAt: job.consent_at, waitlisted: job.waitlisted === true,
+            sessionDate: job.session_starts_at, gender: job.gender, age: job.age } : {}),
     }),
     signal: AbortSignal.timeout(10000),
   });

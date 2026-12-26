@@ -135,17 +135,24 @@ const booking = {
   programme_id: "management-intro-am", reference_code: "AS-1042", created_at: "2026-12-21T09:00:00Z", lang: "en",
 };
 
-test("a seat booking confirmation gives the booking number, the day, the group, the fee and the 3-day hold in each language", () => {
+test("a seat booking acknowledges the request without starting the payment clock", () => {
   const en = composeBooking(readPayload("registration", booking), site);
   assert.match(en.subject, /AS-1042/u);
-  assert.match(en.text, /\$10/u);
-  assert.match(en.text, /Sham Cash/u);
-  assert.match(en.text, /3 days, until 24 December 2026/u);
-  assert.match(en.text, /Saturday, 2 January 2027, morning group, 9:00 to 11:30 AM/u);
+  assert.match(en.text, /Do not pay yet/u);
+  assert.doesNotMatch(en.text, /until 24 December 2026/u);
+  assert.match(en.text, /Saturday, 23 January 2027, morning group, 9:00 to 11:30 AM/u);
   const ar = composeBooking(readPayload("registration", { ...booking, lang: "ar" }), site);
   assert.match(ar.html, /dir="rtl"/u);
-  assert.match(ar.text, /شام كاش/u);
+  assert.match(ar.text, /عدم الدفع الآن/u);
   for (const lang of ["tr", "ru"]) assert.match(composeBooking(readPayload("registration", { ...booking, lang }), site).text, /AS-1042/u);
+});
+
+test("an approved one-day booking measures its three days from approval", () => {
+  const approved = composeBooking(readPayload("registration", {
+    ...booking, decision_status: "approved", intro_approved_at: "2026-12-22T09:00:00Z",
+  }), site);
+  assert.match(approved.text, /\$10/u);
+  assert.match(approved.text, /3 days, until 25 December 2026/u);
 });
 
 test("a waitlisted booking says so and asks for no payment", () => {

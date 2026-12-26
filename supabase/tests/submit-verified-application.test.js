@@ -68,14 +68,14 @@ test("the endpoint confirms a saved application for every programme open for enr
         p_programme_id: course.id,
         p_challenge_hash: null,
         ...noPayment,
-        p_lang: "en", p_phone: null, p_location: null,
+        p_lang: "en", p_phone: null, p_telegram_contact: null, p_location: null,
       });
       assert.match(saved.p_challenge_hash, /^[0-9a-f]{64}$/);
       return Response.json({ id: "test-application-id", reference: "AS-0001" });
     });
     assert.deepEqual(destinations, [
       "https://challenges.cloudflare.com/turnstile/v0/siteverify",
-      "https://database.example/rest/v1/rpc/submit_verified_enrolment",
+      "https://database.example/rest/v1/rpc/submit_verified_enrolment_with_contacts",
     ]);
     assert.equal(response.status, 201);
     assert.deepEqual(await response.json(), { id: "test-application-id", reference: "AS-0001" });
@@ -142,7 +142,7 @@ test("each fee route saves only its own payment fields", async () => {
     p_programme_id: "management", p_challenge_hash: null, p_funding_route: "organisation",
     p_organisation_name: "Example Trust", p_billing_contact: "Finance Team", p_billing_email: "billing@example.com",
     p_billing_reference: null, p_sponsorship_requested: true, p_payment_method: null, p_payment_note: "Invoice in January",
-    p_lang: "en", p_phone: null, p_location: null,
+    p_lang: "en", p_phone: null, p_telegram_contact: null, p_location: null,
   });
 
   const sponsored = await savedFields({ ...application, paymentMethod: "cash", sponsorship: true });
@@ -171,26 +171,32 @@ test("a verified Sham Cash application returns its saved payment quote and conta
   } });
 });
 
-test("a one-day booking returns a US dollar Sham Cash quote while seats remain", async () => {
-  const response = await handleApplication(submit({ ...application, programmeId: "management-intro-am", paymentMethod: "cash",
+test("a one-day booking waits for staff and does not show payment instructions", async () => {
+  const response = await handleApplication(submit({ ...application, age: 18, gender: "male", programmeId: "management-intro-am", paymentMethod: "cash",
     phone: "+963 900 000 000" }),
     { ...config, shamCashMode: "test", shamCashRecipient: "TEST-RECIPIENT" }, async url => {
       if (String(url).includes("siteverify")) return Response.json(verifiedChallenge);
       return Response.json({ id: "test-booking-id", reference: "AS-0003", payment_quote: { amountMinor: "1000", currency: "USD" } });
     });
   assert.equal(response.status, 201);
-  assert.deepEqual(await response.json(), { id: "test-booking-id", reference: "AS-0003", waitlisted: false, payment: {
-    amountMinor: 1000, currency: "USD", recipient: "TEST-RECIPIENT", test: true,
-  } });
+  assert.deepEqual(await response.json(), { id: "test-booking-id", reference: "AS-0003", waitlisted: false });
 });
 
 test("a one-day booking past the seat limit is saved to the waiting list without payment details", async () => {
-  const response = await handleApplication(submit({ ...application, programmeId: "management-intro-pm", paymentMethod: "sham-cash",
+  const response = await handleApplication(submit({ ...application, age: 18, gender: "male", programmeId: "management-intro-pm", paymentMethod: "sham-cash",
     phone: "+963 900 000 000" }),
     { ...config, shamCashMode: "test", shamCashRecipient: "TEST-RECIPIENT" }, async url => {
       if (String(url).includes("siteverify")) return Response.json(verifiedChallenge);
-      return Response.json({ id: "test-booking-id", reference: "AS-0004", payment_quote: null });
+      return Response.json({ id: "test-booking-id", reference: "AS-0004", payment_quote: null, waitlisted: true });
     });
   assert.equal(response.status, 201);
   assert.deepEqual(await response.json(), { id: "test-booking-id", reference: "AS-0004", waitlisted: true });
+});
+
+test("intro bookings require an adult age and gender before verification", async () => {
+  for (const fields of [{ age: 17 }, { age: 18.5 }, { age: null }, { gender: "" }]) {
+    const response = await handleApplication(submit({ ...application, programmeId: "management-intro-am",
+      paymentMethod: "cash", gender: "female", age: 18, ...fields }), config);
+    assert.equal(response.status, 400);
+  }
 });

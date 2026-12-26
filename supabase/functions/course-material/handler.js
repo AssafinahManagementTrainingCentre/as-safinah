@@ -1,6 +1,5 @@
 const materials = new Map([
-  // A paid one-day Introduction to Management booking also opens the Management handbook.
-  ["management-handbook", { courses: ["management", "management-intro-am", "management-intro-pm"], directory: "management/pages-v1" }],
+  ["management-handbook", { courses: ["management"], directory: "management/pages-v1" }],
 ]);
 
 export async function handleCourseMaterial(request, config, fetchRequest = fetch) {

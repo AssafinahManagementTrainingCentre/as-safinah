@@ -167,31 +167,34 @@ async function bookIntro(page, method) {
   await page.locator('#enrol-email').fill('student@example.com');
   await page.locator('#enrol-messenger').selectOption('telegram');
   await page.locator('#enrol-contact').fill('@student');
-  await page.locator('.intro-payment').getByLabel('Morning').check();
-  if (method === 'cash') await page.locator('.intro-payment').getByLabel('Cash at the centre').check();
+  await page.locator('#enrol-location').fill('Aqrabat, Syria');
+  await page.locator('[name="introGroup"][value="management-intro-am"]').check();
+  await page.locator('[name="gender"]').selectOption('female');
+  await page.locator('[name="age"]').fill('17');
+  await expect(page.locator('[name="age"]:invalid')).toHaveCount(1);
+  await page.locator('[name="age"]').fill('18');
+  if (method === 'cash') await page.locator('[name="paymentMethod"][value="cash"]').check();
   await page.locator('[name="consent"]').check();
-  await page.getByRole('button', { name: 'Send enrolment request' }).click();
+  await page.locator('.intro-ticket-page button[type="submit"]').click();
 }
-const usdQuote = { amountMinor: 1000, currency: 'USD', recipient: 'TEST-RECIPIENT', test: true };
-
-test('a one-day booking paid by Sham Cash shows the $10 amount, reference and QR code', async ({ page }) => {
-  const calls = await mockApplication(page, () => ({ status: 201, json: { id: 'saved', reference: 'AS-0010', waitlisted: false, payment: usdQuote } }));
+test('a one-day ticket submits all contact fields and waits for place approval', async ({ page }) => {
+  const calls = await mockApplication(page, () => ({ status: 201, json: { id: 'saved', reference: 'AS-0010', waitlisted: false } }));
   await bookIntro(page, 'sham-cash');
-  await expect(page.locator('#enrol-payment')).toBeVisible();
-  await expect(page.locator('#enrol-payment-amount')).toContainText('10');
-  await expect(page.locator('#enrol-payment-amount')).toContainText('USD');
-  await expect(page.locator('#enrol-payment-comment')).toHaveText('AS-0010');
-  await expect(page.locator('#enrol-payment-qr')).toBeVisible();
-  await expect(page.locator('#enrol-read-online')).toBeVisible();
-  expect(calls[0]).toMatchObject({ programmeId: 'management-intro-am', funding: 'self', paymentMethod: 'sham-cash', telegramContact: '@student' });
+  await expect(page.locator('#enrol-status')).toContainText('AS-0010');
+  await expect(page.locator('#enrol-payment')).toBeHidden();
+  await expect(page.locator('#enrol-cash')).toBeHidden();
+  expect(calls[0]).toMatchObject({ fullName: 'Test Student', email: 'student@example.com', age: 18, gender: 'female',
+    programmeId: 'management-intro-am', location: 'Aqrabat, Syria', funding: 'self',
+    paymentMethod: 'sham-cash', telegramContact: '@student', consent: true });
 });
 
-test('a one-day booking paid in cash shows the centre instructions', async ({ page }) => {
-  await mockApplication(page, () => ({ status: 201, json: { id: 'saved', reference: 'AS-0011', waitlisted: false, payment: usdQuote } }));
+test('a one-day ticket can select cash without showing payment instructions yet', async ({ page }) => {
+  const calls = await mockApplication(page, () => ({ status: 201, json: { id: 'saved', reference: 'AS-0011', waitlisted: false } }));
   await bookIntro(page, 'cash');
-  await expect(page.locator('#enrol-cash')).toBeVisible();
-  await expect(page.locator('#enrol-cash-reference')).toHaveText('AS-0011');
+  await expect(page.locator('#enrol-status')).toContainText('AS-0011');
+  await expect(page.locator('#enrol-cash')).toBeHidden();
   await expect(page.locator('#enrol-payment')).toBeHidden();
+  expect(calls[0].paymentMethod).toBe('cash');
 });
 
 test('a one-day booking past the seat limit joins the waiting list without payment details', async ({ page }) => {
@@ -202,11 +205,11 @@ test('a one-day booking past the seat limit joins the waiting list without payme
   await expect(page.locator('#enrol-read-online')).toBeHidden();
 });
 
-test('the booking card shows seats left in each group from the database', async ({ page }) => {
-  const calls = await mockIntake(page, { courseId: 'x', startsAt: '2027-01-02T06:00:00Z', venue: 'As Safinah Centre, Aqrabat', seatLimit: 15, seatsLeft: 12, holdHours: 48, amountMinor: 1000, currency: 'USD' });
+test('the ticket shows seats left and the session date from the database', async ({ page }) => {
+  const calls = await mockIntake(page, { courseId: 'x', startsAt: '2027-01-23T06:00:00Z', venue: 'As Safinah Centre, Aqrabat', seatLimit: 15, seatsLeft: 12, holdHours: 72, amountMinor: 1000, currency: 'USD' });
   await page.goto('/#/apply/management-intro');
   await expect(page.locator('[data-booking-seats="management-intro-am"]')).toHaveText('12 of 15 seats left');
-  await expect(page.locator('[data-booking-group-note="management-intro-pm"]')).toHaveText('(12 of 15 seats left)');
-  await expect(page.locator('[data-booking-field="date"]')).toContainText('2027');
+  await expect(page.locator('[data-booking-seats="management-intro-pm"]')).toHaveText('12 of 15 seats left');
+  await expect(page.locator('[data-intro-date]')).toContainText(/Jan 23, 2027|23 Jan 2027/);
   expect(calls.map(call => call.body.p_course_id).sort()).toEqual(['management-intro-am', 'management-intro-pm']);
 });

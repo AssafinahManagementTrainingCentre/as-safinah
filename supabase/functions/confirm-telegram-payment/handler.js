@@ -1,27 +1,27 @@
 import { accessCallback, accessCommand, studentAccessAction } from "./student-access.js";
 
-const usage = "После проверки входящего перевода в Sham Cash отправьте /confirm_payment AS-0001 100.00 SYP ID_ПЕРЕВОДА.";
-const detailsUsage = "Ответьте на это сообщение: укажите полученную сумму в SYP и ID перевода через пробел. Пример: 100.00 TEST-01";
+const usage = "After verifying the Sham Cash transfer, send /confirm_payment AS-0001 100.00 SYP TRANSFER_ID.";
+const detailsUsage = "Reply with the amount received in SYP and the transfer ID, separated by a space. Example: 100.00 TEST-01";
 const draftToken = "[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}";
 const startButton = /^payment:(AS-\d{4,19})$/;
 const confirmButton = new RegExp(`^payment-ok:(${draftToken})$`);
 const approvePlaceButton = /^booking:approve:(AS-\d{4,19})$/;
 const approvePlaceConfirmButton = /^booking:approve-ok:(AS-\d{4,19})$/;
-const detailsPrompt = new RegExp(`\nКод запроса: (${draftToken})$`);
+const detailsPrompt = new RegExp(`\n(?:Request ID|Код запроса): (${draftToken})$`);
 const replies = new Map([
   ["not_required", "This reference is not a one-day booking."],
   ["booking_expired", "The 72-hour one-day seat hold has expired. Do not confirm this payment; contact the student about a new booking."],
-  ["confirmed", "Оплата подтверждена."],
-  ["already_confirmed", "Этот перевод уже подтверждён по заявке."],
-  ["already_paid", "По заявке уже подтверждена другая оплата."],
-  ["not_found", "Заявка не найдена."],
-  ["not_ready", "Заявка должна быть одобрена, а сумма и валюта зафиксированы."],
-  ["quote_mismatch", "Сумма или валюта не совпадает с заявкой."],
-  ["duplicate_transfer", "Этот ID перевода уже использован."],
+  ["confirmed", "Payment confirmed."],
+  ["already_confirmed", "This transfer has already been confirmed for this application."],
+  ["already_paid", "A different payment has already been confirmed for this application."],
+  ["not_found", "Application not found."],
+  ["not_ready", "Approve the application and set the amount and currency before confirming payment."],
+  ["quote_mismatch", "The amount or currency does not match the application."],
+  ["duplicate_transfer", "This transfer ID has already been used."],
   ["invalid", usage],
-  ["expired", "Запрос устарел. Снова нажмите «Подтвердить оплату» под заявкой."],
+  ["expired", "This request has expired. Select Confirm payment under the application again."],
   ["invalid_details", detailsUsage],
-  ["review_locked", "Данные уже готовы к подтверждению. Для исправления откройте заявку заново."],
+  ["review_locked", "The payment is ready for confirmation. Reopen the application to change the details."],
 ]);
 
 function matchesSecret(actual, expected) {
@@ -38,7 +38,7 @@ function reply(chatId, text, options = {}) {
 }
 
 function collectDetails(chatId, text, draftId) {
-  return reply(chatId, `${text}\n${detailsUsage}\nКод запроса: ${draftId}`, { reply_markup: { force_reply: true } });
+  return reply(chatId, `${text}\n${detailsUsage}\nRequest ID: ${draftId}`, { reply_markup: { force_reply: true } });
 }
 
 function minorUnits(amount) {
@@ -65,12 +65,12 @@ async function acknowledgeButton(callbackId, telegramToken, fetcher) {
 
 function paymentStepReply(chatId, step, draftId) {
   if (step?.status === "forbidden") return new Response(null, { status: 204 });
-  if (step?.status === "collect") return collectDetails(chatId, `Заявка ${step.reference}`, step.draftId);
+  if (step?.status === "collect") return collectDetails(chatId, `Application ${step.reference}`, step.draftId);
   if (step?.status === "review") {
     const amount = (step.amountMinor / 100).toFixed(2);
-    return reply(chatId, `Подтвердить оплату по заявке ${step.reference}?\nСумма: ${amount} SYP\nID перевода: ${step.transaction}`, {
+    return reply(chatId, `Confirm payment for application ${step.reference}?\nAmount: ${amount} SYP\nTransfer ID: ${step.transaction}`, {
       link_preview_options: { is_disabled: true },
-      reply_markup: { inline_keyboard: [[{ text: "Да, подтвердить", callback_data: `payment-ok:${step.draftId}` }]] },
+      reply_markup: { inline_keyboard: [[{ text: "Yes, confirm", callback_data: `payment-ok:${step.draftId}` }]] },
     });
   }
   const text = replies.get(step?.status);
@@ -179,7 +179,7 @@ export async function handlePaymentUpdate(request, config, fetcher = fetch) {
         p_amount_minor: minorUnits(amount),
         p_transaction_reference: extra === undefined ? transaction : null,
       });
-      if (step?.status === "invalid_details") return collectDetails(chatId, "Проверьте формат введённых данных.", draftId);
+      if (step?.status === "invalid_details") return collectDetails(chatId, "Check the format of the payment details.", draftId);
       return paymentStepReply(chatId, step, draftId);
     }
 

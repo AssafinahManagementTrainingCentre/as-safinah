@@ -73,14 +73,14 @@ test("the bot collects transfer details and asks for final approval before recor
   const details = amount => ({ message: { ...message, text: `${amount} TEST-TX-01`,
     reply_to_message: { from: { is_bot: true }, text: prompt.text } } });
   const wrong = await handlePaymentUpdate(webhook(details("99")), config, fetcher);
-  assert.match((await wrong.json()).text, /не совпадает/);
+  assert.match((await wrong.json()).text, /does not match/);
   const candidate = await handlePaymentUpdate(webhook(details("100.00")), config, fetcher);
   const review = await candidate.json();
   assert.match(review.text, /AS-0005[\s\S]*100\.00 SYP[\s\S]*TEST-TX-01/);
   assert.equal(confirmedSteps.length, 0);
   const approve = review.reply_markup.inline_keyboard[0][0].callback_data;
   const result = await handlePaymentUpdate(webhook(callback(approve)), config, fetcher);
-  assert.match((await result.json()).text, /Оплата подтверждена/);
+  assert.match((await result.json()).text, /Payment confirmed/);
   assert.deepEqual(confirmedSteps, ["confirm"]);
 });
 
@@ -97,7 +97,7 @@ test("converts a decimal amount to minor units and takes the actor from Telegram
     return Response.json("confirmed");
   });
   assert.deepEqual(await response.json(), {
-    method: "sendMessage", chat_id: 42, text: "AS-0005 — Оплата подтверждена.",
+    method: "sendMessage", chat_id: 42, text: "AS-0005 — Payment confirmed.",
   });
 });
 

@@ -5,12 +5,12 @@ const encoder = new TextEncoder();
 const hex = bytes => [...new Uint8Array(bytes)].map(byte => byte.toString(16).padStart(2, "0")).join("");
 
 const replies = new Map([
-  ["not_found", "Заявка не найдена."],
-  ["not_invitable", "Заявку уже привязали или она закрыта для приглашения."],
-  ["invitation_unavailable", "Этот код уже недействителен. Выдайте новый из меню заявки."],
-  ["no_access", "Активного доступа к этому курсу нет."],
-  ["revoked", "Доступ к курсу отозван. Оплата сохранена."],
-  ["invalid", "Не удалось выполнить действие. Откройте меню заявки заново."],
+  ["not_found", "Application not found."],
+  ["not_invitable", "This application is already linked or closed to invitations."],
+  ["invitation_unavailable", "This code is no longer valid. Issue a new one from the application menu."],
+  ["no_access", "There is no active access to this course."],
+  ["revoked", "Course access revoked. Payment remains confirmed."],
+  ["invalid", "Could not complete this action. Reopen the application menu."],
 ]);
 
 export function accessCallback(data) {
@@ -36,7 +36,7 @@ async function revokeSignature(secret, userId, enrollmentId, expires) {
 }
 
 export async function studentAccessAction(action, { userId, updateId, secret, rpc }) {
-  if (action.step === "help") return { text: "Чтобы открыть заявку, введите /application AS-0001 с её номером." };
+  if (action.step === "help") return { text: "To open an application, enter /application AS-0001 using its reference number." };
   const now = Math.floor(Date.now() / 1000);
   const args = { p_telegram_user_id: userId, p_step: action.step };
   let invitation;
@@ -46,7 +46,7 @@ export async function studentAccessAction(action, { userId, updateId, secret, rp
       value.charCodeAt(0) ^ action.signature.charCodeAt(index)
     ), 0);
     if (difference !== 0 || parseInt(action.expires, 36) <= now) {
-      return { text: "Подтверждение недействительно. Откройте меню заявки заново." };
+      return { text: "This confirmation is invalid. Reopen the application menu." };
     }
     args.p_enrollment_id = action.enrollmentId;
   } else {
@@ -60,24 +60,24 @@ export async function studentAccessAction(action, { userId, updateId, secret, rp
   }
 
   const result = await rpc("telegram_student_access", args);
-  if (result?.status === "forbidden") return { text: "У вас нет прав на это действие." };
+  if (result?.status === "forbidden") return { text: "You do not have permission to do this." };
   if (result?.status === "menu") {
     const buttons = [];
-    if (result.canInvite) buttons.push([{ text: "Выдать код приглашения", callback_data: `access:invite:${result.reference}` }]);
-    if (result.canRevoke) buttons.push([{ text: "Отозвать доступ", callback_data: `access:preview_revoke:${result.reference}` }]);
-    return { text: `Заявка ${result.reference}.${buttons.length ? "" : " Сейчас нет доступных действий."}`, buttons };
+    if (result.canInvite) buttons.push([{ text: "Issue invitation code", callback_data: `access:invite:${result.reference}` }]);
+    if (result.canRevoke) buttons.push([{ text: "Revoke access", callback_data: `access:preview_revoke:${result.reference}` }]);
+    return { text: `Application ${result.reference}.${buttons.length ? "" : " No actions are available right now."}`, buttons };
   }
   if (result?.status === "invitation" && invitation) {
     return {
-      text: `Заявка ${result.reference}. Передайте этот одноразовый код студенту лично:\n\n${invitation}\n\nКод действует 48 часов с момента выдачи. Студент вводит его в кабинете после входа с email из заявки.`,
+      text: `Application ${result.reference}. Give this one-time code directly to the student:\n\n${invitation}\n\nThe code is valid for 48 hours. The student must sign in with the email used in the application and enter it in My account.`,
     };
   }
   if (result?.status === "preview_revoke") {
     const expires = (now + 300).toString(36);
     const signature = await revokeSignature(secret, userId, result.enrollmentId, expires);
     return {
-      text: `Отозвать доступ к курсу по заявке ${result.reference}? Оплата останется подтверждённой.`,
-      buttons: [[{ text: "Да, отозвать", callback_data: `ar:${result.enrollmentId}:${expires}:${signature}` }]],
+      text: `Revoke course access for application ${result.reference}? Payment will remain confirmed.`,
+      buttons: [[{ text: "Yes, revoke", callback_data: `ar:${result.enrollmentId}:${expires}:${signature}` }]],
     };
   }
   const text = replies.get(result?.status);

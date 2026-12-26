@@ -71,6 +71,6 @@ test("revocation needs an intact, actor-bound confirmation from the private Tele
   assert.equal((await handlePaymentUpdate(unsigned, config, fetcher)).status, 403);
   assert.equal(steps.length, 1);
   const approved = await handlePaymentUpdate(button(confirm), config, fetcher);
-  assert.match((await approved.json()).text, /Доступ к курсу отозван/);
+  assert.match((await approved.json()).text, /Course access revoked/);
   assert.deepEqual(steps[1], { p_telegram_user_id: 42, p_step: "revoke", p_enrollment_id: enrollmentId });
 });

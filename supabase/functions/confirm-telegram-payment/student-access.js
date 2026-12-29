@@ -26,7 +26,7 @@ export function accessCommand(tokens) {
   return { step: "menu", reference: tokens[1] };
 }
 
-async function hmac(secret, data) {
+export async function hmac(secret, data) {
   const key = await crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   return hex(await crypto.subtle.sign("HMAC", key, encoder.encode(data)));
 }

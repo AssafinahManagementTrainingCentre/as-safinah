@@ -147,12 +147,13 @@ test("a seat booking acknowledges the request without starting the payment clock
   for (const lang of ["tr", "ru"]) assert.match(composeBooking(readPayload("registration", { ...booking, lang }), site).text, /AS-1042/u);
 });
 
-test("an approved one-day booking measures its three days from approval", () => {
+test("an approved one-day booking starts its 72 hours after approval", () => {
   const approved = composeBooking(readPayload("registration", {
     ...booking, decision_status: "approved", intro_approved_at: "2026-12-22T09:00:00Z",
   }), site);
   assert.match(approved.text, /\$10/u);
-  assert.match(approved.text, /3 days, until 25 December 2026/u);
+  assert.match(approved.text, /within 72 hours of approval/u);
+  assert.doesNotMatch(approved.text, /25 December 2026/u);
 });
 
 test("a waitlisted booking says so and asks for no payment", () => {

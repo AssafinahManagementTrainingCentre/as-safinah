@@ -1,4 +1,4 @@
-const programmeIds = new Set(["management", "management-intro-am", "management-intro-pm", "leadership", "engineering", "it-digital", "education", "languages", "research"]);
+const programmeIds = new Set(["management", "management-intro-am", "management-intro-pm", "management-intro-male-am", "management-intro-male-pm", "management-intro-female-am", "management-intro-female-pm", "leadership", "engineering", "it-digital", "education", "languages", "research"]);
 const languages = new Set(["en", "ar", "tr", "ru"]);
 const fundingRoutes = new Set(["organisation", "self"]);
 const paymentMethods = new Set(["bank-transfer", "cash", "card-at-centre", "other", "sham-cash"]);
@@ -8,7 +8,7 @@ const maxBodyBytes = 16384;
 // Sham Cash holds Syrian pounds and US dollars.
 const paymentCurrencies = new Set(["SYP", "USD"]);
 // Courses with a limited number of seats: a booking past the limit joins the waiting list.
-const seatedCourses = new Set(["management-intro-am", "management-intro-pm"]);
+const seatedCourses = new Set(["management-intro-am", "management-intro-pm", "management-intro-male-am", "management-intro-male-pm", "management-intro-female-am", "management-intro-female-pm"]);
 
 function paymentInstructions(quote, config) {
   const recipient = config.shamCashRecipient?.trim();
@@ -58,6 +58,11 @@ function validateApplication(data) {
   if (seatedCourses.has(data.programmeId) &&
       (!["male", "female"].includes(data.gender) || !Number.isSafeInteger(data.age) || data.age < 18)) {
     return null;
+  }
+  if (/^management-intro-(male|female)-/.test(data.programmeId)) {
+    if (!payment || !data.programmeId.startsWith('management-intro-' + data.gender + '-') ||
+        payment.funding !== 'self' || !['cash', 'sham-cash'].includes(payment.paymentMethod) ||
+        !/^(Professional|Student: .+)$/.test(message)) return null;
   }
   const lang = data.lang === undefined ? "en" : data.lang;
   if (!payment || phone === undefined || telegramContact === undefined || location === undefined || !languages.has(lang)) return null;

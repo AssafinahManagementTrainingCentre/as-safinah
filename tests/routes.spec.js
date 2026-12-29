@@ -73,10 +73,11 @@ test('account page has no enrolment form', async ({ page }) => {
   await expect(page.locator('#enrolment-form')).toHaveCount(0);
 });
 
-test('legacy welcome link opens Apply', async ({ page }) => {
+test('legacy welcome link opens the redesigned booking page', async ({ page }) => {
   await page.goto('/welcome.html');
-  await expect(page).toHaveURL(/#\/apply$/);
-  await expect(page.locator('#enrolment-form')).toBeVisible();
+  await expect(page).toHaveURL(/\/intro-home\.html$/);
+  await expect(page.locator('#booking form')).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
 });
 
 test('contact page renders its main reference sections', async ({ page }) => {

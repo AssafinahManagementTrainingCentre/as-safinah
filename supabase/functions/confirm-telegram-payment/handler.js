@@ -1,16 +1,23 @@
-import { accessCallback, accessCommand, studentAccessAction } from "./student-access.js";
+import { accessCallback, accessCommand, hmac, studentAccessAction } from "./student-access.js";
 
 const usage = "After verifying the Sham Cash transfer, send /confirm_payment AS-0001 100.00 SYP TRANSFER_ID.";
 const detailsUsage = "Reply with the amount received in SYP and the transfer ID, separated by a space. Example: 100.00 TEST-01";
 const draftToken = "[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}";
 const startButton = /^payment:(AS-\d{4,19})$/;
+const introButton = /^intro-pay:(AS-\d{4,19})$/;
+const cashButton = /^cash:(AS-\d{4,19})$/;
+const cashConfirmButton = /^cash-ok:(AS-\d{4,19}):([0-9a-z]{1,7}):([0-9a-f]{16})$/;
+const introUsage = "After verifying the $10 payment, reply with the Sham Cash transfer ID only.";
 const confirmButton = new RegExp(`^payment-ok:(${draftToken})$`);
 const approvePlaceButton = /^booking:approve:(AS-\d{4,19})$/;
 const approvePlaceConfirmButton = /^booking:approve-ok:(AS-\d{4,19})$/;
 const detailsPrompt = new RegExp(`\n(?:Request ID|Код запроса): (${draftToken})$`);
 const replies = new Map([
+  ["not_cash", "This booking is not payable in cash."],
+  ["not_sham_cash", "This booking is not payable by Sham Cash."],
   ["not_required", "This reference is not a one-day booking."],
-  ["booking_expired", "The 72-hour one-day seat hold has expired. Do not confirm this payment; contact the student about a new booking."],
+  ["booking_expired", "The booking has expired. Check availability before taking payment."],
+  ["full", "The group is full. Check another group before taking payment."],
   ["confirmed", "Payment confirmed."],
   ["already_confirmed", "This transfer has already been confirmed for this application."],
   ["already_paid", "A different payment has already been confirmed for this application."],
@@ -37,8 +44,8 @@ function reply(chatId, text, options = {}) {
   return Response.json({ method: "sendMessage", chat_id: chatId, text, ...options });
 }
 
-function collectDetails(chatId, text, draftId) {
-  return reply(chatId, `${text}\n${detailsUsage}\nRequest ID: ${draftId}`, { reply_markup: { force_reply: true } });
+function collectDetails(chatId, text, draftId, intro = false) {
+  return reply(chatId, `${text}\n${intro ? introUsage : detailsUsage}\nRequest ID: ${draftId}`, { reply_markup: { force_reply: true } });
 }
 
 function minorUnits(amount) {
@@ -63,12 +70,15 @@ async function acknowledgeButton(callbackId, telegramToken, fetcher) {
   } catch {}
 }
 
-function paymentStepReply(chatId, step, draftId) {
+function paymentStepReply(chatId, step, draftId, intro = false) {
   if (step?.status === "forbidden") return new Response(null, { status: 204 });
-  if (step?.status === "collect") return collectDetails(chatId, `Application ${step.reference}`, step.draftId);
+  if (step?.status === "collect") return collectDetails(chatId, `Application ${step.reference}`, step.draftId, step.intro);
   if (step?.status === "review") {
     const amount = (step.amountMinor / 100).toFixed(2);
-    return reply(chatId, `Confirm payment for application ${step.reference}?\nAmount: ${amount} SYP\nTransfer ID: ${step.transaction}`, {
+    const preview = step.currency === "USD"
+      ? `Verify the transfer before confirming:\n/confirm_intro ${step.reference} ${Number(amount)} USD ${step.transaction}`
+      : `Confirm payment for application ${step.reference}?\nAmount: ${amount} SYP\nTransfer ID: ${step.transaction}`;
+    return reply(chatId, preview, {
       link_preview_options: { is_disabled: true },
       reply_markup: { inline_keyboard: [[{ text: "Yes, confirm", callback_data: `payment-ok:${step.draftId}` }]] },
     });
@@ -76,8 +86,24 @@ function paymentStepReply(chatId, step, draftId) {
   const text = replies.get(step?.status);
   if (!text) return new Response(null, { status: 502 });
   const detail = step.reference ? `${step.reference} — ${text}` : text;
-  if (draftId && ["quote_mismatch", "duplicate_transfer"].includes(step.status)) return collectDetails(chatId, detail, draftId);
+  if (draftId && ["quote_mismatch", "duplicate_transfer"].includes(step.status)) return collectDetails(chatId, detail, draftId, intro);
   return reply(chatId, detail);
+}
+
+async function cashSignature(secret, userId, reference, expires) {
+  return (await hmac(secret, `cash:v1:${userId}:${reference}:${expires}`)).slice(0, 16);
+}
+
+function bookingInstructions(config, reference, booking) {
+  const cash = booking.method === "cash";
+  const recipient = config.shamCashRecipient?.trim();
+  const live = config.shamCashMode === "live";
+  const instruction = cash
+    ? "Pay $10 in cash at As Safinah Centre, Aqrabat. Give staff your booking number."
+    : `Pay $10 via Sham Cash${live && recipient ? ` to ${recipient}` : ""}. Enter ${reference} in the transfer comment.`;
+  const warning = !cash && !live ? "TEST ONLY — Do not send money.\n"
+    : !cash && !recipient ? "Add the centre's Sham Cash recipient before sending.\n" : "";
+  return `${warning}Booking ${reference}: Introduction to Management. ${instruction} Pay by ${booking.deadline} (Damascus time). Your seat is held for 72 hours from approval.`;
 }
 
 export async function handlePaymentUpdate(request, config, fetcher = fetch) {
@@ -110,6 +136,51 @@ export async function handlePaymentUpdate(request, config, fetcher = fetch) {
     return reply(chatId, view.text, view.buttons?.length ? { reply_markup: { inline_keyboard: view.buttons } } : {});
   }
 
+  async function bookingReply(chatId, reference, action, heading = "") {
+    const args = { p_telegram_user_id: chatId, p_reference: reference };
+    const booking = action === "open"
+      ? await rpc("open_telegram_intro_booking", args)
+      : await rpc("telegram_intro_booking", { ...args, p_action: action });
+    if (action === "open" && booking.status === "forbidden") {
+      return reply(chatId, "This account cannot manage bookings. Open the link with the centre’s authorised Telegram account.");
+    }
+    if (booking.status === "pending") {
+      const method = booking.method === "cash" ? "Cash at the centre" : "Sham Cash";
+      return reply(chatId, `Booking ${reference} — ${method}. Awaiting place approval.`, {
+        reply_markup: { inline_keyboard: [[{ text: "Approve place", callback_data: `booking:approve:${reference}` }]] },
+      });
+    }
+    if (booking.status === "waitlisted") return reply(chatId, `${reference} — Waiting list.`);
+    if (booking.status === "paid") {
+      const confirmation = `Payment received. Booking ${reference} is confirmed. Your seat remains reserved until class on ${booking.classTime} (Damascus time).`;
+      return reply(chatId, heading + confirmation, {
+        reply_markup: { inline_keyboard: [[{ text: "Copy confirmation", copy_text: { text: confirmation } }]] },
+      });
+    }
+    if (booking.status === "ready") {
+      const button = booking.method === "cash"
+        ? { text: "Confirm cash payment", callback_data: `cash:${reference}` }
+        : { text: "Confirm Sham Cash payment", callback_data: `intro-pay:${reference}` };
+      const instructions = bookingInstructions(config, reference, booking);
+      const buttons = [[button]];
+      if (instructions.length <= 256) buttons.push([{ text: "Copy instructions", copy_text: { text: instructions } }]);
+      return reply(chatId, heading + instructions, {
+        reply_markup: { inline_keyboard: buttons },
+      });
+    }
+    if (booking.status === "preview") {
+      const expires = (Math.floor(Date.now() / 1000) + 300).toString(36);
+      const signature = await cashSignature(webhookSecret, chatId, reference, expires);
+      return reply(chatId, `Confirm receipt of $10 in cash for ${reference}?\nPayment ID: ${booking.receipt}`, {
+        reply_markup: { inline_keyboard: [[{ text: "Yes, confirm", callback_data: `cash-ok:${reference}:${expires}:${signature}` }]] },
+      });
+    }
+    if (booking.receipt && ["confirmed", "already_confirmed"].includes(booking.status)) {
+      return bookingReply(chatId, reference, "confirmation", `${reference} — Cash payment ${booking.status === "confirmed" ? "confirmed" : "already confirmed"}. Payment ID: ${booking.receipt}\n\n`);
+    }
+    return paymentStepReply(chatId, { status: booking.status, reference });
+  }
+
   try {
     const callback = update?.callback_query;
     if (callback) {
@@ -118,15 +189,28 @@ export async function handlePaymentUpdate(request, config, fetcher = fetch) {
         return new Response(null, { status: 204 });
       }
       const reference = startButton.exec(callback.data)?.[1];
+      const introReference = introButton.exec(callback.data)?.[1];
+      const cashReference = cashButton.exec(callback.data)?.[1];
+      const cashConfirm = cashConfirmButton.exec(callback.data);
       const draftId = confirmButton.exec(callback.data)?.[1];
       const placeReference = approvePlaceButton.exec(callback.data)?.[1];
       const confirmedPlaceReference = approvePlaceConfirmButton.exec(callback.data)?.[1];
       const access = accessCallback(callback.data);
-      if (!reference && !draftId && !access && !placeReference && !confirmedPlaceReference) return new Response(null, { status: 204 });
+      if (!reference && !introReference && !cashReference && !cashConfirm && !draftId && !access && !placeReference && !confirmedPlaceReference) return new Response(null, { status: 204 });
       if (!config.telegramToken) return new Response(null, { status: 503 });
+      if (cashReference || cashConfirm) {
+        await acknowledgeButton(callback.id, config.telegramToken, fetcher);
+        if (cashReference) return await bookingReply(chat.id, cashReference, "preview");
+        const [, ref, expires, signature] = cashConfirm;
+        if (parseInt(expires, 36) <= Date.now() / 1000 ||
+            !matchesSecret(signature, await cashSignature(webhookSecret, chat.id, ref, expires))) {
+          return reply(chat.id, "This confirmation is invalid or expired. Open the cash payment button again.");
+        }
+        return await bookingReply(chat.id, ref, "confirm");
+      }
       if (placeReference) {
         await acknowledgeButton(callback.id, config.telegramToken, fetcher);
-        return reply(chat.id, `Approve a place for application ${placeReference}? This starts the 72-hour payment period.`, {
+        return reply(chat.id, `Approve a place for application ${placeReference}? This starts the 72-hour booking period.`, {
           reply_markup: { inline_keyboard: [[{ text: "Yes, approve place", callback_data: `booking:approve-ok:${placeReference}` }]] },
         });
       }
@@ -136,9 +220,9 @@ export async function handlePaymentUpdate(request, config, fetcher = fetch) {
           acknowledgeButton(callback.id, config.telegramToken, fetcher),
         ]);
         if (status === 'forbidden') return new Response(null, { status: 204 });
-        if (status === 'already_approved') return reply(chat.id, confirmedPlaceReference + ': already approved. The original deadline still applies.');
-        if (status === 'approved') {
-          return reply(chat.id, `${confirmedPlaceReference}: one-day place approved. The 72-hour hold starts now. Send the student the $10 payment instructions manually. After verifying the transfer, use /confirm_intro ${confirmedPlaceReference} 10 USD TRANSFER_ID or /confirm_intro_cash ${confirmedPlaceReference} 10 USD RECEIPT_ID for cash. No full-course materials are unlocked.`);
+        if (status === 'approved' || status === 'already_approved') {
+          const approval = status === 'approved' ? 'Place approved.' : 'Already approved.';
+          return await bookingReply(chat.id, confirmedPlaceReference, "menu", `${approval}\nCopy the message below for the student:\n\n`);
         }
         return reply(chat.id, `${confirmedPlaceReference}: place approval failed (${status}).`);
       }
@@ -152,10 +236,14 @@ export async function handlePaymentUpdate(request, config, fetcher = fetch) {
       const [step] = await Promise.all([
         rpc("telegram_payment_step", {
           p_telegram_user_id: callback.from.id,
-          ...(reference ? { p_step: "open", p_reference: reference } : { p_step: "confirm", p_draft_id: draftId }),
+          ...(introReference ? { p_step: "open_intro", p_reference: introReference }
+            : reference ? { p_step: "open", p_reference: reference } : { p_step: "confirm", p_draft_id: draftId }),
         }),
         acknowledgeButton(callback.id, config.telegramToken, fetcher),
       ]);
+      if (step?.intro && ["confirmed", "already_confirmed"].includes(step.status)) {
+        return await bookingReply(chat.id, step.reference, "confirmation", `${step.reference} — ${replies.get(step.status)}\n\n`);
+      }
       return paymentStepReply(chat.id, step);
     }
 
@@ -166,21 +254,27 @@ export async function handlePaymentUpdate(request, config, fetcher = fetch) {
     const userId = message.from.id;
     const chatId = message.chat.id;
     const tokens = message.text.trim().split(/\s+/);
+    const bookingLink = /^\/start booking_(AS-\d{4,19})$/.exec(message.text.trim());
+    if (bookingLink) return await bookingReply(chatId, bookingLink[1], "open");
     const access = accessCommand(tokens);
     if (access) return await accessReply(chatId, access);
     const prompt = message.reply_to_message;
     const draftId = prompt?.from?.is_bot && typeof prompt.text === "string" ? detailsPrompt.exec(prompt.text)?.[1] : undefined;
     if (draftId) {
-      const [amount, transaction, extra] = tokens;
+      const intro = prompt.text.includes(introUsage);
+      if (intro && (tokens.length !== 1 || !/^[!-~]{1,120}$/.test(tokens[0]))) {
+        return collectDetails(chatId, "Enter the transfer ID only.", draftId, true);
+      }
+      const [amount, transaction, extra] = intro ? ["10", tokens[0]] : tokens;
       const step = await rpc("telegram_payment_step", {
         p_telegram_user_id: userId,
-        p_step: "review",
+        p_step: intro ? "review_usd" : "review",
         p_draft_id: draftId,
         p_amount_minor: minorUnits(amount),
         p_transaction_reference: extra === undefined ? transaction : null,
       });
-      if (step?.status === "invalid_details") return collectDetails(chatId, "Check the format of the payment details.", draftId);
-      return paymentStepReply(chatId, step, draftId);
+      if (step?.status === "invalid_details") return collectDetails(chatId, "Check the format of the payment details.", draftId, intro);
+      return paymentStepReply(chatId, step, draftId, intro);
     }
 
     const [command, reference, amount, currency, transaction, extra] = tokens;
@@ -197,6 +291,9 @@ export async function handlePaymentUpdate(request, config, fetcher = fetch) {
       p_transaction_reference: transaction,
       ...(intro ? { p_method: command === "/confirm_intro_cash" ? "cash" : "sham_cash" } : {}),
     });
+    if (intro && ["confirmed", "already_confirmed"].includes(status)) {
+      return await bookingReply(chatId, reference, "confirmation", `${reference} — ${replies.get(status)}\n\n`);
+    }
     return paymentStepReply(chatId, { status, reference });
   } catch {
     // A non-success response allows Telegram to retry transient failures.

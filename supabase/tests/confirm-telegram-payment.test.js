@@ -111,25 +111,102 @@ test("handles invalid amounts, forbidden users and retryable database failures",
   assert.equal(failure.status, 502);
 });
 
-test("one-day place approval starts the 72-hour hold", async () => {
+test("email link opens the booking without approving it or exposing it to other users", async () => {
+  const update = { message: { ...message, text: "/start booking_AS-0005" } };
+  const open = status => handlePaymentUpdate(webhook(update), config, async (url, init) => {
+    assert.equal(url.pathname, "/rest/v1/rpc/open_telegram_intro_booking");
+    assert.deepEqual(JSON.parse(init.body), { p_telegram_user_id: 42, p_reference: "AS-0005" });
+    return Response.json({ status, method: "cash" });
+  });
+  const pending = await (await open("pending")).json();
+  assert.equal(pending.reply_markup.inline_keyboard[0][0].callback_data, "booking:approve:AS-0005");
+  const denied = await (await open("forbidden")).json();
+  assert.match(denied.text, /cannot manage bookings/);
+  assert.doesNotMatch(denied.text, /AS-0005/);
+  assert.equal(denied.reply_markup, undefined);
+  assert.match((await (await open("waitlisted")).json()).text, /Waiting list/);
+});
+
+test("one-day place approval starts the 72-hour period", async () => {
   const callback = data => ({ callback_query: {
     id: "intro-approval", data, from: message.from, message: { chat: message.chat },
   } });
   const fetcher = async url => {
     if (String(url).endsWith("/answerCallbackQuery")) return Response.json({ ok: true });
+    if (url.pathname.endsWith("/telegram_intro_booking")) {
+      return Response.json({ status: "ready", method: "sham-cash", deadline: "2026-12-31 10:00" });
+    }
     assert.equal(url.pathname, "/rest/v1/rpc/approve_intro_place");
     return Response.json("approved");
   };
   const result = await handlePaymentUpdate(webhook(callback("booking:approve-ok:AS-0005")), config, fetcher);
-  assert.match((await result.json()).text, /72-hour hold starts now/);
+  assert.match((await result.json()).text, /Pay by 2026-12-31 10:00/);
 });
 
+
+test("cash confirmation requires an operator-bound second click and reuses the receipt", async () => {
+  const actions = [];
+  const send = async (data, id = 42) => {
+    const update = { callback_query: { id: "click", data, from: { id }, message: { chat: { type: "private", id } } } };
+    const result = await handlePaymentUpdate(webhook(update), config, async (url, init) => {
+      if (String(url).endsWith("/answerCallbackQuery")) return Response.json({ ok: true });
+      if (url.pathname.endsWith("/approve_intro_place")) return Response.json("approved");
+      assert.equal(url.pathname, "/rest/v1/rpc/telegram_intro_booking");
+      const args = JSON.parse(init.body);
+      assert.equal(args.p_reference, "AS-0005");
+      actions.push(args.p_action);
+      const status = { menu: "ready", preview: "preview", confirm: "confirmed", confirmation: "paid" }[args.p_action];
+      return Response.json({ status, method: "cash", classTime: "2027-01-23 09:00", receipt: "CASH-AS-0005" });
+    });
+    return result.json();
+  };
+  const approval = await send("booking:approve-ok:AS-0005");
+  assert.match(approval.text, /Pay \$10 in cash/);
+  const preview = await send(approval.reply_markup.inline_keyboard[0][0].callback_data);
+  const confirm = preview.reply_markup.inline_keyboard[0][0].callback_data;
+  assert.ok(confirm.length <= 64);
+  assert.match((await send(confirm, 43)).text, /invalid/);
+  assert.deepEqual(actions, ["menu", "preview"]);
+  const paid = await send(confirm);
+  assert.match(paid.text, /CASH-AS-0005/);
+  assert.match(paid.text, /reserved until class on 2027-01-23 09:00/);
+  assert.deepEqual(actions, ["menu", "preview", "confirm", "confirmation"]);
+});
+
+test("one-day Sham Cash button accepts only a transfer ID and previews the USD command", async () => {
+  const draftId = "10000000-0000-4000-8000-000000000001";
+  const callback = data => ({ callback_query: { id: "click", data, from: message.from, message: { chat: message.chat } } });
+  const steps = [];
+  const send = async update => (await handlePaymentUpdate(webhook(update), config, async (url, init) => {
+    if (String(url).endsWith("/answerCallbackQuery")) return Response.json({ ok: true });
+    const args = JSON.parse(init.body);
+    if (args.p_action === "confirmation") return Response.json({ status: "paid", classTime: "2027-01-23 09:00" });
+    steps.push(args.p_step);
+    if (args.p_step === "open_intro") return Response.json({ status: "collect", reference: "AS-0005", draftId, intro: true });
+    if (args.p_step === "confirm") return Response.json({ status: "confirmed", reference: "AS-0005", intro: true });
+    assert.equal(args.p_amount_minor, 1000);
+    assert.equal(args.p_transaction_reference, "TX-01");
+    return Response.json({ status: "review", draftId, reference: "AS-0005", currency: "USD", amountMinor: 1000, transaction: "TX-01" });
+  })).json();
+  const prompt = await send(callback("intro-pay:AS-0005"));
+  const invalid = await send({ message: { ...message, text: "120000 TX-01", reply_to_message: { from: { is_bot: true }, text: prompt.text } } });
+  assert.match(invalid.text, /transfer ID only/);
+  assert.deepEqual(steps, ["open_intro"]);
+  const preview = await send({ message: { ...message, text: "TX-01", reply_to_message: { from: { is_bot: true }, text: prompt.text } } });
+  assert.deepEqual(steps, ["open_intro", "review_usd"]);
+  assert.ok(preview.text.includes("/confirm_intro AS-0005 10 USD TX-01"));
+  const result = await send(callback(preview.reply_markup.inline_keyboard[0][0].callback_data));
+  assert.match(result.text, /Payment confirmed\..*Payment received/s);
+  assert.match(result.reply_markup.inline_keyboard[0][0].copy_text.text, /reserved until class/);
+  assert.equal(steps.at(-1), "confirm");
+});
 
 test("one-day payment commands record the verified method and currency", async () => {
   for (const [command, method] of [["/confirm_intro", "sham_cash"], ["/confirm_intro_cash", "cash"]]) {
     const result = await handlePaymentUpdate(webhook({ message: {
       ...message, text: command + " AS-0005 10 USD RECEIPT-1",
     } }), config, async (url, init) => {
+      if (url.pathname.endsWith("/telegram_intro_booking")) return Response.json({ status: "paid", classTime: "2027-01-23 09:00" });
       assert.equal(url.pathname, "/rest/v1/rpc/confirm_intro_payment");
       const body = JSON.parse(init.body);
       assert.equal(body.p_method, method);

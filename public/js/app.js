@@ -42,6 +42,10 @@ function route() {
   return parts.length === 1 && pages[parts[0]] ? { page: parts[0], title: ({ apply: 'applyTitle', account: 'accountTitle', admin: 'adminTitle', enquiries: 'enqTitle' })[parts[0]] || parts[0], html: pages[parts[0]]() } : { page: '404', title: 'notFound', html: notFound(lang) };
 }
 function render(focusMain = false) {
+  if (document.querySelector('meta[name=booking-home]') && location.hash === '#/apply/management-intro') {
+    location.replace(`./intro-home.html?${lang}#booking`);
+    return;
+  }
   if (document.querySelector('meta[name=booking-home]') && ['', '#/'].includes(location.hash)) {
     location.replace('./intro-home.html');
     return;

@@ -82,11 +82,14 @@ function bookingEmail(input, properties) {
   const recipient = (properties.getProperty("APPLICATIONS_NOTIFICATION_EMAIL") || "").trim();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipient)) throw new Error("Booking notification email is not configured");
   const line = value => String(value || "").replace(/[\r\n\t]+/g, " ").trim();
+  const bot = (properties.getProperty("APPLICATIONS_TELEGRAM_BOT_USERNAME") || "").trim().replace(/^@/, "");
+  const link = /^[A-Za-z0-9_]{5,32}$/.test(bot) && /^AS-\d{4,19}$/.test(input.reference)
+    ? `https://t.me/${bot}?start=booking_${input.reference}` : "";
   const details = [
     "New one-day booking request",
     `Booking ID: ${line(input.reference)}`,
     `Submitted at: ${line(input.createdAt)}`,
-    `Status: ${input.waitlisted ? "Waiting list" : "Awaiting staff place approval; 72-hour hold has not started"}`,
+    `Status: ${input.waitlisted ? "Waiting list" : "Awaiting staff place approval; 72-hour booking period starts after approval"}`,
     `Course and group: ${line(input.course)}`,
     `Session date: ${bookingSessionDate(input) || "Not set"}`,
     `Gender: ${line(input.gender) || "Not provided"}`,
@@ -101,8 +104,12 @@ function bookingEmail(input, properties) {
     `Consent recorded at: ${line(input.consentAt)}`,
     `Question or note: ${line(input.message) || "None"}`,
   ];
+  const body = details.join("\n");
+  const escaped = body.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const button = link ? `<a href="${link}" style="display:inline-block;padding:12px 18px;background:#17182f;color:#fff;text-decoration:none;border-radius:6px">Open booking in Telegram</a>` : "";
   return { recipient, subject: `One-day booking ${line(input.reference)} — ${line(input.fullName)}`,
-    body: details.join("\n") };
+    body: link ? `Open booking in Telegram: ${link}\n\n${body}` : body,
+    htmlBody: `${button}<p>${escaped.replace(/\n/g, "<br>")}</p>` };
 }
 
 function checkBookingEmailSetup() {
@@ -203,7 +210,7 @@ function doPost(event) {
       const row = existing ? existing.getRow() : sheet.getLastRow();
       const cell = sheet.getRange(row, bookingEmailColumn);
       if (cell.getValue() !== "Sent") {
-        MailApp.sendEmail(notice.recipient, notice.subject, notice.body);
+        MailApp.sendEmail(notice.recipient, notice.subject, notice.body, { htmlBody: notice.htmlBody });
         cell.setValue("Sent");
         SpreadsheetApp.flush();
       }

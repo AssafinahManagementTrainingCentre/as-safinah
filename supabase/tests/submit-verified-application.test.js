@@ -193,6 +193,24 @@ test("a one-day booking past the seat limit is saved to the waiting list without
   assert.deepEqual(await response.json(), { id: "test-booking-id", reference: "AS-0004", waitlisted: true });
 });
 
+test("the four groups reach the booking RPC with the selected gender and time", async () => {
+  for (const gender of ["male", "female"]) {
+    for (const time of ["am", "pm"]) {
+      const programmeId = `management-intro-${gender}-${time}`;
+      const response = await handleApplication(submit({ ...application, age: 18, gender, programmeId,
+        message: "Professional", paymentMethod: "cash", phone: "+963 900 000 000" }), config, async (url, init) => {
+        if (String(url).includes("siteverify")) return Response.json(verifiedChallenge);
+        assert.equal(url.pathname, "/rest/v1/rpc/submit_intro_ticket");
+        const body = JSON.parse(init.body);
+        assert.equal(body.p_gender, gender);
+        assert.equal(body.p_programme_id, programmeId);
+        return Response.json({ id: "test-booking-id", reference: "AS-0003", waitlisted: false });
+      });
+      assert.equal(response.status, 201);
+    }
+  }
+});
+
 test("intro bookings require an adult age and gender before verification", async () => {
   for (const fields of [{ age: 17 }, { age: 18.5 }, { age: null }, { gender: "" }]) {
     const response = await handleApplication(submit({ ...application, programmeId: "management-intro-am",

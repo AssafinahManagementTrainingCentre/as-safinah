@@ -283,10 +283,12 @@ test("one-day booking email includes every submitted field", async () => {
     telegram: "@student", location: "Aqrabat, Syria", paymentMethod: "sham-cash",
     gender: "female", age: 18, sessionDate: "2027-01-23T06:00:00Z",
     language: "en", consentAt: "2026-12-22T09:29:00Z", message: "Please call after noon",
-  }, { getProperty: key => key === "APPLICATIONS_NOTIFICATION_EMAIL" ? "bookings@example.test" : "" });
+  }, { getProperty: key => key === "APPLICATIONS_NOTIFICATION_EMAIL" ? "bookings@example.test" : "TestBookingBot" });
+  assert.match(notice.htmlBody, /href="https:\/\/t\.me\/TestBookingBot\?start=booking_AS-0042"/);
+  assert.match(notice.body, /start=booking_AS-0042/);
   assert.equal(notice.recipient, "bookings@example.test");
   assert.match(notice.subject, /AS-0042.*Test Student/);
-  for (const detail of ["AS-0042", "2026-12-22T09:30:00Z", "72-hour hold has not started",
+  for (const detail of ["AS-0042", "2026-12-22T09:30:00Z", "72-hour booking period starts after approval",
     "morning 9:00-11:30", "Test Student", "student@example.test", "+963123456789",
     "@student", "Aqrabat, Syria", "sham-cash", "Language: en", "2026-12-22T09:29:00Z",
     "Sat, 23 Jan 2027 09:00 (Damascus)",

@@ -1,5 +1,9 @@
 const programmeNames = {
   management: "Management",
+  "management-intro-male-am": "Introduction to Management (Men, 09:00-11:30)",
+  "management-intro-male-pm": "Introduction to Management (Men, 13:30-16:00)",
+  "management-intro-female-am": "Introduction to Management (Women, 09:00-11:30)",
+  "management-intro-female-pm": "Introduction to Management (Women, 13:30-16:00)",
   "management-intro-am": "Introduction to Management (morning 9:00-11:30)",
   "management-intro-pm": "Introduction to Management (afternoon 13:30-16:00)",
   leadership: "Leadership",
@@ -40,7 +44,7 @@ async function sendDelivery(job, config, fetchRequest) {
     throw new Error("Application reference missing");
   }
   const course = programmeNames[job.programme_id] ?? job.programme_id;
-  const oneDayBooking = /^management-intro-(am|pm)$/.test(job.programme_id);
+  const oneDayBooking = /^management-intro-(?:(?:male|female)-)?(am|pm)$/.test(job.programme_id);
   const sessionDate = oneDayBooking && job.session_starts_at
     ? new Intl.DateTimeFormat('en-GB', { dateStyle: 'full', timeStyle: 'short', timeZone: 'Asia/Damascus' })
       .format(new Date(job.session_starts_at)) : null;
@@ -95,7 +99,7 @@ async function sendDelivery(job, config, fetchRequest) {
       secret: config.sheetsSecret, id: job.application_id, reference: job.reference_code, createdAt: job.created_at,
       fullName: job.full_name, email: job.email, course, paymentStatus,
       whatsapp: job.phone, telegram: job.telegram_contact, message: job.message,
-      ...(job.channel === "sheets" && /^management-intro-(am|pm)$/.test(job.programme_id)
+      ...(job.channel === "sheets" && oneDayBooking
         ? { bookingType: "one_day", location: job.location, paymentMethod: job.payment_method,
             language: job.lang, consentAt: job.consent_at, waitlisted: job.waitlisted === true,
             sessionDate: job.session_starts_at, gender: job.gender, age: job.age } : {}),

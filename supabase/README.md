@@ -74,6 +74,6 @@
 - На одну почту уходит не больше трёх ответов в сутки. Ошибка отправки не мешает сохранению формы; неудачные письма повторяются до трёх раз.
 - Пока `reply_settings.live = false` (по умолчанию), все письма уходят на `test_recipient` с пометкой `[TEST for …]`. Включает отправку студентам админ на странице `#/admin` (раздел «Автоматические ответы»). Там же видны отправленные письма и обращения, ждущие личного ответа.
 
-Секреты Edge Function (Supabase → Edge Functions → Secrets; в Git и чат не помещать): `REPLY_SMTP_HOST` (`mail.as-safinah.org`), `REPLY_SMTP_USER` (`bilalsadik@as-safinah.org`), `REPLY_SMTP_PASS`. Необязательны `REPLY_SMTP_PORT` (465), `REPLY_FROM_NAME`, `REPLY_SITE_URL`. Функция разворачивается с `verify_jwt = false`: она лишь отправляет то, что уже стоит в очереди.
+Секреты Edge Function (Supabase → Edge Functions → Secrets; в Git и чат не помещать): `REPLY_SMTP_HOST` (`smtp.gmail.com`), `REPLY_SMTP_USER` (`b.sadik.projects1448@gmail.com`), `REPLY_SMTP_PASS` (пароль приложения Google). Необязательны `REPLY_SMTP_PORT` (465), `REPLY_FROM_NAME`, `REPLY_SITE_URL`. Функция разворачивается с `verify_jwt = false`: она лишь отправляет то, что уже стоит в очереди.
 
 Проверка: `node --test supabase/tests/send-replies.test.js` и `npx playwright test tests/admin-replies.spec.js`.
